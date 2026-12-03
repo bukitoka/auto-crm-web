@@ -53,7 +53,7 @@
     "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "packageManager": "bun@1.4.5",
   "ignoreScripts": [
