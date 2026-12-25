@@ -63,6 +63,9 @@ export function AssistantMessage({
   onNavigate,
 }: MessageProps) {
   const isUser = role === "user"
+  // Chats saved before the API guaranteed a reply can hold an empty answer.
+  const isBlank = !isUser && !content.trim() && blocks.length === 0 && actions.length === 0
+  const text = isBlank ? "No answer was returned for this message." : content
   return (
     <div className={cn("flex gap-2.5", isUser && "justify-end")}>
       {isUser ? null : (
@@ -80,7 +83,7 @@ export function AssistantMessage({
             ))}
           </div>
         ) : null}
-        {content ? (
+        {text ? (
           <div
             className={cn(
               "rounded-lg px-3.5 py-2.5 text-sm leading-relaxed wrap-break-word whitespace-pre-wrap",
@@ -89,7 +92,7 @@ export function AssistantMessage({
                 : "rounded-tl-sm border bg-card text-card-foreground",
             )}
           >
-            {content}
+            {text}
           </div>
         ) : null}
         {blocks.length > 0 ? <AssistantBlocks blocks={blocks} onNavigate={onNavigate} /> : null}

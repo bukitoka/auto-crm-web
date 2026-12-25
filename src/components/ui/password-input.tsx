@@ -18,8 +18,11 @@ function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "t
       <InputGroupInput
         {...props}
         type={visible ? "text" : "password"}
-        // The mask dots scale with the font size, so only the hidden state is enlarged.
-        className={cn(!visible && "text-2xl tracking-wider md:text-2xl", className)}
+        // The app font draws a very small mask bullet, so the hidden state uses Verdana's.
+        className={cn(
+          !visible && "font-[Verdana,sans-serif] text-xl tracking-wider md:text-xl",
+          className,
+        )}
       />
       <InputGroupAddon align="inline-end">
         <InputGroupButton

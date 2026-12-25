@@ -37,6 +37,17 @@ function turn(reply: string, actions: ChatMessage["actions"] = []): ChatTurn {
 }
 
 describe("ChatThread", () => {
+  it("says so when a saved answer is empty", () => {
+    renderWithUser(
+      <ChatThread
+        conversationId="c1"
+        initialMessages={[msg("user", "question"), msg("assistant", "")]}
+      />,
+    )
+
+    expect(screen.getByText("No answer was returned for this message.")).toBeInTheDocument()
+  })
+
   it("shows saved messages and continues the conversation", async () => {
     vi.mocked(sendMessage).mockResolvedValue({ ok: true, data: turn("Sure!") })
     const { user } = renderWithUser(
