@@ -8,8 +8,7 @@ import { ApiError } from "./api-client"
  * toast without try/catch. `status` lets the UI special-case e.g. 503 (AI off).
  */
 export type ActionResult<T = void> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; status?: number }
+  { ok: true; data: T } | { ok: false; error: string; status?: number }
 
 export const AI_UNAVAILABLE_MESSAGE =
   "AI features are not configured yet. Ask an admin to set DEEPSEEK_API_KEY on the API server."

@@ -26,6 +26,18 @@ describe("LoginForm", () => {
     )
   })
 
+  it("shows and hides the password", async () => {
+    const { user } = renderWithUser(<LoginForm />)
+    const password = screen.getByLabelText("Password")
+
+    expect(password).toHaveAttribute("type", "password")
+    await user.click(screen.getByRole("button", { name: "Show password" }))
+    expect(password).toHaveAttribute("type", "text")
+    await user.click(screen.getByRole("button", { name: "Hide password" }))
+    expect(password).toHaveAttribute("type", "password")
+    expect(login).not.toHaveBeenCalled()
+  })
+
   it("validates before calling the action", async () => {
     const { user } = renderWithUser(<LoginForm />)
 

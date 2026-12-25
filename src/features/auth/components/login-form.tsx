@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
 import { toastResult } from "@/lib/toast-result"
 import { login } from "../actions"
@@ -83,10 +84,9 @@ export function LoginForm({ from, expired, reset }: LoginFormProps) {
                   Forgot password?
                 </Link>
               </div>
-              <Input
+              <PasswordInput
                 {...field}
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 aria-invalid={fieldState.invalid}
               />
