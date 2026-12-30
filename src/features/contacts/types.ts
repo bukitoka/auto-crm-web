@@ -30,7 +30,7 @@ export type Contact = {
   status: ContactStatus
   source: string
   tags: string[]
-  /** Presigned image URL (MinIO), or null when no photo was uploaded. */
+  /** Presigned image URL (RustFS), or null when no photo was uploaded. */
   avatar_url: string | null
   company_id: string | null
   company: CompanyRef | null

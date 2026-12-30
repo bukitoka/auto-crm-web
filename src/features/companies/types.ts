@@ -13,7 +13,7 @@ export type Company = {
   size: string | null
   website: string | null
   notes: string | null
-  /** Presigned image URL (MinIO), or null when no logo was uploaded. */
+  /** Presigned image URL (RustFS), or null when no logo was uploaded. */
   logo_url: string | null
   owner_id: string | null
   owner: UserRef | null

@@ -48,7 +48,7 @@ function revalidateCompany(id: string) {
   revalidatePath(`/companies/${id}`)
 }
 
-/** Upload a company logo (`formData.get("file")`). The API stores it in MinIO. */
+/** Upload a company logo (`formData.get("file")`). The API stores it in RustFS. */
 export async function uploadCompanyLogo(
   id: string,
   formData: FormData,

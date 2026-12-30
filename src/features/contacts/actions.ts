@@ -48,7 +48,7 @@ function revalidateContact(id: string) {
   revalidatePath(`/contacts/${id}`)
 }
 
-/** Upload a contact photo (`formData.get("file")`). The API stores it in MinIO. */
+/** Upload a contact photo (`formData.get("file")`). The API stores it in RustFS. */
 export async function uploadContactAvatar(
   id: string,
   formData: FormData,

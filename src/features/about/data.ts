@@ -72,7 +72,7 @@ export const fallbackChangelogs: Changelog = {
     {
       date: "2026-10-18",
       changes: [
-        "Development mail goes through Mailpit.",
+        "Development mail goes through MailCrab.",
         "Local Whisper speech-to-text endpoint removed.",
       ],
     },
