@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { parseInput, runAction } from "@/lib/action-result"
 import { apiFetch } from "@/lib/api-client"
+import { eventInputSchema } from "./schemas"
 import type { CalendarEventInput } from "./types"
 
 const eventIdSchema = z.uuid()
@@ -11,10 +12,12 @@ const eventIdSchema = z.uuid()
 export async function saveCalendarEvent(id: string | null, body: CalendarEventInput) {
   const parsed = parseInput(eventIdSchema.nullable(), id)
   if (!parsed.ok) return parsed
+  const input = parseInput(eventInputSchema, body)
+  if (!input.ok) return input
   const result = await runAction(() =>
     apiFetch<void>(parsed.data ? `/calendar/events/${parsed.data}` : "/calendar/events", {
       method: id ? "PUT" : "POST",
-      body,
+      body: input.data,
     }),
   )
   if (result.ok) revalidatePath("/calendar")

@@ -21,6 +21,7 @@ export type AdminEditValues = z.infer<typeof adminEditSchema>
 export const emptyAdminForm: AdminCreateValues = { full_name: "", email: "", password: "" }
 
 export const profileSchema = adminCreateSchema.pick({ full_name: true })
+export type ProfileValues = z.infer<typeof profileSchema>
 
 export const passwordChangeSchema = z
   .object({
@@ -32,3 +33,4 @@ export const passwordChangeSchema = z
     path: ["confirmation"],
     message: "Passwords must match",
   })
+export type PasswordChangeValues = z.infer<typeof passwordChangeSchema>

@@ -74,6 +74,26 @@ it("shows events for the selected day and creates one in local time", async () =
   )
 })
 
+it("shows problems under their fields instead of saving", async () => {
+  vi.mocked(saveCalendarEvent).mockClear()
+  vi.useFakeTimers({ toFake: ["Date"] })
+  vi.setSystemTime(new Date(2026, 10, 21, 8, 0))
+  try {
+    const { user } = renderWithUser(<Schedule today="2026-11-21" month="2026-11" events={[]} />)
+    await user.click(screen.getByRole("button", { name: "New event" }))
+    const dialog = within(screen.getByRole("dialog"))
+    await user.click(dialog.getByRole("button", { name: "Add event" }))
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Enter an event title.")
+    await user.type(dialog.getByLabelText("Title"), "Prep")
+    vi.setSystemTime(new Date(2026, 10, 21, 9, 30))
+    await user.click(dialog.getByRole("button", { name: "Add event" }))
+    expect(await dialog.findByText("Start time must be in the future.")).toBeInTheDocument()
+    expect(saveCalendarEvent).not.toHaveBeenCalled()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it("keeps past days readable while disabling new events", () => {
   renderWithUser(<Schedule today="2026-11-21" month="2000-01" events={[]} />)
   expect(screen.getByRole("button", { name: "New event" })).toBeDisabled()

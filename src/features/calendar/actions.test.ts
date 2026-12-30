@@ -46,3 +46,11 @@ it("rejects malformed event identifiers before sending requests", async () => {
   expect((await deleteCalendarEvent("../users")).ok).toBe(false)
   expect(apiFetch).not.toHaveBeenCalled()
 })
+
+it("rejects an invalid event without calling the API", async () => {
+  vi.mocked(apiFetch).mockClear()
+  const backwards = { ...body, ends_at: body.starts_at }
+  expect(await saveCalendarEvent(null, backwards)).toMatchObject({ ok: false, status: 422 })
+  expect(await saveCalendarEvent(null, { ...body, title: "  " })).toMatchObject({ ok: false })
+  expect(apiFetch).not.toHaveBeenCalled()
+})

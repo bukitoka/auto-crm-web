@@ -1,41 +1,45 @@
 "use client"
 
-import { type SubmitEvent, useTransition } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useTransition } from "react"
+import { useForm } from "react-hook-form"
+import { TextField } from "@/components/shared/form-fields"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { changeMyPassword, updateMyProfile } from "@/features/users/actions"
+import {
+  type PasswordChangeValues,
+  type ProfileValues,
+  passwordChangeSchema,
+  profileSchema,
+} from "@/features/users/schemas"
 import { toastResult } from "@/lib/toast-result"
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
   const [pending, startTransition] = useTransition()
+  const { control, handleSubmit } = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { full_name: name },
+  })
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const values = new FormData(event.currentTarget)
+  function onSubmit(values: ProfileValues) {
     startTransition(async () => {
-      toastResult(
-        await updateMyProfile({ full_name: String(values.get("full_name")) }),
-        "Name updated",
-      )
+      toastResult(await updateMyProfile(values), "Name updated")
     })
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="gap-4">
-        <Field>
-          <FieldLabel htmlFor="account-name">Full name</FieldLabel>
-          <Input
-            id="account-name"
-            name="full_name"
-            autoComplete="name"
-            defaultValue={name}
-            maxLength={200}
-            required
-          />
-        </Field>
+        <TextField
+          control={control}
+          name="full_name"
+          label="Full name"
+          autoComplete="name"
+          maxLength={200}
+        />
         <Field>
           <FieldLabel htmlFor="account-email">Sign-in email</FieldLabel>
           <Input id="account-email" type="email" value={email} readOnly />
@@ -54,62 +58,47 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
 
 export function PasswordForm() {
   const [pending, startTransition] = useTransition()
+  const { control, handleSubmit, reset } = useForm<PasswordChangeValues>({
+    resolver: zodResolver(passwordChangeSchema),
+    defaultValues: { current_password: "", password: "", confirmation: "" },
+  })
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const values = new FormData(form)
+  function onSubmit(values: PasswordChangeValues) {
     startTransition(async () => {
-      const result = await changeMyPassword({
-        current_password: String(values.get("current_password")),
-        password: String(values.get("password")),
-        confirmation: String(values.get("confirmation")),
-      })
-      if (result.ok) form.reset()
+      const result = await changeMyPassword(values)
+      if (result.ok) reset()
       toastResult(result, "Password changed")
     })
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="gap-4">
-        <Field>
-          <FieldLabel htmlFor="current-password">Current password</FieldLabel>
-          <Input
-            id="current-password"
-            name="current_password"
-            type="password"
-            autoComplete="current-password"
-            maxLength={128}
-            required
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="new-password">New password</FieldLabel>
-          <Input
-            id="new-password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            aria-describedby="new-password-hint"
-            required
-          />
-          <FieldDescription id="new-password-hint">Use at least 8 characters.</FieldDescription>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="confirm-password">Confirm new password</FieldLabel>
-          <Input
-            id="confirm-password"
-            name="confirmation"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            required
-          />
-        </Field>
+        <TextField
+          control={control}
+          name="current_password"
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          maxLength={128}
+        />
+        <TextField
+          control={control}
+          name="password"
+          label="New password"
+          description="Use at least 8 characters."
+          type="password"
+          autoComplete="new-password"
+          maxLength={128}
+        />
+        <TextField
+          control={control}
+          name="confirmation"
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          maxLength={128}
+        />
         <Button type="submit" disabled={pending} className="self-start">
           {pending && <Spinner />}
           Change password

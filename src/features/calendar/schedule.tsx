@@ -1,5 +1,6 @@
 "use client"
 
+import { zodResolver } from "@hookform/resolvers/zod"
 import {
   addDays,
   addHours,
@@ -18,7 +19,6 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   createContext,
-  type FormEvent,
   useContext,
   useEffect,
   useId,
@@ -27,19 +27,18 @@ import {
   useTransition,
 } from "react"
 import { DayButton, type DayButtonProps, DayPicker } from "react-day-picker"
-import { toast } from "sonner"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { ComboboxSelect } from "@/components/shared/combobox-select"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { DatePicker } from "@/components/shared/date-picker"
 import { FormDialog } from "@/components/shared/form-dialog"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Textarea } from "@/components/ui/textarea"
-import { readRecordLinks } from "@/features/workspace/record-input"
 import {
   documentsHref,
   type RecordOptions,
@@ -50,6 +49,7 @@ import { RecordPicker } from "@/features/workspace/record-picker"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { deleteCalendarEvent, saveCalendarEvent } from "./actions"
+import { type EventFormValues, eventFormSchema } from "./schemas"
 import type { CalendarDeadline, CalendarEvent, EventColor } from "./types"
 
 const eventColors = {
@@ -81,7 +81,7 @@ const eventColors = {
 } satisfies Record<EventColor, { label: string; dot: string; chip: string }>
 
 const viewButton =
-  "h-full aria-pressed:bg-sidebar-primary aria-pressed:text-sidebar-primary-foreground aria-pressed:hover:bg-sidebar-primary aria-pressed:hover:text-sidebar-primary-foreground"
+  "h-full aria-pressed:rubber aria-pressed:bg-sidebar-primary aria-pressed:text-sidebar-primary-foreground aria-pressed:hover:bg-sidebar-primary aria-pressed:hover:text-sidebar-primary-foreground dark:aria-pressed:hover:bg-sidebar-primary"
 
 function timeOptions(length: number) {
   return Array.from({ length }, (_, index) => {
@@ -105,12 +105,14 @@ function EventDateTime({
   value,
   onChange,
   minimum,
+  error,
 }: {
   id: string
   label: string
   value: string
   onChange: (value: string) => void
   minimum: string
+  error?: string
 }) {
   const [date, time] = value.split("T")
   const [hour, minute] = time.split(":")
@@ -135,7 +137,7 @@ function EventDateTime({
   }
 
   return (
-    <Field>
+    <Field data-invalid={Boolean(error)}>
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6rem_6rem]">
         <div className="space-y-1.5">
           <FieldLabel htmlFor={`${id}-date`}>{label} date</FieldLabel>
@@ -172,6 +174,7 @@ function EventDateTime({
           </div>
         </div>
       </div>
+      {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   )
 }
@@ -194,15 +197,25 @@ function EventEditor({
   const [pending, startTransition] = useTransition()
   const id = useId()
   const earliest = parseISO(today)
-  const [range, setRange] = useState({ start: "", end: "", minimum: "" })
+  const [minimum, setMinimum] = useState("")
   const originalStart = event ? parseISO(event.starts_at) : undefined
   const originalEnd = event ? parseISO(event.ends_at) : undefined
-  const defaultStart = originalStart ? format(originalStart, localDateTime) : ""
-  const defaultEnd = originalEnd ? format(originalEnd, localDateTime) : ""
   const blocked = !event && day < earliest
-  const minimumEnd = range.start
+  const original =
+    editing && originalStart && originalEnd
+      ? {
+          start: format(originalStart, localDateTime),
+          end: format(originalEnd, localDateTime),
+          startsAt: originalStart,
+          endsAt: originalEnd,
+        }
+      : undefined
+  const form = useForm<EventFormValues>({ resolver: zodResolver(eventFormSchema(original)) })
+  const { errors, isSubmitted } = form.formState
+  const start = useWatch({ control: form.control, name: "start" })
+  const minimumEnd = start
     ? format(
-        Math.max(parseISO(range.minimum).getTime(), nextMinute(parseISO(range.start)).getTime()),
+        Math.max(parseISO(minimum).getTime(), nextMinute(parseISO(start)).getTime()),
         localDateTime,
       )
     : ""
@@ -211,73 +224,60 @@ function EventEditor({
     if (!open) return
 
     const timer = window.setInterval(() => {
-      const minimum = format(nextMinute(new Date()), localDateTime)
-      setRange((current) => (current.minimum === minimum ? current : { ...current, minimum }))
+      setMinimum(format(nextMinute(new Date()), localDateTime))
     }, 1000)
     return () => window.clearInterval(timer)
   }, [open])
 
   function handleOpenChange(next: boolean) {
     if (next) {
-      const minimum = nextMinute(new Date())
+      const soonest = nextMinute(new Date())
       const morning = addHours(startOfDay(day), 9)
       const preferred = originalStart ?? morning
-      const starts = editing || preferred >= minimum ? preferred : minimum
+      const starts = editing || preferred >= soonest ? preferred : soonest
       const ends =
         originalStart && originalEnd
           ? addMilliseconds(starts, originalEnd.getTime() - originalStart.getTime())
           : addHours(starts, 1)
-      setRange({
+      setMinimum(format(soonest, localDateTime))
+      form.reset({
+        title: event?.title ?? "",
+        color: event?.color ?? "teal",
+        notes: event?.notes ?? "",
         start: format(starts, localDateTime),
         end: format(ends, localDateTime),
-        minimum: format(minimum, localDateTime),
+        links: {
+          contact_id: event?.contact_id ?? null,
+          company_id: event?.company_id ?? null,
+          deal_id: event?.deal_id ?? null,
+        },
       })
     }
     setOpen(next)
   }
 
-  function changeStart(start: string) {
-    setRange((current) => ({
-      ...current,
-      start,
-      end: current.end <= start ? format(addHours(parseISO(start), 1), localDateTime) : current.end,
-    }))
+  function moveEndAfter(nextStart: string) {
+    if (form.getValues("end") <= nextStart) {
+      const end = format(addHours(parseISO(nextStart), 1), localDateTime)
+      form.setValue("end", end, { shouldValidate: isSubmitted })
+    }
   }
 
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const fields = new FormData(e.currentTarget)
-    const title = String(fields.get("title")).trim()
-    const { start: startValue, end: endValue } = range
-    const unchangedStart = editing && startValue === defaultStart
-    const start = unchangedStart ? parseISO(event.starts_at) : parseISO(startValue)
-    const end = editing && endValue === defaultEnd ? parseISO(event.ends_at) : parseISO(endValue)
-    if (!title) {
-      toast.error("Enter an event title.")
-      return
-    }
-    const now = new Date()
-    const unchangedEnd = editing && endValue === defaultEnd
-    if (!unchangedStart && start <= now) {
-      toast.error("Start time must be in the future.")
-      return
-    }
-    if (!unchangedEnd && end <= now) {
-      toast.error("End time must be in the future.")
-      return
-    }
-    if (!(end > start)) {
-      toast.error("End time must be after start time.")
-      return
-    }
+  function save(values: EventFormValues) {
+    const startsAt =
+      original && values.start === original.start
+        ? event?.starts_at
+        : formatISO(parseISO(values.start))
+    const endsAt =
+      original && values.end === original.end ? event?.ends_at : formatISO(parseISO(values.end))
     startTransition(async () => {
       const result = await saveCalendarEvent(editing ? event.id : null, {
-        title,
-        ...(recordOptions ? readRecordLinks(fields) : {}),
-        color: fields.get("color") as EventColor,
-        notes: String(fields.get("notes")).trim() || null,
-        starts_at: unchangedStart ? event.starts_at : formatISO(start),
-        ends_at: editing && endValue === defaultEnd ? event.ends_at : formatISO(end),
+        title: values.title,
+        ...(recordOptions ? values.links : {}),
+        color: values.color,
+        notes: values.notes.trim() || null,
+        starts_at: startsAt as string,
+        ends_at: endsAt as string,
       })
       if (toastResult(result, editing ? "Event updated" : "Event added")) setOpen(false)
     })
@@ -309,37 +309,62 @@ function EventEditor({
         )
       }
     >
-      <form id={id} onSubmit={submit}>
+      <form id={id} onSubmit={form.handleSubmit(save)}>
         <FieldGroup className="gap-4">
-          <Field>
+          <Field data-invalid={Boolean(errors.title)}>
             <FieldLabel htmlFor={`${id}-title`}>Title</FieldLabel>
             <Input
               id={`${id}-title`}
-              name="title"
-              defaultValue={event?.title}
               maxLength={200}
-              required
+              aria-invalid={Boolean(errors.title)}
+              {...form.register("title")}
             />
+            <FieldError errors={[errors.title]} />
           </Field>
-          {range.start && (
+          {start && (
             <>
-              <EventDateTime
-                id={`${id}-start`}
-                label="Start"
-                value={range.start}
-                onChange={changeStart}
-                minimum={range.minimum}
+              <Controller
+                control={form.control}
+                name="start"
+                render={({ field }) => (
+                  <EventDateTime
+                    id={`${id}-start`}
+                    label="Start"
+                    value={field.value}
+                    onChange={(next) => {
+                      field.onChange(next)
+                      moveEndAfter(next)
+                    }}
+                    minimum={minimum}
+                    error={errors.start?.message}
+                  />
+                )}
               />
-              <EventDateTime
-                id={`${id}-end`}
-                label="End"
-                value={range.end}
-                onChange={(end) => setRange((current) => ({ ...current, end }))}
-                minimum={minimumEnd}
+              <Controller
+                control={form.control}
+                name="end"
+                render={({ field }) => (
+                  <EventDateTime
+                    id={`${id}-end`}
+                    label="End"
+                    value={field.value}
+                    onChange={field.onChange}
+                    minimum={minimumEnd}
+                    error={errors.end?.message}
+                  />
+                )}
               />
             </>
           )}
-          {recordOptions ? <RecordPicker initial={event} options={recordOptions} /> : null}
+          {recordOptions ? (
+            <Controller
+              control={form.control}
+              name="links"
+              render={({ field }) => (
+                <RecordPicker initial={event} options={recordOptions} onChange={field.onChange} />
+              )}
+            />
+          ) : null}
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Event color</legend>
             <div className="flex flex-wrap gap-2">
@@ -347,9 +372,8 @@ function EventEditor({
                 <label key={value} className="relative cursor-pointer">
                   <input
                     type="radio"
-                    name="color"
                     value={value}
-                    defaultChecked={value === (event?.color ?? "teal")}
+                    {...form.register("color")}
                     className="peer sr-only"
                   />
                   <span
@@ -365,12 +389,7 @@ function EventEditor({
           </fieldset>
           <Field>
             <FieldLabel htmlFor={`${id}-notes`}>Notes</FieldLabel>
-            <Textarea
-              id={`${id}-notes`}
-              name="notes"
-              defaultValue={event?.notes ?? ""}
-              maxLength={4000}
-            />
+            <Textarea id={`${id}-notes`} maxLength={4000} {...form.register("notes")} />
           </Field>
         </FieldGroup>
       </form>

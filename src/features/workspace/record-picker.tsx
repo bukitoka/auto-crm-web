@@ -17,15 +17,29 @@ const kinds = recordKinds.map((value) => ({ value, label: recordLabels[value] })
 export function RecordPicker({
   initial,
   options,
+  onChange,
 }: {
   initial?: RecordLinks
   options: RecordOptions
+  /** For forms that hold the links in state; others read the hidden inputs. */
+  onChange?: (links: Required<RecordLinks>) => void
 }) {
   const linked = recordLink(initial ?? {})
   const [kind, setKind] = useState<RecordKind | "">(linked?.kind ?? "")
   const [id, setId] = useState(linked?.id ?? "")
   const labelId = useId()
   const targets = kind ? options[kind] : []
+
+  function select(nextKind: RecordKind | "", nextId: string) {
+    setKind(nextKind)
+    setId(nextId)
+    const linkTo = (key: RecordKind) => (nextKind === key && nextId) || null
+    onChange?.({
+      contact_id: linkTo("contact"),
+      company_id: linkTo("company"),
+      deal_id: linkTo("deal"),
+    })
+  }
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field>
@@ -34,10 +48,7 @@ export function RecordPicker({
           id={`${labelId}-kind`}
           options={kinds}
           value={kind}
-          onChange={(value) => {
-            setKind(value as RecordKind | "")
-            setId("")
-          }}
+          onChange={(value) => select(value as RecordKind | "", "")}
           placeholder="No linked record"
           clearable
         />
@@ -53,7 +64,7 @@ export function RecordPicker({
                 : targets
             }
             value={id}
-            onChange={setId}
+            onChange={(value) => select(kind, value)}
             placeholder={`Choose a ${recordLabels[kind].toLowerCase()}`}
             clearable
           />
