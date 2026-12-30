@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import type { DealsView } from "../types"
 
 const tabClassName =
-  "h-full aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground aria-[current=page]:hover:bg-sidebar-primary aria-[current=page]:hover:text-sidebar-primary-foreground"
+  "h-full aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground aria-[current=page]:hover:bg-sidebar-primary aria-[current=page]:hover:text-sidebar-primary-foreground aria-[current=page]:rubber dark:aria-[current=page]:hover:bg-sidebar-primary"
 
 export function DealsViewToggle({ view }: { view: DealsView }) {
   return (
