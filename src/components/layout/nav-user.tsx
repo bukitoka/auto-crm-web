@@ -13,12 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { AboutDialog } from "@/features/about/components/about-dialog"
 import type { Changelog } from "@/features/about/data"
 import { logout } from "@/features/auth/actions"
@@ -51,7 +46,6 @@ export function NavUser({
   versions: { web: VersionInfo; api: VersionInfo | null }
   changelog: Changelog
 }) {
-  const { isMobile } = useSidebar()
   const [aboutOpen, setAboutOpen] = useState(false)
 
   return (
@@ -61,7 +55,7 @@ export function NavUser({
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="rounded-full px-2 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="rounded-b-[1.5rem] px-2 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <UserSummary user={user} />
               <ChevronsUpDown className="ml-auto size-4" />
@@ -69,8 +63,8 @@ export function NavUser({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-md"
-            side={isMobile ? "bottom" : "right"}
-            align="end"
+            side="top"
+            align="start"
             sideOffset={4}
           >
             <DropdownMenuLabel className="p-0 font-normal">
