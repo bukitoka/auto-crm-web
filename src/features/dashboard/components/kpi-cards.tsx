@@ -8,9 +8,18 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { formatCompactCurrency, formatCurrency } from "@/lib/format"
-import { type SeriesName, series } from "@/lib/series"
+import type { SeriesName } from "@/lib/series"
 import { cn } from "@/lib/utils"
 import type { DashboardSummary } from "../types"
+
+// Built like the primary button: a deep fill with white text in light mode, a pale fill with deep
+// text in dark mode. Every pair passes 4.5:1.
+const fills = {
+  blue: "bg-blue-700 text-white dark:bg-blue-300 dark:text-blue-950",
+  emerald: "bg-emerald-700 text-white dark:bg-emerald-300 dark:text-emerald-950",
+  violet: "bg-violet-700 text-white dark:bg-violet-300 dark:text-violet-950",
+  orange: "bg-orange-700 text-white dark:bg-orange-300 dark:text-orange-950",
+} satisfies Partial<Record<SeriesName, string>>
 
 type Kpi = {
   label: string
@@ -18,7 +27,7 @@ type Kpi = {
   exactValue?: string
   detail: string
   icon: LucideIcon
-  tone: SeriesName
+  tone: keyof typeof fills
   href: string
 }
 
@@ -66,28 +75,19 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
         <Link
           key={kpi.label}
           href={kpi.href}
-          style={{
-            // A wash of the card's own color; the label and number stay in text colors.
-            background: `color-mix(in oklab, ${series[kpi.tone].color} 9%, var(--card))`,
-            borderColor: `color-mix(in oklab, ${series[kpi.tone].color} 30%, transparent)`,
-          }}
-          className="dashboard-enter group min-w-0 rounded-lg border p-4 outline-none transition-[filter] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
+          className={cn(
+            "dashboard-enter rubber group min-w-0 rounded-2xl p-4 transition-[filter,scale] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:p-5",
+            fills[kpi.tone],
+          )}
         >
           <div className="flex items-center gap-2.5">
-            <span
-              className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-md",
-                series[kpi.tone].soft,
-              )}
-            >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 dark:bg-black/10">
               <kpi.icon aria-hidden className="size-4" />
             </span>
-            <span className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">
-              {kpi.label}
-            </span>
+            <span className="min-w-0 flex-1 text-sm font-medium">{kpi.label}</span>
             <ArrowUpRight
               aria-hidden
-              className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+              className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
             />
           </div>
           <p
@@ -96,7 +96,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
           >
             {kpi.value}
           </p>
-          <p className="mt-1.5 text-xs text-muted-foreground">{kpi.detail}</p>
+          <p className="mt-1.5 text-xs opacity-90">{kpi.detail}</p>
         </Link>
       ))}
     </div>

@@ -1,7 +1,7 @@
 import type { Activity, ActivityType } from "@/features/activities/types"
 import type { ContactStatus } from "@/features/contacts/types"
 import type { Deal } from "@/features/deals/types"
-import type { Task } from "@/features/tasks/types"
+import type { Task, TaskPriority } from "@/features/tasks/types"
 import type { UserRef } from "@/features/users/types"
 
 export type PipelineStageSummary = {
@@ -17,6 +17,22 @@ export type TeamMemberStats = {
   won_this_month_value: number
   open_tasks: number
 }
+
+export type MonthTrend = {
+  /** "2026-10" */
+  month: string
+  won_value: number
+  deals_won: number
+  deals_lost: number
+  new_contacts: number
+  new_deals: number
+}
+
+export type MonthForecast = { month: string; deal_count: number; total_value: number }
+
+export type DayCount = { day: string; count: number }
+
+export type PriorityCount = { priority: TaskPriority; count: number }
 
 export type DashboardSummary = {
   open_pipeline_value: number | string
@@ -39,4 +55,11 @@ export type DashboardSummary = {
   team: TeamMemberStats[]
   recent_activities: Activity[]
   my_tasks: Task[]
+  /** Last 6 calendar months, oldest first. */
+  monthly_trends: MonthTrend[]
+  /** Open deals by expected close month, from this month (6 months). */
+  forecast: MonthForecast[]
+  /** Every day of the last 12 weeks, oldest first. */
+  activity_by_day: DayCount[]
+  open_tasks_by_priority: PriorityCount[]
 }

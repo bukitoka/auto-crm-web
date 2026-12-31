@@ -17,12 +17,21 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { ActivityList } from "@/features/activities/components/activity-list"
 import { getCurrentUser } from "@/features/auth/api"
 import { getDashboardSummary } from "@/features/dashboard/api"
+import { ActivityHeatmap } from "@/features/dashboard/components/activity-heatmap"
 import { ClosingSoonList } from "@/features/dashboard/components/closing-soon-list"
 import { CountBarChart } from "@/features/dashboard/components/count-bar-chart"
+import { DonutChart } from "@/features/dashboard/components/donut-chart"
 import { FocusCard } from "@/features/dashboard/components/focus-card"
 import { KpiCards } from "@/features/dashboard/components/kpi-cards"
 import { PipelineChart } from "@/features/dashboard/components/pipeline-chart"
+import { PrioritySplit } from "@/features/dashboard/components/priority-split"
 import { TeamLeaderboard } from "@/features/dashboard/components/team-leaderboard"
+import {
+  ForecastChart,
+  GrowthChart,
+  OutcomesChart,
+  RevenueChart,
+} from "@/features/dashboard/components/trend-charts"
 import { TaskList } from "@/features/tasks/components/task-list"
 import { canViewTeam } from "@/features/users/roles"
 import { formatCurrency } from "@/lib/format"
@@ -192,6 +201,29 @@ export default async function DashboardPage() {
         </DashboardCard>
       </div>
 
+      <section aria-labelledby="insights-trends" className="space-y-4">
+        <h2 id="insights-trends" className="font-heading text-lg font-semibold">
+          Trends and forecast
+        </h2>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <DashboardCard title="Revenue won" description="Value of deals won, last 6 months">
+            <RevenueChart data={summary.monthly_trends} />
+          </DashboardCard>
+          <DashboardCard
+            title="Expected to close"
+            description="Open deal value by expected close month"
+          >
+            <ForecastChart data={summary.forecast} />
+          </DashboardCard>
+          <DashboardCard title="Won and lost" description="Deals closed each month">
+            <OutcomesChart data={summary.monthly_trends} />
+          </DashboardCard>
+          <DashboardCard title="New business" description="Contacts and deals added each month">
+            <GrowthChart data={summary.monthly_trends} />
+          </DashboardCard>
+        </div>
+      </section>
+
       <section aria-labelledby="insights-details" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="insights-details" className="font-heading text-lg font-semibold">
@@ -203,7 +235,7 @@ export default async function DashboardPage() {
             title="Contacts by status"
             description="How your relationships are progressing"
           >
-            <CountBarChart
+            <DonutChart
               data={statusRows}
               label="Contacts"
               emptyText="No contacts yet. Add a contact to start seeing your funnel."
@@ -218,6 +250,12 @@ export default async function DashboardPage() {
               label="Activities"
               emptyText="No activity logged in the last 30 days."
             />
+          </DashboardCard>
+          <DashboardCard title="Open tasks by priority" description="What is still on the list">
+            <PrioritySplit data={summary.open_tasks_by_priority} />
+          </DashboardCard>
+          <DashboardCard title="Activity by day" description="The last 12 weeks">
+            <ActivityHeatmap data={summary.activity_by_day} />
           </DashboardCard>
           {oversight ? (
             <DashboardCard

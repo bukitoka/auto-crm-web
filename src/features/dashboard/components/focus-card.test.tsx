@@ -24,6 +24,10 @@ const summary: DashboardSummary = {
   team: [],
   recent_activities: [],
   my_tasks: [],
+  monthly_trends: [],
+  forecast: [],
+  activity_by_day: [],
+  open_tasks_by_priority: [],
 }
 
 describe("FocusCard", () => {
