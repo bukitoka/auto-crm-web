@@ -102,7 +102,7 @@ export function HeaderSearch() {
     <>
       <Button
         variant="ghost"
-        className="rounded-md bg-muted/50 px-0 font-normal text-muted-foreground max-md:size-10 md:w-64 md:justify-start md:px-3"
+        className="rounded-full border-input bg-muted/50 px-0 font-normal text-muted-foreground max-md:size-10 md:w-64 md:justify-start md:px-3"
         onClick={() => setOpen(true)}
         aria-label="Search"
       >
