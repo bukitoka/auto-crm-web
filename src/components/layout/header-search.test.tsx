@@ -64,6 +64,17 @@ describe("HeaderSearch", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
   })
 
+  it("says there are no results only after the search has answered", async () => {
+    vi.mocked(quickSearch).mockResolvedValue({ ok: true, data: [] })
+    const { user } = renderWithUser(<HeaderSearch />)
+
+    await user.type(await openDialog(user), "zzzz")
+    expect(screen.queryByText("No results.")).not.toBeInTheDocument()
+
+    expect(await screen.findByText("No results.")).toBeInTheDocument()
+    expect(screen.queryByRole("option")).not.toBeInTheDocument()
+  })
+
   it("does not search for a single character", async () => {
     const { user } = renderWithUser(<HeaderSearch />)
 

@@ -57,7 +57,9 @@ export async function quickSearch(query: string): Promise<ActionResult<QuickSear
       },
     ]
     const found = groups.filter((group) => group.items.length > 0)
-    // Always offer the full results page (also where Enter goes with nothing highlighted).
+    // Nothing matched: the full results page would be empty too.
+    if (found.length === 0) return []
+    // Otherwise offer the full results page (also where Enter goes with nothing highlighted).
     found.push({
       label: "More",
       items: [

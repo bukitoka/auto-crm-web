@@ -15,7 +15,7 @@ describe("quickSearch", () => {
     expect(listContacts).not.toHaveBeenCalled()
   })
 
-  it("groups a few matches per type and always offers all results", async () => {
+  it("groups a few matches per type and offers all results", async () => {
     vi.mocked(listContacts).mockResolvedValue(makePage([makeContact()]))
     vi.mocked(listCompanies).mockResolvedValue(makePage([]))
     vi.mocked(listDeals).mockResolvedValue(makePage([makeDeal({ title: "Acme pilot" })]))
@@ -33,6 +33,14 @@ describe("quickSearch", () => {
     })
     expect(result.data[1].items[0].subtitle).toMatch(/·/)
     expect(result.data[2].items[0].href).toBe("/search?q=acme")
+  })
+
+  it("offers no 'all results' link when nothing matches", async () => {
+    vi.mocked(listContacts).mockResolvedValue(makePage([]))
+    vi.mocked(listCompanies).mockResolvedValue(makePage([]))
+    vi.mocked(listDeals).mockResolvedValue(makePage([]))
+
+    expect(await quickSearch("zzzz")).toEqual({ ok: true, data: [] })
   })
 
   it("shows companies with their industry", async () => {

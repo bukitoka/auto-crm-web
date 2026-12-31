@@ -46,7 +46,9 @@ export function HeaderSearch() {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [groups, setGroups] = useState<QuickSearchGroup[]>([])
-  const [isPending, startTransition] = useTransition()
+  // The query the shown results answer; until it matches, we are still searching.
+  const [answered, setAnswered] = useState("")
+  const [, startTransition] = useTransition()
   const latestRequest = useRef(0)
 
   // Fetch results shortly after the user stops typing; ignore answers to older queries.
@@ -54,13 +56,16 @@ export function HeaderSearch() {
     const search = query.trim()
     if (search.length < 2) {
       setGroups([])
+      setAnswered("")
       return
     }
     const request = ++latestRequest.current
     const timer = setTimeout(() => {
       startTransition(async () => {
         const result = await quickSearch(search)
-        if (request === latestRequest.current) setGroups(result.ok ? result.data : [])
+        if (request !== latestRequest.current) return
+        setGroups(result.ok ? result.data : [])
+        setAnswered(search)
       })
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
@@ -82,6 +87,7 @@ export function HeaderSearch() {
     if (!next) {
       setQuery("")
       setGroups([])
+      setAnswered("")
     }
   }
 
@@ -122,7 +128,7 @@ export function HeaderSearch() {
           <CommandList>
             {hasQuery ? (
               <CommandEmpty>
-                {isPending ? (
+                {answered !== query.trim() ? (
                   <Spinner className="mx-auto" />
                 ) : (
                   <EmptyState compact kind="search" title="No results." />
