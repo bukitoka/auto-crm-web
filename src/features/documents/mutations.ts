@@ -6,7 +6,7 @@ import { readRecordLinks, recordLinksSchema } from "@/features/workspace/record-
 import { parseInput, runAction } from "@/lib/action-result"
 import { apiFetch } from "@/lib/api-client"
 import { parseFileUpload } from "@/lib/uploads"
-import type { SavedDocument } from "./types"
+import type { DocumentText, SavedDocument } from "./types"
 
 const metadata = z.object({ notes: z.string().max(1000).nullable(), links: recordLinksSchema })
 
@@ -38,6 +38,12 @@ export async function saveDocument(id: string | null, form: FormData) {
   )
   if (result.ok) revalidatePath("/documents")
   return result
+}
+
+export async function scanDocument(id: string) {
+  const parsed = parseInput(z.uuid(), id)
+  if (!parsed.ok) return parsed
+  return runAction(() => apiFetch<DocumentText>(`/documents/${parsed.data}/text`))
 }
 
 export async function deleteDocument(id: string) {

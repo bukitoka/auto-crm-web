@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DocumentDialog } from "@/features/documents/document-dialog"
 import { deleteDocument } from "@/features/documents/mutations"
-import type { SavedDocument } from "@/features/documents/types"
+import { ScanDialog } from "@/features/documents/scan-dialog"
+import { canScan, type SavedDocument } from "@/features/documents/types"
 import {
   type RecordLinks,
   recordKinds,
@@ -121,6 +122,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                     ) : null}
                   </div>
                   <div className="flex items-center gap-1">
+                    {canScan(document) ? <ScanDialog document={document} /> : null}
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/assistant?document=${document.id}`}>
                         <Sparkles /> Ask AI
