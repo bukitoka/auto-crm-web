@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
 import { PasskeyLoginButton } from "@/features/passkeys/components/passkey-login"
+import { accepts } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { login } from "../actions"
 import { type LoginValues, loginSchema } from "../schemas"
@@ -64,6 +65,7 @@ export function LoginForm({ from, expired, reset }: LoginFormProps) {
                 {...field}
                 id="email"
                 type="email"
+                {...accepts("email")}
                 autoComplete="username"
                 aria-invalid={fieldState.invalid}
               />

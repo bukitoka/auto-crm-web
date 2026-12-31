@@ -9,6 +9,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
+import { accepts } from "@/lib/input-filter"
 import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 import { setUpWorkspace } from "../actions"
@@ -77,6 +78,7 @@ export function SetupForm() {
                     {...field}
                     id={config.name}
                     type={config.type}
+                    {...accepts(config.type === "email" ? "email" : "name")}
                     autoComplete={config.autoComplete}
                     aria-invalid={fieldState.invalid}
                   />

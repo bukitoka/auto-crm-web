@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { accepts } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { type StageFormValues, stageFormSchema } from "../schemas"
 import { createStage } from "../stage-actions"
@@ -40,6 +41,7 @@ export function AddStageForm({ autoFocus, onAdded }: AddStageFormProps) {
     <form onSubmit={add} className="flex flex-wrap gap-2">
       <Input
         {...form.register("name")}
+        {...accepts("label")}
         className="flex-1"
         aria-invalid={!!error}
         placeholder="New stage name"

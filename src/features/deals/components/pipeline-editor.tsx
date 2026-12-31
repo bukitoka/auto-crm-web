@@ -38,6 +38,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
+import { accepts, wholeNumber } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { reorderById } from "../board"
@@ -173,6 +174,7 @@ function StageRow({ stage, stages }: StageRowProps) {
           key={stage.name}
           defaultValue={stage.name}
           aria-label="Stage name"
+          {...accepts("label")}
           maxLength={100}
           className="h-9"
           disabled={isPending}
@@ -188,6 +190,7 @@ function StageRow({ stage, stages }: StageRowProps) {
               max={100}
               defaultValue={stage.probability}
               aria-label="Win probability (%)"
+              {...wholeNumber}
               className="h-9 pr-8"
               disabled={isPending}
               onBlur={saveProbability}

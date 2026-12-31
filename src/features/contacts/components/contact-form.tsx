@@ -3,8 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { SelectField, TextField } from "@/components/shared/form-fields"
+import { PhoneField } from "@/components/shared/phone-field"
 import { FieldGroup } from "@/components/ui/field"
 import type { CompanyRef } from "@/features/companies/types"
+import { accepts } from "@/lib/input-filter"
 import { enumOptions, toOptions } from "@/lib/options"
 import { type ContactFormValues, contactFormSchema } from "../schemas"
 import { CONTACT_SOURCES, CONTACT_STATUSES } from "../types"
@@ -32,11 +34,23 @@ export function ContactForm({ formId, defaultValues, onSubmit, companies }: Cont
   return (
     <form id={formId} onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
-        <TextField control={control} name="first_name" label="First name" autoFocus />
-        <TextField control={control} name="last_name" label="Last name" />
-        <TextField control={control} name="email" label="Email" type="email" />
-        <TextField control={control} name="phone" label="Phone" type="tel" />
-        <TextField control={control} name="job_title" label="Job title" />
+        <TextField
+          control={control}
+          name="first_name"
+          {...accepts("name")}
+          label="First name"
+          autoFocus
+        />
+        <TextField control={control} name="last_name" {...accepts("name")} label="Last name" />
+        <TextField
+          control={control}
+          name="email"
+          {...accepts("email")}
+          label="Email"
+          type="email"
+        />
+        <PhoneField control={control} name="phone" label="Phone" />
+        <TextField control={control} name="job_title" {...accepts("label")} label="Job title" />
         <SelectField
           control={control}
           name="company_id"
@@ -54,6 +68,7 @@ export function ContactForm({ formId, defaultValues, onSubmit, companies }: Cont
         <TextField
           control={control}
           name="tags"
+          {...accepts("label")}
           label="Tags"
           placeholder="vip, newsletter"
           description="Comma separated"

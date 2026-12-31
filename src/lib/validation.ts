@@ -1,3 +1,4 @@
+import { isPossiblePhoneNumber } from "libphonenumber-js"
 import { z } from "zod"
 
 /**
@@ -41,6 +42,8 @@ export const freeText: Check = (value) => {
 }
 
 export const phone: Check = (value) => {
+  // What the phone field produces: it must be a whole number for its country.
+  if (/^\+\d+$/.test(value) && !isPossiblePhoneNumber(value)) return "Enter a complete phone number"
   const digits = value.replace(/\D/g, "").length
   return value === "" || (PHONE.test(value) && digits >= 3)
     ? undefined

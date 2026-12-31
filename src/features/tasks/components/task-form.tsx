@@ -7,6 +7,7 @@ import { FieldGroup } from "@/components/ui/field"
 import type { ContactRef } from "@/features/contacts/types"
 import type { DealRef } from "@/features/deals/types"
 import { personName } from "@/lib/format"
+import { accepts } from "@/lib/input-filter"
 import { enumOptions, toOptions } from "@/lib/options"
 import { type TaskFormValues, taskFormSchema } from "../schemas"
 import { TASK_PRIORITIES } from "../types"
@@ -35,6 +36,7 @@ export function TaskForm({ formId, defaultValues, onSubmit, contacts, deals }: T
         <TextField
           control={control}
           name="title"
+          {...accepts("label")}
           label="Title"
           className="sm:col-span-2"
           placeholder="Call back about pricing"

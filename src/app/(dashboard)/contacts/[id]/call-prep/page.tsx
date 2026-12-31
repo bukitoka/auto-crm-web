@@ -16,6 +16,7 @@ import { TaskList } from "@/features/tasks/components/task-list"
 import { canWriteCrm } from "@/features/users/roles"
 import { ApiError } from "@/lib/api-client"
 import { formatDateTime, personName } from "@/lib/format"
+import { formatPhone } from "@/lib/phone"
 
 export const metadata: Metadata = { title: "Call prep" }
 
@@ -41,8 +42,9 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
       <PageHeader
         title={`Call prep · ${name}`}
         description={
-          [contact.company?.name, contact.phone, contact.email].filter(Boolean).join(" · ") ||
-          undefined
+          [contact.company?.name, contact.phone && formatPhone(contact.phone), contact.email]
+            .filter(Boolean)
+            .join(" · ") || undefined
         }
         actions={
           <>

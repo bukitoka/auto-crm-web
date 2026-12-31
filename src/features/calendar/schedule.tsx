@@ -47,6 +47,7 @@ import {
   recordLink,
 } from "@/features/workspace/record-links"
 import { RecordPicker } from "@/features/workspace/record-picker"
+import { accepts } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { deleteCalendarEvent, saveCalendarEvent } from "./actions"
@@ -319,6 +320,7 @@ function EventEditor({
               maxLength={200}
               aria-invalid={Boolean(errors.title)}
               {...form.register("title")}
+              {...accepts("label")}
             />
             <FieldError errors={[errors.title]} />
           </Field>

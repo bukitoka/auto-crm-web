@@ -35,6 +35,7 @@ import {
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { accepts } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { deleteConversation, renameConversation, setConversationArchived } from "../actions"
 import { renameSchema } from "../schemas"
@@ -145,6 +146,7 @@ export function ConversationMenu({
           <form id={`rename-${conversation.id}`} onSubmit={rename}>
             <Input
               {...form.register("title")}
+              {...accepts("label")}
               aria-invalid={!!titleError}
               aria-label="Chat name"
               maxLength={200}

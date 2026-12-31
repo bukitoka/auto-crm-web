@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { accepts } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { requestPasswordReset } from "../actions"
 import { type ForgotPasswordValues, forgotPasswordSchema } from "../schemas"
@@ -57,6 +58,7 @@ export function ForgotPasswordForm() {
                 {...field}
                 id="email"
                 type="email"
+                {...accepts("email")}
                 autoComplete="email"
                 placeholder="you@company.com"
                 aria-invalid={fieldState.invalid}

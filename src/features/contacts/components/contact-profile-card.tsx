@@ -5,6 +5,7 @@ import { ImageUpload } from "@/components/shared/image-upload"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDate, personName } from "@/lib/format"
+import { formatPhone } from "@/lib/phone"
 import { removeContactAvatar, uploadContactAvatar } from "../actions"
 import type { Contact } from "../types"
 
@@ -48,7 +49,11 @@ export function ContactProfileCard({
           )}
         </Row>
         <Row icon={<Phone />}>
-          {contact.phone ?? <span className="text-muted-foreground">No phone</span>}
+          {contact.phone ? (
+            formatPhone(contact.phone)
+          ) : (
+            <span className="text-muted-foreground">No phone</span>
+          )}
         </Row>
         <Row icon={<Building2 />}>
           {contact.company ? (

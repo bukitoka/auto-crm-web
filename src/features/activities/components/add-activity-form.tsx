@@ -10,6 +10,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { accepts } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { createActivity } from "../actions"
 import { type ActivityFormValues, activityFormSchema, emptyActivityForm } from "../schemas"
@@ -63,6 +64,7 @@ export function AddActivityForm({ contactId, dealId }: { contactId?: string; dea
                 <Input
                   {...field}
                   id="activity-subject"
+                  {...accepts("label")}
                   placeholder="Intro call"
                   aria-invalid={fieldState.invalid}
                 />

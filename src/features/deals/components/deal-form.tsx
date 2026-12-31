@@ -7,6 +7,7 @@ import { FieldGroup } from "@/components/ui/field"
 import type { CompanyRef } from "@/features/companies/types"
 import type { ContactRef } from "@/features/contacts/types"
 import { personName } from "@/lib/format"
+import { accepts } from "@/lib/input-filter"
 import { toOptions } from "@/lib/options"
 import { type DealFormValues, dealFormSchema } from "../schemas"
 import type { PipelineStage } from "../types"
@@ -42,6 +43,7 @@ export function DealForm({
         <TextField
           control={control}
           name="title"
+          {...accepts("label")}
           label="Title"
           className="sm:col-span-2"
           placeholder="Acme annual plan"
@@ -51,12 +53,16 @@ export function DealForm({
           control={control}
           name="value"
           label="Value"
-          type="number"
           inputMode="decimal"
-          min={0}
-          step="0.01"
+          {...accepts("amount")}
         />
-        <TextField control={control} name="currency" label="Currency" maxLength={3} />
+        <TextField
+          control={control}
+          name="currency"
+          {...accepts("currency")}
+          label="Currency"
+          maxLength={3}
+        />
         <SelectField
           control={control}
           name="stage_id"
