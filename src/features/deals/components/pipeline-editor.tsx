@@ -14,6 +14,7 @@ import {
 import { GripVertical, Settings2, Trash2 } from "lucide-react"
 import { type FocusEvent, type MouseEvent, useOptimistic, useState, useTransition } from "react"
 import { ComboboxSelect } from "@/components/shared/combobox-select"
+import { StatusMedia } from "@/components/shared/status-media"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -240,6 +241,7 @@ function DeleteStageButton({ stage, stages }: StageRowProps) {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
+          <StatusMedia tone="destructive" />
           <AlertDialogTitle>Delete “{stage.name}”?</AlertDialogTitle>
           <AlertDialogDescription>
             {hasDeals

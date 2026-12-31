@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
+import { EmptyState } from "@/components/shared/empty-state"
 import { formatRelative, personName } from "@/lib/format"
 import { deleteActivity } from "../actions"
 import type { Activity } from "../types"
@@ -20,7 +21,7 @@ export function ActivityList({
   compact = false,
 }: ActivityListProps) {
   if (activities.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">No activity yet.</p>
+    return <EmptyState compact title="No activity yet." />
   }
 
   return (

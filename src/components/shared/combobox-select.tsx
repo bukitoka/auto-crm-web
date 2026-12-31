@@ -1,5 +1,6 @@
 "use client"
 
+import { SearchX } from "lucide-react"
 import {
   Combobox,
   ComboboxContent,
@@ -62,7 +63,10 @@ export function ComboboxSelect({
         className={cn("w-full", className)}
       />
       <ComboboxContent>
-        <ComboboxEmpty>{emptyText}</ComboboxEmpty>
+        <ComboboxEmpty>
+          <SearchX aria-hidden className="mr-2 size-4" />
+          {emptyText}
+        </ComboboxEmpty>
         <ComboboxList>
           {(option: Option) => (
             <ComboboxItem key={option.value} value={option}>

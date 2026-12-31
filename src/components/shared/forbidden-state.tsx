@@ -1,4 +1,3 @@
-import { ShieldAlert } from "lucide-react"
 import Link from "next/link"
 import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
@@ -8,7 +7,7 @@ import { HOME_PATH } from "@/lib/constants"
 export function ForbiddenState({ description }: { description: string }) {
   return (
     <EmptyState
-      icon={ShieldAlert}
+      kind="locked"
       title="You don't have access to this page"
       description={description}
       action={

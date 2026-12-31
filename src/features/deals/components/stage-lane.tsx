@@ -1,6 +1,7 @@
 "use client"
 
 import { useDroppable } from "@dnd-kit/core"
+import { EmptyState } from "@/components/shared/empty-state"
 import { formatCurrency } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { StageColumn } from "../board"
@@ -46,9 +47,11 @@ export function StageLane({ column, dotClassName, children, readOnly = false }: 
         {deals.length > 0 ? (
           children
         ) : (
-          <p className="flex flex-1 items-center justify-center rounded-md border border-dashed p-6 text-center text-xs text-muted-foreground">
-            {readOnly ? "No deals" : "Drop deals here"}
-          </p>
+          <EmptyState
+            compact
+            title={readOnly ? "No deals" : "Drop deals here"}
+            className="rounded-md border border-dashed text-xs"
+          />
         )}
       </div>
     </section>

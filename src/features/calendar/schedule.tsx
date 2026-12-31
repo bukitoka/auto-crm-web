@@ -31,6 +31,7 @@ import { Controller, useForm, useWatch } from "react-hook-form"
 import { ComboboxSelect } from "@/components/shared/combobox-select"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { DatePicker } from "@/components/shared/date-picker"
+import { EmptyState } from "@/components/shared/empty-state"
 import { FormDialog } from "@/components/shared/form-dialog"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -830,7 +831,7 @@ export function Schedule({
                         <DeadlineList items={dailyDeadlines} />
                       </>
                     ) : (
-                      <p className="mt-1 text-sm text-muted-foreground">No events scheduled.</p>
+                      <EmptyState compact title="No events scheduled." />
                     ))}
                 </div>
               </ScrollArea>
@@ -869,7 +870,7 @@ export function Schedule({
                     )
                   })
                 ) : (
-                  <p className="p-6 text-sm text-muted-foreground">No events this month.</p>
+                  <EmptyState compact title="No events this month." />
                 ))}
             </div>
           </ScrollArea>

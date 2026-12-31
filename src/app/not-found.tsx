@@ -1,4 +1,3 @@
-import { FileQuestion } from "lucide-react"
 import Link from "next/link"
 import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
@@ -8,9 +7,9 @@ export default function NotFound() {
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
       <EmptyState
-        icon={FileQuestion}
+        kind="not-found"
         title="Page not found"
-        description="The page you are looking for does not exist or was removed."
+        description="The page you are looking for does not exist or was moved or removed."
         action={
           <Button asChild>
             <Link href={HOME_PATH}>Back to home</Link>

@@ -3,6 +3,7 @@
 import { Archive, ArchiveRestore, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { type ReactNode, useState, useTransition } from "react"
+import { StatusMedia } from "@/components/shared/status-media"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -160,6 +161,7 @@ export function ConversationMenu({
       <AlertDialog open={deleting} onOpenChange={setDeleting}>
         <AlertDialogContent>
           <AlertDialogHeader>
+            <StatusMedia tone="destructive" />
             <AlertDialogTitle>Delete this chat?</AlertDialogTitle>
             <AlertDialogDescription>
               “{conversation.title}” and its messages will be removed. Records the assistant created

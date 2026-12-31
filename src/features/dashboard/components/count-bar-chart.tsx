@@ -1,6 +1,7 @@
 "use client"
 
 import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts"
+import { EmptyState } from "@/components/shared/empty-state"
 import {
   type ChartConfig,
   ChartContainer,
@@ -21,11 +22,7 @@ export function CountBarChart({
   emptyText?: string
 }) {
   if (!data.some((row) => row.count > 0)) {
-    return (
-      <p className="flex min-h-52 items-center justify-center px-4 text-center text-sm text-muted-foreground">
-        {emptyText}
-      </p>
-    )
+    return <EmptyState compact title={emptyText} className="min-h-52" />
   }
 
   const chartConfig = { count: { label, color } } satisfies ChartConfig

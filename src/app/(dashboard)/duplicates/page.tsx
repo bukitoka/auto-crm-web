@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { z } from "zod"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
+import { EmptyState } from "@/components/shared/empty-state"
 import { ForbiddenState } from "@/components/shared/forbidden-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { Button } from "@/components/ui/button"
@@ -99,12 +100,13 @@ export default async function DuplicatesPage({ searchParams }: PageProps<"/dupli
                     triggerLabel="Merge"
                     confirmLabel="Merge records"
                     successMessage="Records merged"
+                    tone="warning"
                   />
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">No matching records found.</p>
+            <EmptyState compact kind="search" title="No matching records found." />
           )}
         </CardContent>
       </Card>

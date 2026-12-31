@@ -1,5 +1,6 @@
 import { RotateCw } from "lucide-react"
 import { revalidatePath } from "next/cache"
+import { EmptyState } from "@/components/shared/empty-state"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { runAction } from "@/lib/action-result"
@@ -66,7 +67,7 @@ export async function DeliveryHistory() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No webhook deliveries yet.</p>
+          <EmptyState compact title="No webhook deliveries yet." />
         )}
       </CardContent>
     </Card>

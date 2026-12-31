@@ -3,6 +3,7 @@
 import { Handshake, Search } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, useTransition } from "react"
+import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -121,7 +122,11 @@ export function HeaderSearch() {
           <CommandList>
             {hasQuery ? (
               <CommandEmpty>
-                {isPending ? <Spinner className="mx-auto" /> : "No results."}
+                {isPending ? (
+                  <Spinner className="mx-auto" />
+                ) : (
+                  <EmptyState compact kind="search" title="No results." />
+                )}
               </CommandEmpty>
             ) : (
               <p className="py-6 text-center text-sm text-muted-foreground">

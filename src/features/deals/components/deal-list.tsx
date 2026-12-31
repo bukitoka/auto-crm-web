@@ -1,11 +1,12 @@
 import Link from "next/link"
+import { EmptyState } from "@/components/shared/empty-state"
 import { formatCurrency } from "@/lib/format"
 import type { Deal } from "../types"
 import { DealStageBadge } from "./deal-stage-badge"
 
 export function DealList({ deals }: { deals: Deal[] }) {
   if (deals.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">No deals yet.</p>
+    return <EmptyState compact title="No deals yet." />
   }
 
   return (

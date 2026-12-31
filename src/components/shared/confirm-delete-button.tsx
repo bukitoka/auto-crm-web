@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { type MouseEvent, useState, useTransition } from "react"
+import { StatusMedia, type StatusTone } from "@/components/shared/status-media"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +30,8 @@ type ConfirmDeleteButtonProps = {
   triggerLabel?: string
   confirmLabel?: string
   successMessage?: string
+  /** What confirming does: deletes by default. Pass "warning" for other risky changes. */
+  tone?: StatusTone
 }
 
 export function ConfirmDeleteButton({
@@ -40,6 +43,7 @@ export function ConfirmDeleteButton({
   triggerLabel = "Delete",
   confirmLabel = "Delete",
   successMessage = "Deleted",
+  tone = "destructive",
 }: ConfirmDeleteButtonProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -71,6 +75,7 @@ export function ConfirmDeleteButton({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
+          <StatusMedia tone={tone} />
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>

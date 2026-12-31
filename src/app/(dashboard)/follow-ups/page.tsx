@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -57,7 +58,7 @@ export default async function FollowUpsPage() {
             </CardHeader>
             <CardContent>
               {group.length === 0 ? (
-                <p className="text-muted-foreground">Nothing to review here.</p>
+                <EmptyState compact title="Nothing to review here." />
               ) : (
                 <ul className="divide-y">
                   {group.map((item) => (

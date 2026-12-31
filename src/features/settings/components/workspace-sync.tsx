@@ -1,4 +1,5 @@
 import { RefreshCw } from "lucide-react"
+import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { apiFetch } from "@/lib/api-client"
@@ -40,7 +41,7 @@ export async function WorkspaceSync({ params }: { params: SearchParams }) {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">No sync providers are configured.</p>
+          <EmptyState compact title="No sync providers are configured." />
         )}
       </CardContent>
     </Card>

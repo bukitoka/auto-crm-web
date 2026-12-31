@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { EmptyState } from "@/components/shared/empty-state"
 import { formatDate, isOverdue, personName } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Task } from "../types"
@@ -19,7 +20,7 @@ export function TaskList({
   readOnly?: boolean
 }) {
   if (tasks.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">{emptyText}</p>
+    return <EmptyState compact title={emptyText} />
   }
 
   return (

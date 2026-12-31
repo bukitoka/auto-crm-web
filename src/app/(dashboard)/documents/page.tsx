@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { z } from "zod"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
+import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -147,9 +148,11 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
             })}
           </ul>
         ) : (
-          <p className="p-6 text-sm text-muted-foreground">
-            {search ? "No matching documents." : "No documents uploaded yet."}
-          </p>
+          <EmptyState
+            compact
+            kind={search ? "search" : "empty"}
+            title={search ? "No matching documents." : "No documents uploaded yet."}
+          />
         )}
       </div>
       {page > 1 || documents.length === 25 ? (

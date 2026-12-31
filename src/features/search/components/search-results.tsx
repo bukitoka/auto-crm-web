@@ -1,6 +1,7 @@
 import { Building2, Handshake, Users } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { EmptyState } from "@/components/shared/empty-state"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ContactStatusBadge } from "@/features/contacts/components/contact-status-badge"
 import { DealStageBadge } from "@/features/deals/components/deal-stage-badge"
@@ -28,7 +29,7 @@ function Section({
       </CardHeader>
       <CardContent>
         {empty ? (
-          <p className="text-sm text-muted-foreground">No matches.</p>
+          <EmptyState compact kind="search" title="No matches." />
         ) : (
           <ul className="divide-y">{children}</ul>
         )}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -84,7 +85,7 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
               ) : null}
             </>
           ) : (
-            <p className="text-muted-foreground">No activity logged for this contact.</p>
+            <EmptyState compact title="No activity logged for this contact." />
           )}
         </CardContent>
       </Card>

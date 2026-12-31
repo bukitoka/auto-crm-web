@@ -1,4 +1,3 @@
-import { Search } from "lucide-react"
 import type { Metadata } from "next"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
@@ -14,7 +13,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   if (!query) {
     return (
       <EmptyState
-        icon={Search}
+        kind="search"
         title="Search your CRM"
         description="Use the search box in the header to find contacts, companies and deals."
       />

@@ -1,6 +1,7 @@
 "use client"
 
 import { type MouseEvent, useState, useTransition } from "react"
+import { StatusMedia } from "@/components/shared/status-media"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,6 +43,7 @@ export function AdminActiveSwitch({ id, name, isActive }: AdminActiveSwitchProps
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
+            <StatusMedia tone={next ? "success" : "warning"} />
             <AlertDialogTitle>
               {next ? `Activate ${name}?` : `Deactivate ${name}?`}
             </AlertDialogTitle>

@@ -1,15 +1,12 @@
 import Link from "next/link"
+import { EmptyState } from "@/components/shared/empty-state"
 import type { Deal } from "@/features/deals/types"
 import { formatCurrency, formatDate } from "@/lib/format"
 
 /** Open deals expected to close in the next 30 days, soonest first. */
 export function ClosingSoonList({ deals }: { deals: Deal[] }) {
   if (deals.length === 0) {
-    return (
-      <p className="py-6 text-center text-sm text-muted-foreground">
-        No open deals expected to close in the next 30 days.
-      </p>
-    )
+    return <EmptyState compact title="No open deals expected to close in the next 30 days." />
   }
 
   return (

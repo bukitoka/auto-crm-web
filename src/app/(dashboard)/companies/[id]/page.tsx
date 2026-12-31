@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
+import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import { ImageUpload } from "@/components/shared/image-upload"
 import { PageHeader } from "@/components/shared/page-header"
@@ -143,7 +144,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
           </CardHeader>
           <CardContent>
             {contacts.items.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">No contacts yet.</p>
+              <EmptyState compact title="No contacts yet." />
             ) : (
               <ul className="divide-y">
                 {contacts.items.map((contact) => (
