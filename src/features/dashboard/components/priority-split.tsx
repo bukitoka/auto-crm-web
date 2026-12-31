@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils"
 import type { PriorityCount } from "../types"
 
 const priorities = {
-  high: { label: "High", fill: "bg-destructive" },
-  medium: { label: "Medium", fill: "bg-warning" },
+  high: { label: "High", fill: "bg-destructive/70" },
+  medium: { label: "Medium", fill: "bg-warning/70" },
   low: { label: "Low", fill: "bg-muted-foreground/50" },
 } as const
 

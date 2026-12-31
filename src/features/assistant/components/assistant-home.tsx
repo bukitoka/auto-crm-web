@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { AiEye } from "@/components/shared/ai-eye"
 import { BrandPattern } from "@/components/shared/brand-pattern"
+import { glass } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { colorTones } from "@/lib/color-tones"
 import { cn } from "@/lib/utils"
@@ -163,7 +164,10 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
                     key={idea.title}
                     type="button"
                     onClick={() => (idea.mode === "send" ? send(idea.prompt) : fill(idea.prompt))}
-                    className="group flex flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors outline-none hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className={cn(
+                      glass,
+                      "group flex flex-col gap-3 rounded-lg border border-input bg-card/40 p-4 text-left transition-colors outline-none hover:border-primary/40 hover:bg-muted/70 focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-white/5 dark:hover:bg-white/10",
+                    )}
                     aria-describedby={`idea-${idea.title.replaceAll(" ", "-")}`}
                   >
                     <span className="flex w-full items-center justify-between">

@@ -12,13 +12,12 @@ import type { SeriesName } from "@/lib/series"
 import { cn } from "@/lib/utils"
 import type { DashboardSummary } from "../types"
 
-// Built like the primary button: a deep fill with white text in light mode, a pale fill with deep
-// text in dark mode. Every pair passes 4.5:1.
+// Deep, calm fills with white text in both themes: four cards side by side should not glare.
 const fills = {
-  blue: "bg-blue-700 text-white dark:bg-blue-300 dark:text-blue-950",
-  emerald: "bg-emerald-700 text-white dark:bg-emerald-300 dark:text-emerald-950",
-  violet: "bg-violet-700 text-white dark:bg-violet-300 dark:text-violet-950",
-  orange: "bg-orange-700 text-white dark:bg-orange-300 dark:text-orange-950",
+  blue: "bg-blue-900 text-blue-50",
+  emerald: "bg-emerald-900 text-emerald-50",
+  violet: "bg-violet-900 text-violet-50",
+  orange: "bg-orange-900 text-orange-50",
 } satisfies Partial<Record<SeriesName, string>>
 
 type Kpi = {
@@ -76,12 +75,12 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
           key={kpi.label}
           href={kpi.href}
           className={cn(
-            "dashboard-enter rubber group min-w-0 rounded-2xl p-4 transition-[filter,scale] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:p-5",
+            "dashboard-enter rubber [--shine:0.18] group min-w-0 rounded-2xl p-4 transition-[filter,scale] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:p-5",
             fills[kpi.tone],
           )}
         >
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 dark:bg-black/10">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10">
               <kpi.icon aria-hidden className="size-4" />
             </span>
             <span className="min-w-0 flex-1 text-sm font-medium">{kpi.label}</span>

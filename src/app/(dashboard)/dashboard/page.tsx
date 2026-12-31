@@ -104,7 +104,7 @@ export default async function DashboardPage() {
   )
 
   return (
-    <>
+    <div className="insights flex min-w-0 flex-col gap-6">
       <PageHeader
         art="workspace"
         colorful
@@ -281,6 +281,6 @@ export default async function DashboardPage() {
           )}
         </div>
       </section>
-    </>
+    </div>
   )
 }
