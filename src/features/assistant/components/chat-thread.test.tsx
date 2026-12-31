@@ -36,7 +36,42 @@ function turn(reply: string, actions: ChatMessage["actions"] = []): ChatTurn {
   }
 }
 
+const faces = (root: HTMLElement) =>
+  [...root.querySelectorAll("[data-eye]")].map((face) => face.getAttribute("data-eye"))
+
 describe("ChatThread", () => {
+  it("keeps saved replies still and animates only the one that just arrived", async () => {
+    vi.mocked(sendMessage).mockResolvedValue({ ok: true, data: turn("Sure!") })
+    const { user, container } = renderWithUser(
+      <ChatThread
+        conversationId="c1"
+        initialMessages={[msg("user", "Hi"), msg("assistant", "Hello")]}
+      />,
+    )
+    expect(faces(container)).toEqual(["still"])
+
+    await user.type(screen.getByRole("textbox"), "question{Enter}")
+
+    await screen.findByText("Sure!")
+    expect(faces(container)).toEqual(["still", "blink"])
+  })
+
+  it("keeps a new chat's first reply animated on its own page, but not when reopened", async () => {
+    vi.mocked(startConversation).mockResolvedValue({ ok: true, data: turn("Welcome") })
+    const first = renderWithUser(<ChatThread conversationId={null} />)
+    await first.user.type(screen.getByRole("textbox"), "question{Enter}")
+    await screen.findByText("Welcome")
+    first.unmount()
+
+    const saved = turn("Welcome").messages
+    const moved = renderWithUser(<ChatThread conversationId="c1" initialMessages={saved} />)
+    expect(faces(moved.container)).toEqual(["blink"])
+    moved.unmount()
+
+    const reopened = renderWithUser(<ChatThread conversationId="c1" initialMessages={saved} />)
+    expect(faces(reopened.container)).toEqual(["still"])
+  })
+
   it("says so when a saved answer is empty", () => {
     renderWithUser(
       <ChatThread

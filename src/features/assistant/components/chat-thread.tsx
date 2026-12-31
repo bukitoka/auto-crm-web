@@ -35,6 +35,10 @@ export type ChatThreadProps = {
   onNavigate?: () => void
 }
 
+// A new chat's first reply moves to /assistant/<id>, which mounts a fresh thread. This carries
+// "that reply just arrived" across, once, so it is not mistaken for history.
+let handedOver: string | undefined
+
 /**
  * Render with `key={conversationId}` so switching chats starts from fresh state.
  * The user's message shows immediately; if sending fails it is removed and the text
@@ -55,11 +59,19 @@ export function ChatThread({
   const router = useRouter()
   const [id, setId] = useState(conversationId)
   const [messages, setMessages] = useState(initialMessages)
+  // Only a reply received just now is animated; saved history stays still.
+  const [liveId, setLiveId] = useState(() =>
+    initialMessages.at(-1)?.id === handedOver ? handedOver : undefined,
+  )
   const [draft, setDraft] = useState(initialDraft)
   const [files, setFiles] = useState<File[]>([])
   const [isPending, startTransition] = useTransition()
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    handedOver = undefined
+  }, [])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll whenever the list changes
   useEffect(() => {
@@ -103,6 +115,9 @@ export function ChatThread({
       }
       const next = [...before, ...result.data.messages]
       setMessages(next)
+      const replyId = result.data.messages.at(-1)?.id
+      setLiveId(replyId)
+      if (!id) handedOver = replyId
       setId(result.data.conversation.id)
       onTurn?.(result.data, next)
       if (result.data.messages.some((message) => message.actions.length > 0)) router.refresh()
@@ -140,7 +155,7 @@ export function ChatThread({
       <ScrollArea className="min-h-0 flex-1">
         <div className={isPanel ? "p-4" : "px-4 py-6"}>
           <div className={cn("mx-auto flex w-full flex-col gap-5", !isPanel && "max-w-3xl")}>
-            {messages.map((message) => (
+            {messages.map((message, index) => (
               <AssistantMessage
                 key={message.id}
                 role={message.role}
@@ -149,6 +164,7 @@ export function ChatThread({
                 blocks={message.blocks}
                 attachments={message.attachments}
                 onNavigate={onNavigate}
+                live={message.id === liveId && index === messages.length - 1}
               />
             ))}
             {isPending ? <AssistantThinking /> : null}

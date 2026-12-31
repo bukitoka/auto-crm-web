@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { AiEye } from "@/components/shared/ai-eye"
+import { LivelyEye } from "@/components/shared/lively-eye"
 import { cn } from "@/lib/utils"
 import { actionHref } from "../context"
 import type { AssistantAction, AssistantBlock, ChatMessage } from "../types"
@@ -51,6 +52,8 @@ type MessageProps = {
   blocks?: AssistantBlock[]
   attachments?: ChatMessage["attachments"]
   onNavigate?: () => void
+  /** The reply just arrived in this conversation, so its face is animated. */
+  live?: boolean
 }
 
 /** Assistant replies show charts and tables and link to the records they changed. */
@@ -61,6 +64,7 @@ export function AssistantMessage({
   blocks = [],
   attachments = [],
   onNavigate,
+  live = false,
 }: MessageProps) {
   const isUser = role === "user"
   // Chats saved before the API guaranteed a reply can hold an empty answer.
@@ -68,7 +72,11 @@ export function AssistantMessage({
   const text = isBlank ? "No answer was returned for this message." : content
   return (
     <div className={cn("flex gap-2.5", isUser && "justify-end")}>
-      {isUser ? null : <AiEye face state="blink" className="mt-1 size-8" />}
+      {isUser ? null : live ? (
+        <LivelyEye face state="blink" className="mt-1 size-8" />
+      ) : (
+        <AiEye face className="mt-1 size-8" />
+      )}
       <div
         className={cn("flex min-w-0 flex-col gap-2", isUser ? "max-w-[85%] items-end" : "w-full")}
       >
