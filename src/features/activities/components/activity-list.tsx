@@ -21,7 +21,7 @@ export function ActivityList({
   compact = false,
 }: ActivityListProps) {
   if (activities.length === 0) {
-    return <EmptyState compact title="No activity yet." />
+    return <EmptyState compact kind="activity" title="No activity yet." />
   }
 
   return (

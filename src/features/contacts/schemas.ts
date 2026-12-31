@@ -1,17 +1,21 @@
 import { z } from "zod"
 import { emptyToNull } from "@/lib/form"
+import { label, personName, phone, tagsProblem, text } from "@/lib/validation"
 import { CONTACT_STATUSES, type Contact, type ContactPayload } from "./types"
 
 export const contactFormSchema = z.object({
-  first_name: z.string().trim().min(1, "First name is required").max(100),
-  last_name: z.string().trim().max(100),
+  first_name: text(personName, 100, "First name is required"),
+  last_name: text(personName, 100),
   email: z.union([z.literal(""), z.email("Enter a valid email")]),
-  phone: z.string().trim().max(50),
-  job_title: z.string().trim().max(150),
+  phone: text(phone, 50),
+  job_title: text(label, 150),
   status: z.enum(CONTACT_STATUSES),
   source: z.string(),
   /** Comma-separated in the form, `string[]` in the API. */
-  tags: z.string(),
+  tags: z.string().superRefine((value, context) => {
+    const message = tagsProblem(value)
+    if (message) context.addIssue({ code: "custom", message })
+  }),
   company_id: z.string(),
 })
 export type ContactFormValues = z.infer<typeof contactFormSchema>

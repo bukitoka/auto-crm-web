@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache"
 import { describe, expect, it, vi } from "vitest"
 import { ApiError, apiFetch } from "@/lib/api-client"
+import { setSessionToken } from "@/lib/session"
 import {
   changeMyPassword,
   createAdmin,
@@ -15,6 +16,8 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
   apiFetch: vi.fn(),
 }))
+
+vi.mock("@/lib/session", () => ({ setSessionToken: vi.fn() }))
 
 const apiFetchMock = vi.mocked(apiFetch)
 
@@ -188,10 +191,10 @@ describe("updateMyProfile", () => {
 
 describe("changeMyPassword", () => {
   const current_password = "old-password"
-  const password = "new-password"
+  const password = "new-password-1"
 
-  it("sends the current and new passwords to the API", async () => {
-    apiFetchMock.mockResolvedValue(undefined)
+  it("sends the passwords and keeps this session with the new token", async () => {
+    apiFetchMock.mockResolvedValue({ access_token: "fresh" })
 
     expect(
       (await changeMyPassword({ current_password, password, confirmation: password })).ok,
@@ -200,6 +203,7 @@ describe("changeMyPassword", () => {
       method: "PUT",
       body: { current_password, password },
     })
+    expect(setSessionToken).toHaveBeenCalledWith("fresh")
   })
 
   it("rejects a mismatched confirmation without calling the API", async () => {

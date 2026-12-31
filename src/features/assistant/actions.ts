@@ -1,10 +1,11 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { type ActionResult, runAction } from "@/lib/action-result"
+import { type ActionResult, parseInput, runAction } from "@/lib/action-result"
 import { apiFetch } from "@/lib/api-client"
 import { MAX_ATTACHMENTS, MAX_UPLOAD_BYTES } from "@/lib/constants"
 import type { Paginated } from "@/lib/types"
+import { renameSchema } from "./schemas"
 import type {
   BulkConversationAction,
   ChatTurn,
@@ -98,9 +99,9 @@ export async function renameConversation(
   id: string,
   title: string,
 ): Promise<ActionResult<Conversation>> {
-  const name = title.trim()
-  if (!name) return { ok: false, error: "Give the chat a name", status: 422 }
-  return updateConversation(id, { title: name.slice(0, 200) })
+  const parsed = parseInput(renameSchema, { title })
+  if (!parsed.ok) return parsed
+  return updateConversation(id, parsed.data)
 }
 
 export async function setConversationArchived(

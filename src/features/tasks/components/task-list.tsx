@@ -20,7 +20,7 @@ export function TaskList({
   readOnly?: boolean
 }) {
   if (tasks.length === 0) {
-    return <EmptyState compact title={emptyText} />
+    return <EmptyState compact kind="task" title={emptyText} />
   }
 
   return (

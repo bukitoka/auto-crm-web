@@ -6,11 +6,16 @@ import { ResetPasswordForm } from "./reset-password-form"
 
 vi.mock("../actions", () => ({ resetPassword: vi.fn() }))
 
+vi.mock("@/lib/password-strength", () => ({
+  weakPasswordMessage: vi.fn(async () => null),
+  estimatePassword: vi.fn(async () => ({ score: 4, crackTime: "centuries" })),
+}))
+
 describe("ResetPasswordForm", () => {
   it("requires matching passwords", async () => {
     const { user } = renderWithUser(<ResetPasswordForm token="token-1" />)
 
-    await user.type(screen.getByLabelText("New password"), "new-password")
+    await user.type(screen.getByLabelText("New password"), "Kopi-tangga-hujan-47")
     await user.type(screen.getByLabelText("Confirm new password"), "different")
     await user.click(screen.getByRole("button", { name: "Save new password" }))
 
@@ -26,13 +31,13 @@ describe("ResetPasswordForm", () => {
     })
     const { user } = renderWithUser(<ResetPasswordForm token="token-1" />)
 
-    await user.type(screen.getByLabelText("New password"), "new-password")
-    await user.type(screen.getByLabelText("Confirm new password"), "new-password")
+    await user.type(screen.getByLabelText("New password"), "Kopi-tangga-hujan-47")
+    await user.type(screen.getByLabelText("Confirm new password"), "Kopi-tangga-hujan-47")
     await user.click(screen.getByRole("button", { name: "Save new password" }))
 
     expect(resetPassword).toHaveBeenCalledWith("token-1", {
-      password: "new-password",
-      confirm_password: "new-password",
+      password: "Kopi-tangga-hujan-47",
+      confirm_password: "Kopi-tangga-hujan-47",
     })
   })
 })

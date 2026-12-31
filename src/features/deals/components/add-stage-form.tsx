@@ -1,11 +1,15 @@
 "use client"
 
+import { zodResolver } from "@hookform/resolvers/zod"
 import { Plus } from "lucide-react"
-import { type FormEvent, useState, useTransition } from "react"
+import { useState, useTransition } from "react"
+import { useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
+import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { toastResult } from "@/lib/toast-result"
+import { type StageFormValues, stageFormSchema } from "../schemas"
 import { createStage } from "../stage-actions"
 
 type AddStageFormProps = {
@@ -15,25 +19,29 @@ type AddStageFormProps = {
 
 /** Name-only quick add; the stage is open, 0% and placed before Won/Lost. */
 export function AddStageForm({ autoFocus, onAdded }: AddStageFormProps) {
-  const [name, setName] = useState("")
   const [isPending, startTransition] = useTransition()
+  const form = useForm<StageFormValues>({
+    resolver: zodResolver(stageFormSchema),
+    defaultValues: { name: "", probability: 0, is_won: false, is_lost: false },
+  })
+  const name = form.watch("name")
+  const error = form.formState.errors.name
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    if (!name.trim()) return
+  const add = form.handleSubmit((values) =>
     startTransition(async () => {
-      const result = await createStage({ name, probability: 0, is_won: false, is_lost: false })
-      if (!toastResult(result, `Added “${result.ok ? result.data.name : name}”`)) return
-      setName("")
+      const result = await createStage(values)
+      if (!toastResult(result, `Added “${result.ok ? result.data.name : values.name}”`)) return
+      form.reset()
       onAdded?.()
-    })
-  }
+    }),
+  )
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
+    <form onSubmit={add} className="flex flex-wrap gap-2">
       <Input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
+        {...form.register("name")}
+        className="flex-1"
+        aria-invalid={!!error}
         placeholder="New stage name"
         aria-label="New stage name"
         maxLength={100}
@@ -44,6 +52,7 @@ export function AddStageForm({ autoFocus, onAdded }: AddStageFormProps) {
         {isPending ? <Spinner /> : <Plus />}
         Add
       </Button>
+      <FieldError className="w-full" errors={[error]} />
     </form>
   )
 }

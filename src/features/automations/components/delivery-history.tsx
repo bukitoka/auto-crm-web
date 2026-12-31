@@ -67,7 +67,7 @@ export async function DeliveryHistory() {
             ))}
           </ul>
         ) : (
-          <EmptyState compact title="No webhook deliveries yet." />
+          <EmptyState compact kind="webhook" title="No webhook deliveries yet." />
         )}
       </CardContent>
     </Card>

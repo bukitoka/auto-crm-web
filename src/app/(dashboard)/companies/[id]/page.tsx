@@ -144,7 +144,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
           </CardHeader>
           <CardContent>
             {contacts.items.length === 0 ? (
-              <EmptyState compact title="No contacts yet." />
+              <EmptyState compact kind="contact" title="No contacts yet." />
             ) : (
               <ul className="divide-y">
                 {contacts.items.map((contact) => (

@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/shared/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getCurrentUser } from "@/features/auth/api"
+import { listPasskeys } from "@/features/passkeys/api"
+import { PasskeySettings } from "@/features/passkeys/components/passkey-settings"
 import { PasswordForm, ProfileForm } from "@/features/settings/components/account-forms"
 import { ThemeSettings } from "@/features/settings/components/theme-settings"
 import { WorkspaceSync } from "@/features/settings/components/workspace-sync"
@@ -24,7 +26,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
-  const user = await getCurrentUser()
+  const [user, passkeys] = await Promise.all([getCurrentUser(), listPasskeys()])
 
   return (
     <>
@@ -61,6 +63,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             </CardHeader>
             <CardContent>
               <PasswordForm />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Passkeys</CardTitle>
+              <CardDescription>Sign in without typing your password.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PasskeySettings passkeys={passkeys} />
             </CardContent>
           </Card>
           <Card>

@@ -95,6 +95,35 @@ export async function resetPassword(
   redirect("/login?reset=1")
 }
 
+export async function startPasskeyLogin(): Promise<
+  ActionResult<PublicKeyCredentialRequestOptionsJSON>
+> {
+  return runAction(() =>
+    apiFetch<PublicKeyCredentialRequestOptionsJSON>("/auth/passkeys/options", {
+      method: "POST",
+      auth: false,
+    }),
+  )
+}
+
+/** `credential` is checked by the API; here it only has to be an object. */
+export async function loginWithPasskey(credential: unknown, from?: string): Promise<ActionResult> {
+  if (typeof credential !== "object" || credential === null) {
+    return { ok: false, error: "Invalid passkey response", status: 422 }
+  }
+  const result = await runAction(async () => {
+    const token = await apiFetch<TokenResponse>("/auth/passkeys/login", {
+      method: "POST",
+      body: { credential },
+      auth: false,
+    })
+    await setSessionToken(token.access_token)
+  })
+  if (!result.ok) return result
+
+  redirect(safeRedirectPath(from))
+}
+
 export async function logout() {
   await clearSessionToken()
   redirect("/login")

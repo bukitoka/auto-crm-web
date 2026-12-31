@@ -1,10 +1,12 @@
 "use client"
 
+import { zodResolver } from "@hookform/resolvers/zod"
 import { Pencil, Upload } from "lucide-react"
-import { type FormEvent, useId, useState, useTransition } from "react"
+import { useId, useState, useTransition } from "react"
+import { useForm } from "react-hook-form"
 import { FormDialog } from "@/components/shared/form-dialog"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import type { RecordLinks, RecordOptions } from "@/features/workspace/record-links"
@@ -12,6 +14,7 @@ import { RecordPicker } from "@/features/workspace/record-picker"
 import { DOCUMENT_ACCEPT, IMAGE_ACCEPT } from "@/lib/constants"
 import { toastResult } from "@/lib/toast-result"
 import { saveDocument } from "./mutations"
+import { documentSchema } from "./schemas"
 import type { SavedDocument } from "./types"
 
 export function DocumentDialog({
@@ -27,9 +30,15 @@ export function DocumentDialog({
   const [pending, startTransition] = useTransition()
   const id = useId()
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
+  const fields = useForm({
+    resolver: zodResolver(documentSchema),
+    values: { notes: document?.notes ?? "" },
+  })
+  const error = fields.formState.errors.notes
+
+  // The file input and record picker stay native: their values are read from the form.
+  const submit = fields.handleSubmit((_, event) => {
+    const form = new FormData(event?.target as HTMLFormElement)
     startTransition(async () => {
       if (
         toastResult(
@@ -39,7 +48,7 @@ export function DocumentDialog({
       )
         setOpen(false)
     })
-  }
+  })
 
   return (
     <FormDialog
@@ -85,10 +94,11 @@ export function DocumentDialog({
             <FieldLabel htmlFor={`${id}-notes`}>Notes</FieldLabel>
             <Textarea
               id={`${id}-notes`}
-              name="notes"
-              defaultValue={document?.notes ?? ""}
+              {...fields.register("notes")}
               maxLength={1000}
+              aria-invalid={!!error}
             />
+            <FieldError errors={[error]} />
           </Field>
           <RecordPicker initial={document ?? initial} options={options} />
         </FieldGroup>

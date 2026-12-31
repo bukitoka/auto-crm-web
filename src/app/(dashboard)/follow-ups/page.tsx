@@ -58,7 +58,7 @@ export default async function FollowUpsPage() {
             </CardHeader>
             <CardContent>
               {group.length === 0 ? (
-                <EmptyState compact title="Nothing to review here." />
+                <EmptyState compact kind="done" title="Nothing to review here." />
               ) : (
                 <ul className="divide-y">
                   {group.map((item) => (

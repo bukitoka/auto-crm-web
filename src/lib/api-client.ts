@@ -1,4 +1,5 @@
 import "server-only"
+import { headers as requestHeaders } from "next/headers"
 import { redirect } from "next/navigation"
 import { getSessionToken } from "./session"
 
@@ -15,6 +16,18 @@ export class ApiError extends Error {
     this.status = status
     this.detail = detail
   }
+}
+
+/**
+ * The API only sees this server's address, so tell it who is visiting; it believes us
+ * because of the shared secret. Vercel sets these headers itself, replacing any sent.
+ */
+async function visitorHeaders(): Promise<Record<string, string>> {
+  const secret = process.env.API_PROXY_SECRET
+  if (!secret) return {}
+  const incoming = await requestHeaders()
+  const ip = incoming.get("x-real-ip") ?? incoming.get("x-forwarded-for")?.split(",")[0]?.trim()
+  return ip ? { "X-Client-IP": ip, "X-Proxy-Secret": secret } : {}
 }
 
 type QueryValue = string | number | boolean | null | undefined
@@ -62,7 +75,10 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   const { method = "GET", body, query, auth = true } = options
 
   const isFormData = body instanceof FormData
-  const headers: Record<string, string> = { Accept: "application/json" }
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...(await visitorHeaders()),
+  }
   // For FormData, fetch sets the multipart Content-Type (with its boundary) itself.
   if (body !== undefined && !isFormData) headers["Content-Type"] = "application/json"
   if (auth) {

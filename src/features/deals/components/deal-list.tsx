@@ -6,7 +6,7 @@ import { DealStageBadge } from "./deal-stage-badge"
 
 export function DealList({ deals }: { deals: Deal[] }) {
   if (deals.length === 0) {
-    return <EmptyState compact title="No deals yet." />
+    return <EmptyState compact kind="deal" title="No deals yet." />
   }
 
   return (

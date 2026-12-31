@@ -1,4 +1,3 @@
-import { Handshake } from "lucide-react"
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -20,7 +19,7 @@ export function DealsTable({ deals, readOnly = false }: { deals: Deal[]; readOnl
   if (deals.length === 0) {
     return (
       <EmptyState
-        icon={Handshake}
+        kind="deal"
         title="No deals found"
         description={
           readOnly ? "No admin has added deals yet." : "Add a deal to start tracking your pipeline."

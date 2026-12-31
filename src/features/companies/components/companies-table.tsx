@@ -1,4 +1,4 @@
-import { Building2, Pencil } from "lucide-react"
+import { Pencil } from "lucide-react"
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -28,7 +28,7 @@ export function CompaniesTable({
   if (companies.length === 0) {
     return (
       <EmptyState
-        icon={Building2}
+        kind="company"
         title="No companies found"
         description={
           readOnly

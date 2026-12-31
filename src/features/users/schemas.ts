@@ -1,20 +1,21 @@
 import { z } from "zod"
+import { newPassword, personName, text } from "@/lib/validation"
 
 export const adminCreateSchema = z.object({
-  full_name: z.string().trim().min(1, "Name is required").max(200),
+  full_name: text(personName, 200, "Name is required"),
   email: z.email("Enter a valid email"),
-  password: z.string().min(8, "At least 8 characters").max(128),
+  password: newPassword,
 })
 export type AdminCreateValues = z.infer<typeof adminCreateSchema>
 
 export const adminEditSchema = z.object({
-  full_name: z.string().trim().min(1, "Name is required").max(200),
+  full_name: text(personName, 200, "Name is required"),
   email: z.email("Enter a valid email"),
   /** Blank keeps the current password. */
-  password: z
-    .string()
-    .max(128)
-    .refine((value) => value === "" || value.length >= 8, "At least 8 characters"),
+  password: z.union(
+    [z.literal(""), newPassword],
+    "At least 8 characters, with a letter and number",
+  ),
 })
 export type AdminEditValues = z.infer<typeof adminEditSchema>
 

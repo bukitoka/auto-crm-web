@@ -2,11 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTransition } from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import { PasswordStrength } from "@/components/shared/password-strength"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
+import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 import { setUpWorkspace } from "../actions"
 import { type SetupValues, setupSchema } from "../schemas"
@@ -31,8 +34,15 @@ export function SetupForm() {
     defaultValues: { full_name: "", email: "", password: "", confirm_password: "" },
   })
 
+  const [password, email, fullName] = useWatch({
+    control: form.control,
+    name: ["password", "email", "full_name"],
+  })
+
   function onSubmit(values: SetupValues) {
     startTransition(async () => {
+      const weak = await weakPasswordMessage(values.password, [values.email, values.full_name])
+      if (weak) return form.setError("password", { message: weak })
       toastResult(await setUpWorkspace(values))
     })
   }
@@ -55,13 +65,25 @@ export function SetupForm() {
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={config.name}>{config.label}</FieldLabel>
-                <Input
-                  {...field}
-                  id={config.name}
-                  type={config.type}
-                  autoComplete={config.autoComplete}
-                  aria-invalid={fieldState.invalid}
-                />
+                {config.type === "password" ? (
+                  <PasswordInput
+                    {...field}
+                    id={config.name}
+                    autoComplete={config.autoComplete}
+                    aria-invalid={fieldState.invalid}
+                  />
+                ) : (
+                  <Input
+                    {...field}
+                    id={config.name}
+                    type={config.type}
+                    autoComplete={config.autoComplete}
+                    aria-invalid={fieldState.invalid}
+                  />
+                )}
+                {config.name === "password" ? (
+                  <PasswordStrength password={password} about={[email, fullName]} />
+                ) : null}
                 {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
               </Field>
             )}

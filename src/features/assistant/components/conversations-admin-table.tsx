@@ -1,4 +1,4 @@
-import { Eye, MessagesSquare } from "lucide-react"
+import { Eye } from "lucide-react"
 import Link from "next/link"
 import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
@@ -26,7 +26,7 @@ export function ConversationsAdminTable({
   if (conversations.length === 0) {
     return (
       <EmptyState
-        icon={MessagesSquare}
+        kind="chat"
         title={archived ? "No archived chats" : "No chats yet"}
         description="Conversations admins have with the assistant show up here."
       />

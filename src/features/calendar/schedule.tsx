@@ -831,7 +831,7 @@ export function Schedule({
                         <DeadlineList items={dailyDeadlines} />
                       </>
                     ) : (
-                      <EmptyState compact title="No events scheduled." />
+                      <EmptyState compact kind="event" title="No events scheduled." />
                     ))}
                 </div>
               </ScrollArea>
@@ -870,7 +870,7 @@ export function Schedule({
                     )
                   })
                 ) : (
-                  <EmptyState compact title="No events this month." />
+                  <EmptyState compact kind="event" title="No events this month." />
                 ))}
             </div>
           </ScrollArea>

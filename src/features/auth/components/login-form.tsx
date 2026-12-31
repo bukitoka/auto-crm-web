@@ -10,6 +10,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
+import { PasskeyLoginButton } from "@/features/passkeys/components/passkey-login"
 import { toastResult } from "@/lib/toast-result"
 import { login } from "../actions"
 import { type LoginValues, loginSchema } from "../schemas"
@@ -99,6 +100,7 @@ export function LoginForm({ from, expired, reset }: LoginFormProps) {
             {isPending ? <Spinner /> : null}
             Log in
           </Button>
+          <PasskeyLoginButton from={from} />
           <FieldDescription className="text-center">
             Need an account? Contact your workspace super admin.
           </FieldDescription>

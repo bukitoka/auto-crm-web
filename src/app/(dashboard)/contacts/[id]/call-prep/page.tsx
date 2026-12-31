@@ -85,7 +85,7 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
               ) : null}
             </>
           ) : (
-            <EmptyState compact title="No activity logged for this contact." />
+            <EmptyState compact kind="activity" title="No activity logged for this contact." />
           )}
         </CardContent>
       </Card>

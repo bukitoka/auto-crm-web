@@ -1,4 +1,4 @@
-import { Pencil, Plus, UserCog } from "lucide-react"
+import { Pencil, Plus } from "lucide-react"
 import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import { Badge } from "@/components/ui/badge"
@@ -21,7 +21,7 @@ export function TeamTable({ users }: { users: User[] }) {
   if (users.length === 0) {
     return (
       <EmptyState
-        icon={UserCog}
+        kind="team"
         title="No admins yet"
         description="Only you can create admin accounts. Add the first one so someone can start working on contacts and deals."
         action={

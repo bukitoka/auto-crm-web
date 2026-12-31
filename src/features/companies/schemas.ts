@@ -1,14 +1,15 @@
 import { z } from "zod"
 import { emptyToNull } from "@/lib/form"
+import { domain, freeText, label, text, website } from "@/lib/validation"
 import type { Company, CompanyPayload } from "./types"
 
 export const companyFormSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(200),
-  domain: z.string().trim().max(255),
-  industry: z.string().trim().max(100),
-  size: z.string().trim().max(50),
-  website: z.string().trim().max(255),
-  notes: z.string(),
+  name: text(label, 200, "Name is required"),
+  domain: text(domain, 255),
+  industry: text(label, 100),
+  size: text(label, 50),
+  website: text(website, 255),
+  notes: text(freeText, 10_000),
 })
 export type CompanyFormValues = z.infer<typeof companyFormSchema>
 

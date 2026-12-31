@@ -1,15 +1,20 @@
 import { z } from "zod"
 import { emptyToNull } from "@/lib/form"
 import { toDateInput } from "@/lib/format"
+import { label, text } from "@/lib/validation"
 import type { Deal, DealPayload } from "./types"
 
 export const dealFormSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(200),
+  title: text(label, 200, "Title is required"),
   value: z
     .string()
     .trim()
-    .refine((v) => v !== "" && Number.isFinite(Number(v)) && Number(v) >= 0, "Enter an amount"),
-  currency: z.string().trim().length(3, "Use a 3-letter code, e.g. USD").toUpperCase(),
+    .regex(/^\d{1,12}(\.\d{1,2})?$/, "Enter an amount"),
+  currency: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{3}$/, "Use a 3-letter code, e.g. USD")
+    .toUpperCase(),
   stage_id: z.string().min(1, "Pick a stage"),
   contact_id: z.string(),
   company_id: z.string(),
@@ -47,7 +52,7 @@ export function toDealPayload(values: DealFormValues): DealPayload {
 
 /** A pipeline stage as edited in the "Edit pipeline" sheet (won/lost exclusivity is checked by the API). */
 export const stageFormSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(100, "Use at most 100 characters"),
+  name: text(label, 100, "Name is required"),
   probability: z.number().int().min(0, "Use 0–100%").max(100, "Use 0–100%"),
   is_won: z.boolean(),
   is_lost: z.boolean(),

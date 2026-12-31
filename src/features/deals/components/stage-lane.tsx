@@ -48,6 +48,7 @@ export function StageLane({ column, dotClassName, children, readOnly = false }: 
           children
         ) : (
           <EmptyState
+            kind="deal"
             compact
             title={readOnly ? "No deals" : "Drop deals here"}
             className="rounded-md border border-dashed text-xs"

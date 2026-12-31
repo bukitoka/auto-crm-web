@@ -2,8 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTransition } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { TextField } from "@/components/shared/form-fields"
+import { PasswordStrength } from "@/components/shared/password-strength"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -15,6 +16,7 @@ import {
   passwordChangeSchema,
   profileSchema,
 } from "@/features/users/schemas"
+import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
@@ -58,13 +60,17 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
 
 export function PasswordForm() {
   const [pending, startTransition] = useTransition()
-  const { control, handleSubmit, reset } = useForm<PasswordChangeValues>({
+  const { control, handleSubmit, reset, setError } = useForm<PasswordChangeValues>({
     resolver: zodResolver(passwordChangeSchema),
     defaultValues: { current_password: "", password: "", confirmation: "" },
   })
 
+  const password = useWatch({ control, name: "password" })
+
   function onSubmit(values: PasswordChangeValues) {
     startTransition(async () => {
+      const weak = await weakPasswordMessage(values.password)
+      if (weak) return setError("password", { message: weak })
       const result = await changeMyPassword(values)
       if (result.ok) reset()
       toastResult(result, "Password changed")
@@ -86,11 +92,12 @@ export function PasswordForm() {
           control={control}
           name="password"
           label="New password"
-          description="Use at least 8 characters."
+          description="At least 8 characters. A few unrelated words work well."
           type="password"
           autoComplete="new-password"
           maxLength={128}
         />
+        <PasswordStrength password={password} />
         <TextField
           control={control}
           name="confirmation"

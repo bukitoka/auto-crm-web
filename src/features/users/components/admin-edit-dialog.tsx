@@ -2,10 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { type ReactNode, useState, useTransition } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { FormDialog } from "@/components/shared/form-dialog"
 import { TextField } from "@/components/shared/form-fields"
+import { PasswordStrength } from "@/components/shared/password-strength"
 import { FieldGroup } from "@/components/ui/field"
+import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 import { updateAdmin } from "../actions"
 import { type AdminEditValues, adminEditSchema } from "../schemas"
@@ -18,7 +20,7 @@ function valuesOf(user: User): AdminEditValues {
 export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
-  const { control, handleSubmit, reset } = useForm<AdminEditValues>({
+  const { control, handleSubmit, reset, setError } = useForm<AdminEditValues>({
     resolver: zodResolver(adminEditSchema),
     defaultValues: valuesOf(user),
   })
@@ -29,8 +31,16 @@ export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactN
     setOpen(next)
   }
 
+  const [password, email, fullName] = useWatch({
+    control,
+    name: ["password", "email", "full_name"],
+  })
+
   function onSubmit(values: AdminEditValues) {
     startTransition(async () => {
+      const about = [values.email, values.full_name]
+      const weak = values.password && (await weakPasswordMessage(values.password, about))
+      if (weak) return setError("password", { message: weak })
       const result = await updateAdmin(user.id, values)
       if (toastResult(result, "Admin updated")) setOpen(false)
     })
@@ -59,6 +69,7 @@ export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactN
             autoComplete="new-password"
             description="Leave blank to keep the current password. Share a new one with them directly."
           />
+          <PasswordStrength password={password} about={[email, fullName]} />
         </FieldGroup>
       </form>
     </FormDialog>

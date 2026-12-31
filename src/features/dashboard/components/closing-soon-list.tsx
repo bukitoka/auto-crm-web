@@ -6,7 +6,13 @@ import { formatCurrency, formatDate } from "@/lib/format"
 /** Open deals expected to close in the next 30 days, soonest first. */
 export function ClosingSoonList({ deals }: { deals: Deal[] }) {
   if (deals.length === 0) {
-    return <EmptyState compact title="No open deals expected to close in the next 30 days." />
+    return (
+      <EmptyState
+        compact
+        kind="deal"
+        title="No open deals expected to close in the next 30 days."
+      />
+    )
   }
 
   return (

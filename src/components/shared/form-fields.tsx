@@ -4,6 +4,7 @@ import type { ComponentProps } from "react"
 import { type Control, Controller, type FieldValues, type Path } from "react-hook-form"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Textarea } from "@/components/ui/textarea"
 import { DatePicker } from "./date-picker"
 import { type Option, OptionSelect } from "./option-select"
@@ -36,7 +37,11 @@ export function TextField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid} className={className}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
-          <Input {...inputProps} {...field} id={name} aria-invalid={fieldState.invalid} />
+          {inputProps.type === "password" ? (
+            <PasswordInput {...inputProps} {...field} id={name} aria-invalid={fieldState.invalid} />
+          ) : (
+            <Input {...inputProps} {...field} id={name} aria-invalid={fieldState.invalid} />
+          )}
           {description ? <FieldDescription>{description}</FieldDescription> : null}
           {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
         </Field>

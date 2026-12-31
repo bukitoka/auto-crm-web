@@ -22,7 +22,7 @@ export function CountBarChart({
   emptyText?: string
 }) {
   if (!data.some((row) => row.count > 0)) {
-    return <EmptyState compact title={emptyText} className="min-h-52" />
+    return <EmptyState compact kind="chart" title={emptyText} className="min-h-52" />
   }
 
   const chartConfig = { count: { label, color } } satisfies ChartConfig

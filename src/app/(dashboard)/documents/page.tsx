@@ -151,7 +151,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
         ) : (
           <EmptyState
             compact
-            kind={search ? "search" : "empty"}
+            kind={search ? "search" : "document"}
             title={search ? "No matching documents." : "No documents uploaded yet."}
           />
         )}

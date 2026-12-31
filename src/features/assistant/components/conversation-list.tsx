@@ -1,6 +1,6 @@
 "use client"
 
-import { MessagesSquare, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, useTransition } from "react"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -69,7 +69,7 @@ export function ConversationList({ conversations }: ConversationListProps) {
 
       {shown.length === 0 ? (
         <EmptyState
-          icon={MessagesSquare}
+          kind={search && !archived ? "search" : "chat"}
           title={archived ? "No archived chats" : search ? "No chats match" : "No chats yet"}
           description={
             archived ? "Archived chats show up here." : "Ask the assistant something to start one."

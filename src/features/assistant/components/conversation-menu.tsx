@@ -1,8 +1,10 @@
 "use client"
 
+import { zodResolver } from "@hookform/resolvers/zod"
 import { Archive, ArchiveRestore, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { type ReactNode, useState, useTransition } from "react"
+import { useForm } from "react-hook-form"
 import { StatusMedia } from "@/components/shared/status-media"
 import {
   AlertDialog,
@@ -30,10 +32,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { toastResult } from "@/lib/toast-result"
 import { deleteConversation, renameConversation, setConversationArchived } from "../actions"
+import { renameSchema } from "../schemas"
 import type { Conversation } from "../types"
 
 type ConversationMenuProps = {
@@ -58,7 +62,12 @@ export function ConversationMenu({
   const pathname = usePathname()
   const [renaming, setRenaming] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const [title, setTitle] = useState(conversation.title)
+  const form = useForm({
+    resolver: zodResolver(renameSchema),
+    defaultValues: { title: conversation.title },
+  })
+  const title = form.watch("title")
+  const titleError = form.formState.errors.title
   const [isPending, startTransition] = useTransition()
   const isOpenChat = pathname === `/assistant/${conversation.id}`
 
@@ -67,14 +76,14 @@ export function ConversationMenu({
     if (isOpenChat) router.push("/assistant")
   }
 
-  function rename(event: React.FormEvent) {
-    event.preventDefault()
+  const rename = form.handleSubmit((values) =>
     startTransition(async () => {
-      if (!toastResult(await renameConversation(conversation.id, title), "Chat renamed")) return
+      const result = await renameConversation(conversation.id, values.title)
+      if (!toastResult(result, "Chat renamed")) return
       setRenaming(false)
       router.refresh()
-    })
-  }
+    }),
+  )
 
   function toggleArchived() {
     const archive = !conversation.is_archived
@@ -108,7 +117,7 @@ export function ConversationMenu({
         <DropdownMenuContent align={align} side={side} className="w-44">
           <DropdownMenuItem
             onSelect={() => {
-              setTitle(conversation.title)
+              form.reset({ title: conversation.title })
               setRenaming(true)
             }}
           >
@@ -135,12 +144,13 @@ export function ConversationMenu({
           </DialogHeader>
           <form id={`rename-${conversation.id}`} onSubmit={rename}>
             <Input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              {...form.register("title")}
+              aria-invalid={!!titleError}
               aria-label="Chat name"
               maxLength={200}
               autoFocus
             />
+            <FieldError className="mt-2" errors={[titleError]} />
           </form>
           <DialogFooter>
             <Button variant="outline" type="button" onClick={() => setRenaming(false)}>

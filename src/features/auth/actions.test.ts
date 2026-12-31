@@ -3,7 +3,15 @@ import { describe, expect, it, vi } from "vitest"
 import { ApiError, apiFetch } from "@/lib/api-client"
 import { SESSION_COOKIE } from "@/lib/constants"
 import { cookieStore, setCookie } from "@/test/next-mocks"
-import { login, logout, requestPasswordReset, resetPassword, setUpWorkspace } from "./actions"
+import {
+  login,
+  loginWithPasskey,
+  logout,
+  requestPasswordReset,
+  resetPassword,
+  setUpWorkspace,
+  startPasskeyLogin,
+} from "./actions"
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -140,7 +148,7 @@ describe("requestPasswordReset", () => {
 })
 
 describe("resetPassword", () => {
-  const values = { password: "new-password", confirm_password: "new-password" }
+  const values = { password: "new-password-1", confirm_password: "new-password-1" }
 
   it("sets the new password and redirects to the login page", async () => {
     apiFetchMock.mockResolvedValue(undefined)
@@ -149,7 +157,7 @@ describe("resetPassword", () => {
 
     expect(apiFetchMock).toHaveBeenCalledWith("/auth/reset-password", {
       method: "POST",
-      body: { token: "token-1", password: "new-password" },
+      body: { token: "token-1", password: "new-password-1" },
       auth: false,
     })
     expect(redirect).toHaveBeenCalledWith("/login?reset=1")
@@ -172,5 +180,33 @@ describe("resetPassword", () => {
     const result = await resetPassword("token-1", { ...values, confirm_password: "other" })
 
     expect(result).toEqual({ ok: false, error: "Passwords do not match", status: 422 })
+  })
+})
+
+describe("passkey sign-in", () => {
+  it("fetches options without a session", async () => {
+    apiFetchMock.mockResolvedValue({ challenge: "abc" })
+
+    expect((await startPasskeyLogin()).ok).toBe(true)
+    expect(apiFetchMock).toHaveBeenCalledWith("/auth/passkeys/options", {
+      method: "POST",
+      auth: false,
+    })
+  })
+
+  it("stores the token and redirects inside the app only", async () => {
+    apiFetchMock.mockResolvedValue(token)
+
+    await expect(loginWithPasskey({ id: "key" }, "//evil.example")).rejects.toThrow("NEXT_REDIRECT")
+
+    expect(cookieStore.set).toHaveBeenCalled()
+    expect(redirect).not.toHaveBeenCalledWith("//evil.example")
+  })
+
+  it("returns failures", async () => {
+    apiFetchMock.mockRejectedValue(new ApiError(401, "That passkey did not work"))
+
+    expect((await loginWithPasskey({ id: "key" })).ok).toBe(false)
+    expect((await loginWithPasskey("nope")).ok).toBe(false)
   })
 })

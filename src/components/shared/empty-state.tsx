@@ -1,5 +1,4 @@
 import { cn } from "cn"
-import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import {
   Empty,
@@ -12,9 +11,8 @@ import { Illustration, type IllustrationKind } from "./illustration"
 
 type EmptyStateProps = {
   title: ReactNode
-  kind?: IllustrationKind
-  /** What the missing thing is, shown as a badge on the illustration. */
-  icon?: LucideIcon
+  /** What is missing, so the drawing matches it. */
+  kind: IllustrationKind
   description?: string
   action?: ReactNode
   /** For inside a card, list or column: smaller, without the dashed border. */
@@ -24,8 +22,7 @@ type EmptyStateProps = {
 
 export function EmptyState({
   title,
-  kind = "empty",
-  icon: Icon,
+  kind,
   description,
   action,
   compact = false,
@@ -34,14 +31,7 @@ export function EmptyState({
   return (
     <Empty className={cn(compact ? "gap-2 p-4" : "border border-dashed", className)}>
       <EmptyHeader>
-        <div className="relative mb-1">
-          <Illustration kind={kind} className={compact ? "w-20" : "w-36"} />
-          {Icon ? (
-            <span className="absolute -right-1 bottom-0 flex size-7 items-center justify-center rounded-full border bg-card text-primary">
-              <Icon aria-hidden className="size-4" />
-            </span>
-          ) : null}
-        </div>
+        <Illustration kind={kind} className={cn("mb-1", compact ? "w-20" : "w-36")} />
         <EmptyTitle
           className={
             compact && !description ? "font-sans font-normal text-muted-foreground" : undefined

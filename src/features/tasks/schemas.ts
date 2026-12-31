@@ -1,11 +1,12 @@
 import { z } from "zod"
 import { emptyToNull } from "@/lib/form"
 import { toDateInput } from "@/lib/format"
+import { freeText, label, text } from "@/lib/validation"
 import { TASK_PRIORITIES, TASK_STATUSES, type Task, type TaskPayload } from "./types"
 
 export const taskFormSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(200),
-  description: z.string(),
+  title: text(label, 200, "Title is required"),
+  description: text(freeText, 10_000),
   due_date: z.string(),
   priority: z.enum(TASK_PRIORITIES),
   status: z.enum(TASK_STATUSES),

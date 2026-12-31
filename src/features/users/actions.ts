@@ -1,8 +1,10 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import type { TokenResponse } from "@/features/auth/types"
 import { type ActionResult, parseInput, runAction } from "@/lib/action-result"
 import { apiFetch } from "@/lib/api-client"
+import { setSessionToken } from "@/lib/session"
 import { parseImageUpload } from "@/lib/uploads"
 import {
   type AdminCreateValues,
@@ -52,9 +54,14 @@ export async function changeMyPassword(values: {
   if (!parsed.ok) return parsed
 
   const { current_password, password } = parsed.data
-  return runAction(() =>
-    apiFetch<void>("/users/me/password", { method: "PUT", body: { current_password, password } }),
-  )
+  return runAction(async () => {
+    // The API signs every other session out; keep this one with the new token.
+    const { access_token } = await apiFetch<TokenResponse>("/users/me/password", {
+      method: "PUT",
+      body: { current_password, password },
+    })
+    await setSessionToken(access_token)
+  })
 }
 
 /** Super admin: create an admin account. */

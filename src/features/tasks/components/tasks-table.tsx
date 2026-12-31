@@ -1,4 +1,4 @@
-import { CheckSquare, Pencil } from "lucide-react"
+import { Pencil } from "lucide-react"
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -33,7 +33,7 @@ export function TasksTable({
   if (tasks.length === 0) {
     return (
       <EmptyState
-        icon={CheckSquare}
+        kind="task"
         title="No tasks found"
         description={readOnly ? "No admin has added tasks yet." : "You're all caught up."}
       />

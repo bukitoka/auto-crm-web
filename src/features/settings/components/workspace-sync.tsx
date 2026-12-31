@@ -41,7 +41,7 @@ export async function WorkspaceSync({ params }: { params: SearchParams }) {
             ))}
           </div>
         ) : (
-          <EmptyState compact title="No sync providers are configured." />
+          <EmptyState compact kind="webhook" title="No sync providers are configured." />
         )}
       </CardContent>
     </Card>

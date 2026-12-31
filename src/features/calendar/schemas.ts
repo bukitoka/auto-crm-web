@@ -1,10 +1,11 @@
 import { parseISO } from "date-fns"
 import { z } from "zod"
 import { recordLinksSchema } from "@/features/workspace/record-input"
+import { freeText, label, text } from "@/lib/validation"
 
 export const eventColorNames = ["teal", "blue", "amber", "violet", "rose"] as const
 
-const title = z.string().trim().min(1, "Enter an event title.").max(200)
+const title = text(label, 200, "Enter an event title.")
 
 /** What the save action accepts; mirrors the API's `EventInput`. */
 export const eventInputSchema = z
@@ -12,7 +13,7 @@ export const eventInputSchema = z
     ...recordLinksSchema.shape,
     title,
     color: z.enum(eventColorNames).optional(),
-    notes: z.string().max(4000).nullable(),
+    notes: text(freeText, 4000).nullable(),
     starts_at: z.iso.datetime({ offset: true }),
     ends_at: z.iso.datetime({ offset: true }),
   })
@@ -40,7 +41,7 @@ export function eventFormSchema(original?: {
     .object({
       title,
       color: z.enum(eventColorNames),
-      notes: z.string().max(4000),
+      notes: text(freeText, 4000),
       start: z.string(),
       end: z.string(),
       links: recordLinksSchema,

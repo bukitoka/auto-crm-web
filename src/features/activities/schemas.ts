@@ -1,11 +1,12 @@
 import { z } from "zod"
 import { emptyToNull } from "@/lib/form"
+import { freeText, label, text } from "@/lib/validation"
 import { ACTIVITY_TYPES, type ActivityPayload } from "./types"
 
 export const activityFormSchema = z.object({
   type: z.enum(ACTIVITY_TYPES),
-  subject: z.string().trim().min(1, "Subject is required").max(200),
-  body: z.string().trim(),
+  subject: text(label, 200, "Subject is required"),
+  body: text(freeText, 20_000),
   occurred_at: z.string(),
   contact_id: z.string(),
   deal_id: z.string(),

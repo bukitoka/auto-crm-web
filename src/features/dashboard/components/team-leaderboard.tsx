@@ -14,7 +14,13 @@ import type { TeamMemberStats } from "../types"
 /** Active users ranked by value won this month (the API sorts). */
 export function TeamLeaderboard({ team }: { team: TeamMemberStats[] }) {
   if (team.length === 0) {
-    return <EmptyState compact title="No team results yet. Wins and open work will appear here." />
+    return (
+      <EmptyState
+        compact
+        kind="team"
+        title="No team results yet. Wins and open work will appear here."
+      />
+    )
   }
 
   return (
