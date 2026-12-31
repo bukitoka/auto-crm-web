@@ -69,6 +69,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  /* The assistant's face: a dark screen with lit eyes, the same in both themes. */
+  --color-ai-screen: var(--color-zinc-950);
+  --color-ai-glow: var(--color-brand-300);
   --color-series-blue: var(--series-blue);
   --color-series-orange: var(--series-orange);
   --color-series-emerald: var(--series-emerald);
@@ -419,55 +422,130 @@
 /* The assistant's eye: a slow blink at rest; while waiting or thinking, the pupil looks around. */
 @keyframes ai-eye-blink {
   0%,
-  90%,
+  44%,
+  50%,
+  92%,
   100% {
     transform: scaleY(1);
   }
+  47%,
   95% {
-    transform: scaleY(0.15);
+    transform: scaleY(0.12);
   }
 }
 
+/* Both eyes hop to a spot and hold it, the way a desk robot glances about. */
 @keyframes ai-eye-look {
   0%,
+  18%,
   100% {
     transform: translate(0, 0);
   }
-  20% {
-    transform: translate(-3px, 0);
+  24%,
+  40% {
+    transform: translate(-2px, 0);
   }
-  45% {
-    transform: translate(3px, 0);
+  46%,
+  62% {
+    transform: translate(2px, 0);
   }
-  70% {
-    transform: translate(1.5px, -1px);
+  68%,
+  76% {
+    transform: translate(0, -1.5px);
   }
 }
 
+@keyframes ai-eye-ponder {
+  0%,
+  100% {
+    transform: translate(-2px, -1.5px);
+  }
+  50% {
+    transform: translate(2px, -1.5px);
+  }
+}
+
+/* One eye narrows, then the other. */
+@keyframes ai-eye-weigh {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes ai-eye-hide {
+  0%,
+  79%,
+  97%,
+  100% {
+    opacity: 1;
+  }
+  80%,
+  96% {
+    opacity: 0;
+  }
+}
+
+@keyframes ai-eye-show {
+  0%,
+  79%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+  80%,
+  96% {
+    opacity: 1;
+  }
+}
+
+.ai-eye-smile {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .ai-eye-lid,
-  .ai-eye-pupil {
+  .ai-eye-left,
+  .ai-eye-right {
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  .ai-eye-blink .ai-eye-lid {
+  .ai-eye-blink :is(.ai-eye-left, .ai-eye-right) {
+    animation: ai-eye-blink 6s ease-in-out infinite;
+  }
+
+  .ai-eye-blink .ai-eyes {
+    animation: ai-eye-look 9s ease-in-out infinite;
+  }
+
+  .ai-eye-watch :is(.ai-eye-left, .ai-eye-right) {
     animation: ai-eye-blink 5s ease-in-out infinite;
   }
 
-  .ai-eye-watch .ai-eye-lid {
-    animation: ai-eye-blink 4s ease-in-out infinite;
+  .ai-eye-watch .ai-eyes {
+    animation: ai-eye-look 6s ease-in-out infinite;
   }
 
-  .ai-eye-watch .ai-eye-pupil {
-    animation: ai-eye-look 4.5s ease-in-out infinite;
+  .ai-eye-watch .ai-eye-open {
+    animation: ai-eye-hide 8s steps(1) infinite;
   }
 
-  .ai-eye-thinking .ai-eye-lid {
-    animation: ai-eye-blink 2.4s ease-in-out infinite;
+  .ai-eye-watch .ai-eye-smile {
+    animation: ai-eye-show 8s steps(1) infinite;
   }
 
-  .ai-eye-thinking .ai-eye-pupil {
-    animation: ai-eye-look 1.8s ease-in-out infinite;
+  .ai-eye-thinking .ai-eyes {
+    animation: ai-eye-ponder 1.6s ease-in-out infinite;
+  }
+
+  .ai-eye-thinking .ai-eye-left {
+    animation: ai-eye-weigh 0.8s ease-in-out infinite;
+  }
+
+  .ai-eye-thinking .ai-eye-right {
+    animation: ai-eye-weigh 0.8s ease-in-out -0.4s infinite;
   }
 }

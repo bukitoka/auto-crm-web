@@ -109,7 +109,7 @@ export function AssistantPanel() {
       <SheetContent side="right" className="w-full gap-0 p-0 data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b pr-12">
           <SheetTitle className="flex items-center gap-2">
-            <AiEye state="blink" className="size-7 text-primary" />
+            <AiEye face state="blink" className="size-9" />
             Assistant
           </SheetTitle>
           <SheetDescription>Ask or tell it what to do. Chats are saved.</SheetDescription>

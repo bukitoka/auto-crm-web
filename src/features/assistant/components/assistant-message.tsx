@@ -68,7 +68,7 @@ export function AssistantMessage({
   const text = isBlank ? "No answer was returned for this message." : content
   return (
     <div className={cn("flex gap-2.5", isUser && "justify-end")}>
-      {isUser ? null : <AiEye className="mt-1 size-7 text-primary" />}
+      {isUser ? null : <AiEye face className="mt-1 size-8" />}
       <div
         className={cn("flex min-w-0 flex-col gap-2", isUser ? "max-w-[85%] items-end" : "w-full")}
       >
@@ -111,7 +111,7 @@ export function AssistantMessage({
 export function AssistantThinking() {
   return (
     <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
-      <AiEye state="thinking" className="size-7 text-primary" />
+      <AiEye face state="thinking" className="size-8" />
       Working on it…
     </div>
   )
