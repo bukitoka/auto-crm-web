@@ -13,7 +13,7 @@ export function BrandMark({ className }: { className?: string }) {
       <path
         fill="currentColor"
         fillRule="evenodd"
-        d="M8 24 14.5 8Q16 5 17.5 8L24 24h-4l-1.5-3.5h-5L12 24ZM12.8 15.5Q16 11.3 19.2 15.5 16 19.7 12.8 15.5ZM16 14.1a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8Z"
+        d="M8 24 14.5 8Q16 5 17.5 8L24 24h-4l-1.5-3.5h-5L12 24ZM12.8 15.5Q16 11.3 19.2 15.5 16 19.7 12.8 15.5Z"
       />
     </svg>
   )
