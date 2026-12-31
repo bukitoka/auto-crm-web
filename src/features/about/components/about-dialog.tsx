@@ -1,8 +1,7 @@
 "use client"
 
 import { format, parseISO } from "date-fns"
-import { Sparkles } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { BrandMark } from "@/components/shared/brand"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -28,18 +27,14 @@ function versionLabel(version: string) {
 
 function VersionRow({ name, info }: { name: string; info: VersionInfo | null }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
-      <div className="flex items-center gap-2">
-        <span className="font-medium">{name}</span>
-        {info ? (
-          <Badge variant="secondary">{versionLabel(info.version)}</Badge>
-        ) : (
-          <Badge variant="outline">Unavailable</Badge>
-        )}
-      </div>
-      <span className="truncate text-xs text-muted-foreground">
+    <div className="flex items-baseline gap-3 py-2">
+      <dt className="w-10 text-muted-foreground">{name}</dt>
+      <dd className="font-medium tabular-nums">
+        {info ? versionLabel(info.version) : "Unavailable"}
+      </dd>
+      <dd className="ml-auto truncate font-mono text-xs text-muted-foreground">
         {info ? (info.commit ? info.commit.slice(0, 7) : "No commit stamp") : "Health check failed"}
-      </span>
+      </dd>
     </div>
   )
 }
@@ -82,9 +77,7 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
       <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Sparkles className="size-5" />
-            </div>
+            <BrandMark className="size-10" />
             <div className="grid gap-1">
               <DialogTitle>{appInfo.name}</DialogTitle>
               <DialogDescription>{appInfo.tagline}</DialogDescription>
@@ -92,23 +85,20 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
           </div>
         </DialogHeader>
 
-        <section aria-labelledby="about-what" className="grid gap-2">
-          <h3 id="about-what" className="font-medium">
-            What this is
-          </h3>
-          <p className="text-muted-foreground">
-            Contacts, companies, deals and tasks in one workspace, with an assistant that can answer
-            questions about the pipeline, log notes and calls, and draft emails. Each admin manages
-            their own data, and a super admin oversees every account.
-          </p>
-        </section>
+        <p className="text-muted-foreground">
+          Contacts, companies, deals and tasks in one workspace, with an assistant that can answer
+          questions about the pipeline, log notes and calls, and draft emails. Each admin manages
+          their own data, and a super admin oversees every account.
+        </p>
 
-        <section aria-labelledby="about-versions" className="grid gap-2">
+        <section aria-labelledby="about-versions" className="grid gap-1">
           <h3 id="about-versions" className="font-medium">
             Versions
           </h3>
-          <VersionRow name="Web" info={versions.web} />
-          <VersionRow name="API" info={versions.api} />
+          <dl className="divide-y">
+            <VersionRow name="Web" info={versions.web} />
+            <VersionRow name="API" info={versions.api} />
+          </dl>
         </section>
 
         <section aria-labelledby="about-changelog" className="grid gap-2">
