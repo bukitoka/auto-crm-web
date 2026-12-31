@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Table,
   TableBody,
@@ -115,7 +116,7 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
           Use a UTF-8 CSV file (max 2 MB). The first row must be a header row with these column
           names. Case does not matter and spaces count as underscores.
         </p>
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-hidden rounded-md border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -205,13 +206,15 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
             {result.created} created, {result.skipped} skipped
           </p>
           {result.errors.length > 0 ? (
-            <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-muted-foreground">
-              {result.errors.map((error) => (
-                <li key={error.row}>
-                  Row {error.row}: {error.message}
-                </li>
-              ))}
-            </ul>
+            <ScrollArea className="mt-2 max-h-40">
+              <ul className="space-y-1 text-muted-foreground">
+                {result.errors.map((error) => (
+                  <li key={error.row}>
+                    Row {error.row}: {error.message}
+                  </li>
+                ))}
+              </ul>
+            </ScrollArea>
           ) : null}
         </div>
       ) : null}

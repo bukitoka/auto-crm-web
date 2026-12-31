@@ -264,7 +264,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-[2rem] group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
+          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-l-[2rem] group-data-[variant=floating]:rounded-r-md group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
         >
           {children}
         </div>
@@ -373,8 +373,8 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
         "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear outline-none group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:inset-s-1/2 after:w-0.5 hover:after:bg-sidebar-border focus-visible:after:bg-ring data-resizing:after:bg-primary sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "cursor-col-resize",
         // Floating: the handle traces the page panel's left edge, rounded corners included
-        // (8px gap, rounded-2xl = 1.5rem).
-        "group-data-[variant=floating]:after:inset-y-2 group-data-[variant=floating]:after:inset-s-[calc(50%-1px)] group-data-[variant=floating]:after:w-6 group-data-[variant=floating]:after:rounded-l-2xl group-data-[variant=floating]:after:border-2 group-data-[variant=floating]:after:border-r-0 group-data-[variant=floating]:after:border-transparent group-data-[variant=floating]:after:pointer-events-none",
+        // (8px gap, rounded-md).
+        "group-data-[variant=floating]:after:inset-y-2 group-data-[variant=floating]:after:inset-s-[calc(50%-1px)] group-data-[variant=floating]:after:w-6 group-data-[variant=floating]:after:rounded-l-md group-data-[variant=floating]:after:border-2 group-data-[variant=floating]:after:border-r-0 group-data-[variant=floating]:after:border-transparent group-data-[variant=floating]:after:pointer-events-none",
         "group-data-[variant=floating]:hover:after:border-muted-foreground/50 group-data-[variant=floating]:hover:after:bg-transparent group-data-[variant=floating]:focus-visible:after:border-ring group-data-[variant=floating]:focus-visible:after:bg-transparent group-data-[variant=floating]:data-resizing:after:border-primary group-data-[variant=floating]:data-resizing:after:bg-transparent",
         "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
         "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",

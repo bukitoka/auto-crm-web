@@ -235,6 +235,18 @@
 }
 
 @layer base {
+  /*
+   * No native scrollbars: scrolling areas use `ScrollArea`, which draws its own. This also covers
+   * the few native scrollers it cannot wrap (textareas, menu popups, the signed-out pages).
+   */
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
@@ -535,6 +547,17 @@
 
   .ai-eye-watch .ai-eye-smile {
     animation: ai-eye-show 8s steps(1) infinite;
+  }
+
+  /* Pointing at an AI button gets a smile straight away. */
+  :is(button, a):hover .ai-eye-watch .ai-eye-open {
+    animation: none;
+    opacity: 0;
+  }
+
+  :is(button, a):hover .ai-eye-watch .ai-eye-smile {
+    animation: none;
+    opacity: 1;
   }
 
   .ai-eye-thinking .ai-eyes {

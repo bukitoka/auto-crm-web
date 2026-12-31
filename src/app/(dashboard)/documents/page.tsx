@@ -127,7 +127,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                     {canScan(document) ? <ScanDialog document={document} /> : null}
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/assistant?document=${document.id}`}>
-                        <AiEye /> Ask AI
+                        <AiEye state="watch" /> Ask AI
                       </Link>
                     </Button>
                     <Button variant="ghost" size="icon-sm" asChild>

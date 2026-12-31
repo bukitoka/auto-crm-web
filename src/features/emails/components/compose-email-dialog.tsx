@@ -148,7 +148,7 @@ export function ComposeEmailDialog({
                   onClick={writer.handleSubmit(write)}
                   disabled={isWriting || isSending}
                 >
-                  {isWriting ? <AiEye state="thinking" /> : <AiEye />}
+                  {isWriting ? <AiEye state="thinking" /> : <AiEye state="watch" />}
                   {hasDraft ? "Regenerate" : "Write it"}
                 </Button>
               </div>
@@ -165,7 +165,7 @@ export function ComposeEmailDialog({
               className="self-start"
               onClick={() => setShowWriter(true)}
             >
-              <AiEye />
+              <AiEye state="watch" />
               Write with AI
             </Button>
           )}

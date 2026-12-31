@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { PortalContainerProvider } from "@/components/ui/portal-container"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -36,6 +37,15 @@ function DialogOverlay({
       )}
       {...props}
     />
+  )
+}
+
+/** The scrolling inside of a dialog that can grow taller than the screen. */
+function DialogScrollArea({ children }: { children: React.ReactNode }) {
+  return (
+    <ScrollArea className="-mx-5 max-h-[calc(90svh-2.5rem)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-5 py-1">{children}</div>
+    </ScrollArea>
   )
 }
 
@@ -149,6 +159,7 @@ export {
   DialogHeader,
   DialogOverlay,
   DialogPortal,
+  DialogScrollArea,
   DialogTitle,
   DialogTrigger,
 }

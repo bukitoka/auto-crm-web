@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Sheet,
   SheetContent,
@@ -88,20 +89,22 @@ export function PipelineEditor({ stages }: { stages: PipelineStage[] }) {
           <SheetTitle>Edit pipeline</SheetTitle>
           <SheetDescription>Drag stages to reorder them. Changes save as you go.</SheetDescription>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-4">
-          <DndContext
-            id="pipeline-editor"
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <ol className="flex flex-col gap-2">
-              {optimisticStages.map((stage) => (
-                <StageRow key={stage.id} stage={stage} stages={optimisticStages} />
-              ))}
-            </ol>
-          </DndContext>
-        </div>
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="px-4">
+            <DndContext
+              id="pipeline-editor"
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <ol className="flex flex-col gap-2">
+                {optimisticStages.map((stage) => (
+                  <StageRow key={stage.id} stage={stage} stages={optimisticStages} />
+                ))}
+              </ol>
+            </DndContext>
+          </div>
+        </ScrollArea>
         <SheetFooter className="border-t">
           <AddStageForm />
         </SheetFooter>

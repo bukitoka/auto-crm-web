@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react"
 import { Badge } from "@/components/ui/badge"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { sendMessage, startConversation } from "../actions"
@@ -136,23 +137,25 @@ export function ChatThread({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {conversationHeader}
-      <div className={cn("min-h-0 flex-1 overflow-y-auto", isPanel ? "p-4" : "px-4 py-6")}>
-        <div className={cn("mx-auto flex w-full flex-col gap-5", !isPanel && "max-w-3xl")}>
-          {messages.map((message) => (
-            <AssistantMessage
-              key={message.id}
-              role={message.role}
-              content={message.content}
-              actions={message.actions}
-              blocks={message.blocks}
-              attachments={message.attachments}
-              onNavigate={onNavigate}
-            />
-          ))}
-          {isPending ? <AssistantThinking /> : null}
-          <div ref={endRef} />
+      <ScrollArea className="min-h-0 flex-1">
+        <div className={isPanel ? "p-4" : "px-4 py-6"}>
+          <div className={cn("mx-auto flex w-full flex-col gap-5", !isPanel && "max-w-3xl")}>
+            {messages.map((message) => (
+              <AssistantMessage
+                key={message.id}
+                role={message.role}
+                content={message.content}
+                actions={message.actions}
+                blocks={message.blocks}
+                attachments={message.attachments}
+                onNavigate={onNavigate}
+              />
+            ))}
+            {isPending ? <AssistantThinking /> : null}
+            <div ref={endRef} />
+          </div>
         </div>
-      </div>
+      </ScrollArea>
       {composer ? (
         <div className={cn("shrink-0 border-t bg-card", isPanel ? "p-3" : "px-4 py-3")}>
           <div className={cn("mx-auto w-full", !isPanel && "max-w-3xl")}>{composer}</div>

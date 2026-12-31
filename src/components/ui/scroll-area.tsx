@@ -9,6 +9,8 @@ type ScrollAreaProps = React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
   scrollbars?: "vertical" | "horizontal" | "both"
   /** Ref to the scrolling element (e.g. to read or set scrollLeft/scrollTop). */
   viewportRef?: React.Ref<HTMLDivElement>
+  /** For the scrolling element, e.g. to make it a focusable, named region. */
+  viewportProps?: React.ComponentProps<typeof ScrollAreaPrimitive.Viewport>
 }
 
 function ScrollArea({
@@ -16,6 +18,7 @@ function ScrollArea({
   children,
   scrollbars = "vertical",
   viewportRef,
+  viewportProps,
   ...props
 }: ScrollAreaProps) {
   return (
@@ -27,7 +30,12 @@ function ScrollArea({
       <ScrollAreaPrimitive.Viewport
         ref={viewportRef}
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1"
+        {...viewportProps}
+        className={cn(
+          "size-full max-h-[inherit] rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
+          // Radix wraps the content in a table, which breaks truncation and full-height layouts.
+          scrollbars === "vertical" && "[&>div]:flex! [&>div]:min-h-full [&>div]:flex-col",
+        )}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -49,7 +57,7 @@ function ScrollBar({
       data-orientation={orientation}
       orientation={orientation}
       className={cn(
-        "flex touch-none p-0.5 transition-colors select-none data-horizontal:h-3 data-horizontal:flex-col data-vertical:h-full data-vertical:w-3",
+        "z-20 flex touch-none p-0.5 transition-colors select-none data-horizontal:h-3 data-horizontal:flex-col data-vertical:h-full data-vertical:w-3",
         className,
       )}
       {...props}

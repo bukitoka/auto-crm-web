@@ -102,7 +102,7 @@ export function AssistantPanel() {
           title="AI assistant (⌘J)"
           aria-label="Ask AI"
         >
-          <AiEye className="text-primary" />
+          <AiEye state="watch" className="text-primary" />
           <span className="hidden sm:inline">Ask AI</span>
         </Button>
       </SheetTrigger>

@@ -21,6 +21,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Table,
   TableBody,
@@ -212,7 +213,7 @@ function MetricsView({ block }: { block: MetricsBlock }) {
 function TableView({ block, onNavigate }: { block: TableBlock; onNavigate?: () => void }) {
   return (
     <BlockFrame title={block.title}>
-      <div className="max-h-72 overflow-auto rounded-md border">
+      <ScrollArea className="max-h-72 rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -249,7 +250,7 @@ function TableView({ block, onNavigate }: { block: TableBlock; onNavigate?: () =
             })}
           </TableBody>
         </Table>
-      </div>
+      </ScrollArea>
     </BlockFrame>
   )
 }

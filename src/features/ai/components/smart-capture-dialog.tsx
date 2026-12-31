@@ -14,6 +14,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogScrollArea,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
@@ -119,48 +120,50 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
             Smart capture
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg" onPaste={handlePaste}>
-          <DialogHeader>
-            <DialogTitle>Smart capture</DialogTitle>
-            <DialogDescription>
-              Capture anything: a business card photo, a screenshot, a PDF or Word file, an email,
-              or pasted text. AI pulls out the contact details for you to review.
-            </DialogDescription>
-          </DialogHeader>
-          <form id="smart-capture-form" onSubmit={submit} className="flex flex-col gap-4">
-            <CaptureDropzone file={file} onFileChange={chooseFile} disabled={isPending} />
-            {file ? null : (
-              <>
-                <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                  <span className="h-px flex-1 bg-border" />
-                  or paste text
-                  <span className="h-px flex-1 bg-border" />
-                </div>
-                <TextareaField
-                  control={control}
-                  name="text"
-                  label="Text"
-                  rows={6}
-                  placeholder={
-                    "Jane Doe\nHead of Operations, Acme Inc.\njane@acme.com · +1 555 0100"
-                  }
-                />
-              </>
-            )}
-          </form>
-          {isPending ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Spinner />
-              {file ? "Reading the file and extracting details…" : "Extracting details…"} this can
-              take a few seconds.
-            </p>
-          ) : null}
-          <DialogFooter>
-            <Button type="submit" form="smart-capture-form" disabled={isPending}>
-              {isPending ? <AiEye state="thinking" /> : <AiEye />}
-              Extract contact
-            </Button>
-          </DialogFooter>
+        <DialogContent className="sm:max-w-lg" onPaste={handlePaste}>
+          <DialogScrollArea>
+            <DialogHeader>
+              <DialogTitle>Smart capture</DialogTitle>
+              <DialogDescription>
+                Capture anything: a business card photo, a screenshot, a PDF or Word file, an email,
+                or pasted text. AI pulls out the contact details for you to review.
+              </DialogDescription>
+            </DialogHeader>
+            <form id="smart-capture-form" onSubmit={submit} className="flex flex-col gap-4">
+              <CaptureDropzone file={file} onFileChange={chooseFile} disabled={isPending} />
+              {file ? null : (
+                <>
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <span className="h-px flex-1 bg-border" />
+                    or paste text
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                  <TextareaField
+                    control={control}
+                    name="text"
+                    label="Text"
+                    rows={6}
+                    placeholder={
+                      "Jane Doe\nHead of Operations, Acme Inc.\njane@acme.com · +1 555 0100"
+                    }
+                  />
+                </>
+              )}
+            </form>
+            {isPending ? (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Spinner />
+                {file ? "Reading the file and extracting details…" : "Extracting details…"} this can
+                take a few seconds.
+              </p>
+            ) : null}
+            <DialogFooter>
+              <Button type="submit" form="smart-capture-form" disabled={isPending}>
+                {isPending ? <AiEye state="thinking" /> : <AiEye state="watch" />}
+                Extract contact
+              </Button>
+            </DialogFooter>
+          </DialogScrollArea>
         </DialogContent>
       </Dialog>
 

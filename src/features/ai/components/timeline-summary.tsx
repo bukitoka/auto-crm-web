@@ -22,7 +22,7 @@ export function TimelineSummary({ contactId, dealId }: { contactId?: string; dea
   return (
     <div className="space-y-3">
       <Button size="sm" variant="outline" onClick={handleSummarize} disabled={isPending}>
-        {isPending ? <AiEye state="thinking" /> : <AiEye />}
+        {isPending ? <AiEye state="thinking" /> : <AiEye state="watch" />}
         {isPending ? "Summarizing…" : "Summarize timeline"}
       </Button>
       {summary ? (

@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
+  DialogScrollArea,
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -74,82 +75,84 @@ function ChangelogList({ entries, repoUrl }: { entries: ChangelogEntry[]; repoUr
 export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <BrandMark className="size-10" />
-            <div className="grid gap-1">
-              <DialogTitle>{appInfo.name}</DialogTitle>
-              <DialogDescription>{appInfo.tagline}</DialogDescription>
+      <DialogContent className="sm:max-w-lg">
+        <DialogScrollArea>
+          <DialogHeader>
+            <div className="flex items-center gap-3">
+              <BrandMark className="size-10" />
+              <div className="grid gap-1">
+                <DialogTitle>{appInfo.name}</DialogTitle>
+                <DialogDescription>{appInfo.tagline}</DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <p className="text-muted-foreground">
+            Contacts, companies, deals and tasks in one workspace, with an assistant that can answer
+            questions about the pipeline, log notes and calls, and draft emails. Each admin manages
+            their own data, and a super admin oversees every account.
+          </p>
+
+          <section aria-labelledby="about-versions" className="grid gap-1">
+            <h3 id="about-versions" className="font-medium">
+              Versions
+            </h3>
+            <dl className="divide-y">
+              <VersionRow name="Web" info={versions.web} />
+              <VersionRow name="API" info={versions.api} />
+            </dl>
+          </section>
+
+          <section aria-labelledby="about-changelog" className="grid gap-2">
+            <h3 id="about-changelog" className="font-medium">
+              Changelog
+            </h3>
+            <Tabs defaultValue="web">
+              <TabsList className="w-full">
+                <TabsTrigger value="web">Web</TabsTrigger>
+                <TabsTrigger value="api">API</TabsTrigger>
+              </TabsList>
+              <TabsContent value="web" className="pt-2">
+                <ChangelogList entries={changelog.web} repoUrl={appInfo.repo.web} />
+              </TabsContent>
+              <TabsContent value="api" className="pt-2">
+                <ChangelogList entries={changelog.api} repoUrl={appInfo.repo.api} />
+              </TabsContent>
+            </Tabs>
+          </section>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+            <p>
+              Built by{" "}
+              <a
+                href={appInfo.developer.url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {appInfo.developer.name}
+              </a>
+            </p>
+            <div className="flex gap-3">
+              <a
+                href={appInfo.repo.web}
+                target="_blank"
+                rel="noreferrer"
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Web source
+              </a>
+              <a
+                href={appInfo.repo.api}
+                target="_blank"
+                rel="noreferrer"
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                API source
+              </a>
             </div>
           </div>
-        </DialogHeader>
-
-        <p className="text-muted-foreground">
-          Contacts, companies, deals and tasks in one workspace, with an assistant that can answer
-          questions about the pipeline, log notes and calls, and draft emails. Each admin manages
-          their own data, and a super admin oversees every account.
-        </p>
-
-        <section aria-labelledby="about-versions" className="grid gap-1">
-          <h3 id="about-versions" className="font-medium">
-            Versions
-          </h3>
-          <dl className="divide-y">
-            <VersionRow name="Web" info={versions.web} />
-            <VersionRow name="API" info={versions.api} />
-          </dl>
-        </section>
-
-        <section aria-labelledby="about-changelog" className="grid gap-2">
-          <h3 id="about-changelog" className="font-medium">
-            Changelog
-          </h3>
-          <Tabs defaultValue="web">
-            <TabsList className="w-full">
-              <TabsTrigger value="web">Web</TabsTrigger>
-              <TabsTrigger value="api">API</TabsTrigger>
-            </TabsList>
-            <TabsContent value="web" className="pt-2">
-              <ChangelogList entries={changelog.web} repoUrl={appInfo.repo.web} />
-            </TabsContent>
-            <TabsContent value="api" className="pt-2">
-              <ChangelogList entries={changelog.api} repoUrl={appInfo.repo.api} />
-            </TabsContent>
-          </Tabs>
-        </section>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-          <p>
-            Built by{" "}
-            <a
-              href={appInfo.developer.url}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              {appInfo.developer.name}
-            </a>
-          </p>
-          <div className="flex gap-3">
-            <a
-              href={appInfo.repo.web}
-              target="_blank"
-              rel="noreferrer"
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
-              Web source
-            </a>
-            <a
-              href={appInfo.repo.api}
-              target="_blank"
-              rel="noreferrer"
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
-              API source
-            </a>
-          </div>
-        </div>
+        </DialogScrollArea>
       </DialogContent>
     </Dialog>
   )

@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { ActivityList } from "@/features/activities/components/activity-list"
 import { getCurrentUser } from "@/features/auth/api"
 import { getDashboardSummary } from "@/features/dashboard/api"
@@ -106,7 +107,7 @@ export default async function DashboardPage() {
           </Button>
           <Button asChild>
             <Link href="/assistant">
-              <AiEye aria-hidden /> Help me prioritize
+              <AiEye state="watch" /> Help me prioritize
             </Link>
           </Button>
         </div>
@@ -174,14 +175,19 @@ export default async function DashboardPage() {
           title="Recent activity"
           description="The 5 most recent conversations and updates"
         >
-          <section
-            className="max-h-72 overflow-y-auto rounded-sm px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region needs keyboard focus
-            tabIndex={0}
-            aria-label="Recent activity updates"
+          <ScrollArea
+            className="max-h-72"
+            viewportProps={{
+              // A scrollable region needs keyboard focus.
+              tabIndex: 0,
+              role: "region",
+              "aria-label": "Recent activity updates",
+            }}
           >
-            <ActivityList activities={summary.recent_activities.slice(0, 5)} showLinks compact />
-          </section>
+            <div className="p-1">
+              <ActivityList activities={summary.recent_activities.slice(0, 5)} showLinks compact />
+            </div>
+          </ScrollArea>
         </DashboardCard>
       </div>
 

@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogScrollArea,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
@@ -43,23 +44,25 @@ export function FormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description ? <DialogDescription>{description}</DialogDescription> : null}
-        </DialogHeader>
-        {children}
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline" type="button">
-              Cancel
+      <DialogContent className="sm:max-w-xl">
+        <DialogScrollArea>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            {description ? <DialogDescription>{description}</DialogDescription> : null}
+          </DialogHeader>
+          {children}
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline" type="button">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button type="submit" form={formId} disabled={isPending || submitDisabled}>
+              {isPending ? <Spinner /> : null}
+              {submitLabel}
             </Button>
-          </DialogClose>
-          <Button type="submit" form={formId} disabled={isPending || submitDisabled}>
-            {isPending ? <Spinner /> : null}
-            {submitLabel}
-          </Button>
-        </DialogFooter>
+          </DialogFooter>
+        </DialogScrollArea>
       </DialogContent>
     </Dialog>
   )

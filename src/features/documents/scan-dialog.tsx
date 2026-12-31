@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogScrollArea,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
@@ -61,37 +62,39 @@ export function ScanDialog({ document }: { document: SavedDocument }) {
           <ScanText /> Scan text
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Scanned text</DialogTitle>
-          <DialogDescription className="wrap-anywhere">{document.filename}</DialogDescription>
-        </DialogHeader>
-        {result ? (
-          <>
-            <Textarea
-              aria-label="Scanned text"
-              readOnly
-              value={result.text}
-              className="max-h-[50svh] min-h-64 rounded-lg"
-            />
-            <p className="text-xs text-muted-foreground">
-              Check names and numbers against the original. PDFs are read up to 10 pages
-              {result.truncated ? ", and this text was cut off because it is very long" : ""}.
+      <DialogContent className="sm:max-w-2xl">
+        <DialogScrollArea>
+          <DialogHeader>
+            <DialogTitle>Scanned text</DialogTitle>
+            <DialogDescription className="wrap-anywhere">{document.filename}</DialogDescription>
+          </DialogHeader>
+          {result ? (
+            <>
+              <Textarea
+                aria-label="Scanned text"
+                readOnly
+                value={result.text}
+                className="max-h-[50svh] min-h-64 rounded-lg"
+              />
+              <p className="text-xs text-muted-foreground">
+                Check names and numbers against the original. PDFs are read up to 10 pages
+                {result.truncated ? ", and this text was cut off because it is very long" : ""}.
+              </p>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => download(result.text)}>
+                  <Download /> Download .txt
+                </Button>
+                <Button onClick={() => copy(result.text)}>
+                  <Copy /> Copy text
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <p role="status" className="py-8 text-center text-sm text-muted-foreground">
+              Reading the file. Scanned pages can take a little while.
             </p>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => download(result.text)}>
-                <Download /> Download .txt
-              </Button>
-              <Button onClick={() => copy(result.text)}>
-                <Copy /> Copy text
-              </Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <p role="status" className="py-8 text-center text-sm text-muted-foreground">
-            Reading the file. Scanned pages can take a little while.
-          </p>
-        )}
+          )}
+        </DialogScrollArea>
       </DialogContent>
     </Dialog>
   )

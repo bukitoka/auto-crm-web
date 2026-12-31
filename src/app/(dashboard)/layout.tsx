@@ -2,6 +2,7 @@ import { cookies } from "next/headers"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { SiteHeader } from "@/components/layout/site-header"
 import { ReadOnlyBanner } from "@/components/shared/read-only-banner"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { SIDEBAR_DEFAULT_WIDTH, SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { getChangelog } from "@/features/about/changelog"
 import { listConversations } from "@/features/assistant/api"
@@ -35,12 +36,14 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
         changelog={changelog}
       />
       {/* min-w-0 lets wide content (e.g. the deals canvas) scroll instead of stretching the page. */}
-      <SidebarInset className="min-w-0 md:my-2 md:mr-2 md:h-[calc(100svh-1rem)] md:overflow-y-auto md:rounded-2xl md:ring-1 md:ring-sidebar-border">
-        <SiteHeader />
-        <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
-          {canWriteCrm(user) ? null : <ReadOnlyBanner />}
-          {children}
-        </div>
+      <SidebarInset className="h-svh min-w-0 overflow-hidden md:my-2 md:mr-2 md:h-[calc(100svh-1rem)] md:rounded-l-md md:rounded-r-[2rem] md:ring-1 md:ring-sidebar-border">
+        <ScrollArea className="min-h-0 flex-1">
+          <SiteHeader />
+          <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
+            {canWriteCrm(user) ? null : <ReadOnlyBanner />}
+            {children}
+          </div>
+        </ScrollArea>
       </SidebarInset>
     </SidebarProvider>
   )

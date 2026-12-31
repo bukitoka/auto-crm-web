@@ -16,6 +16,7 @@ import {
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { AiEye } from "@/components/shared/ai-eye"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { colorTones } from "@/lib/color-tones"
 import { cn } from "@/lib/utils"
 import { greeting } from "../context"
@@ -110,7 +111,7 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
       context={context}
       onTurn={(turn) => router.replace(`/assistant/${turn.conversation.id}`)}
       renderEmpty={(composer, send, fill) => (
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <ScrollArea className="min-h-0 flex-1">
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-7 px-4 py-8 sm:px-6 sm:py-12">
             <div className="flex flex-col items-center gap-4 text-center">
               <AiEye face state="watch" className="size-24" />
@@ -192,7 +193,7 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
               </div>
             </section>
           </div>
-        </div>
+        </ScrollArea>
       )}
     />
   )

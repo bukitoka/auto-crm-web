@@ -53,7 +53,7 @@ export function AiScoreCard({
         {readOnly ? null : (
           <CardAction>
             <Button size="sm" variant="outline" onClick={handleScore} disabled={isPending}>
-              {isPending ? <AiEye state="thinking" /> : <AiEye />}
+              {isPending ? <AiEye state="thinking" /> : <AiEye state="watch" />}
               {score === null ? "Score with AI" : "Re-score"}
             </Button>
           </CardAction>
