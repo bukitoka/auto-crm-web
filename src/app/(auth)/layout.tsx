@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="grid min-h-svh bg-background text-foreground lg:grid-cols-2">
       <section
-        className="relative isolate hidden h-svh flex-col overflow-hidden bg-brand-900 p-10 text-brand-50 lg:sticky lg:top-0 lg:flex xl:p-16"
+        className="relative isolate m-6 hidden h-[calc(100svh-3rem)] flex-col overflow-hidden rounded-4xl bg-brand-900 p-10 text-brand-50 lg:sticky lg:top-6 lg:flex xl:p-12"
         aria-label="About Auto CRM"
       >
         <div aria-hidden="true" className="auth-photo absolute inset-0 -z-20 bg-cover bg-center" />
