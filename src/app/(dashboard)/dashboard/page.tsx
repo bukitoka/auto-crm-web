@@ -25,6 +25,7 @@ import { TaskList } from "@/features/tasks/components/task-list"
 import { canViewTeam } from "@/features/users/roles"
 import { formatCurrency } from "@/lib/format"
 import { enumOptions } from "@/lib/options"
+import { activitySeries, contactStatusSeries, type SeriesName, series } from "@/lib/series"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Insights" }
@@ -67,9 +68,16 @@ function DashboardCard({
   )
 }
 
-function chartRows(rows: { key: string; count: number }[]) {
+function chartRows<Key extends string>(
+  rows: { key: Key; count: number }[],
+  colors: Record<Key, SeriesName>,
+) {
   const labels = enumOptions(rows.map((row) => row.key))
-  return rows.map((row, i) => ({ name: labels[i].label, count: row.count }))
+  return rows.map((row, i) => ({
+    name: labels[i].label,
+    count: row.count,
+    fill: series[colors[row.key]].color,
+  }))
 }
 
 export default async function DashboardPage() {
@@ -77,9 +85,11 @@ export default async function DashboardPage() {
   const oversight = canViewTeam(user)
   const statusRows = chartRows(
     summary.contacts_by_status.map(({ status, count }) => ({ key: status, count })),
+    contactStatusSeries,
   )
   const activityRows = chartRows(
     summary.activities_last_30_days.map(({ type, count }) => ({ key: type, count })),
+    activitySeries,
   )
 
   return (
@@ -189,7 +199,6 @@ export default async function DashboardPage() {
             <CountBarChart
               data={statusRows}
               label="Contacts"
-              color="var(--chart-2)"
               emptyText="No contacts yet. Add a contact to start seeing your funnel."
             />
           </DashboardCard>
@@ -200,7 +209,6 @@ export default async function DashboardPage() {
             <CountBarChart
               data={activityRows}
               label="Activities"
-              color="var(--chart-4)"
               emptyText="No activity logged in the last 30 days."
             />
           </DashboardCard>

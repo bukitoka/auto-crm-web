@@ -7,8 +7,8 @@ import {
   UserRoundPlus,
 } from "lucide-react"
 import Link from "next/link"
-import { colorTones } from "@/lib/color-tones"
 import { formatCompactCurrency, formatCurrency } from "@/lib/format"
+import { type SeriesName, series } from "@/lib/series"
 import { cn } from "@/lib/utils"
 import type { DashboardSummary } from "../types"
 
@@ -18,7 +18,7 @@ type Kpi = {
   exactValue?: string
   detail: string
   icon: LucideIcon
-  tone: keyof typeof colorTones
+  tone: SeriesName
   href: string
 }
 
@@ -30,7 +30,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
       exactValue: formatCurrency(summary.open_pipeline_value),
       detail: "Value of deals still in play",
       icon: HandCoins,
-      tone: "primary",
+      tone: "blue",
       href: "/deals",
     },
     {
@@ -39,7 +39,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
       exactValue: formatCurrency(summary.won_this_month_value),
       detail: `${summary.deals_won_this_month} won · ${summary.deals_lost_this_month} lost this month`,
       icon: Trophy,
-      tone: "success",
+      tone: "emerald",
       href: "/deals?view=table",
     },
     {
@@ -47,7 +47,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
       value: summary.win_rate === null ? "No data yet" : `${Math.round(summary.win_rate * 100)}%`,
       detail: "Of closed deals, last 90 days",
       icon: Percent,
-      tone: "success",
+      tone: "violet",
       href: "/deals?view=table",
     },
     {
@@ -55,7 +55,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
       value: String(summary.new_leads_this_month),
       detail: "Added this month",
       icon: UserRoundPlus,
-      tone: "info",
+      tone: "orange",
       href: "/contacts?status=lead",
     },
   ]
@@ -66,13 +66,18 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
         <Link
           key={kpi.label}
           href={kpi.href}
-          className="dashboard-enter group min-w-0 rounded-lg border bg-card p-4 outline-none transition-colors hover:border-primary/45 focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
+          style={{
+            // A wash of the card's own color; the label and number stay in text colors.
+            background: `color-mix(in oklab, ${series[kpi.tone].color} 9%, var(--card))`,
+            borderColor: `color-mix(in oklab, ${series[kpi.tone].color} 30%, transparent)`,
+          }}
+          className="dashboard-enter group min-w-0 rounded-lg border p-4 outline-none transition-[filter] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
         >
           <div className="flex items-center gap-2.5">
             <span
               className={cn(
                 "flex size-8 shrink-0 items-center justify-center rounded-md",
-                colorTones[kpi.tone],
+                series[kpi.tone].soft,
               )}
             >
               <kpi.icon aria-hidden className="size-4" />
@@ -82,7 +87,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
             </span>
             <ArrowUpRight
               aria-hidden
-              className="size-4 shrink-0 text-muted-foreground group-hover:text-primary motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+              className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
             />
           </div>
           <p

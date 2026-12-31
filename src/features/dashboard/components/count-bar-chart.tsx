@@ -15,7 +15,8 @@ export function CountBarChart({
   color = "var(--chart-1)",
   emptyText = "No data to show yet.",
 }: {
-  data: { name: string; count: number }[]
+  /** `fill` colors one bar; bars without it use `color`. */
+  data: { name: string; count: number; fill?: string }[]
   /** Tooltip label for the value, e.g. "Contacts". */
   label: string
   color?: string
@@ -26,10 +27,11 @@ export function CountBarChart({
   }
 
   const chartConfig = { count: { label, color } } satisfies ChartConfig
+  const rows = data.map((row) => ({ ...row, fill: row.fill ?? color }))
 
   return (
     <ChartContainer config={chartConfig} className="aspect-auto h-52 w-full">
-      <BarChart data={data} layout="vertical" margin={{ left: 0, right: 32 }}>
+      <BarChart data={rows} layout="vertical" margin={{ left: 0, right: 32 }}>
         <XAxis type="number" dataKey="count" hide allowDecimals={false} />
         <YAxis
           type="category"
@@ -41,13 +43,7 @@ export function CountBarChart({
           tickMargin={8}
         />
         <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-        <Bar
-          dataKey="count"
-          fill="var(--color-count)"
-          animationDuration={450}
-          radius={[0, 4, 4, 0]}
-          barSize={20}
-        >
+        <Bar dataKey="count" animationDuration={450} radius={[0, 4, 4, 0]} barSize={20}>
           <LabelList
             dataKey="count"
             position="right"

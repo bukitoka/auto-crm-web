@@ -29,8 +29,8 @@ export function FocusCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-5">
-        <dl className="grid grid-cols-3 divide-x rounded-md border bg-accent py-3 dark:bg-muted/30">
-          <div className="flex flex-col px-3">
+        <dl className="grid grid-cols-3 gap-2">
+          <div className="flex flex-col rounded-md bg-destructive/10 p-3">
             <dt className="order-last mt-1 text-xs text-muted-foreground">Overdue</dt>
             <dd
               className={cn(
@@ -41,13 +41,17 @@ export function FocusCard({
               {summary.overdue_tasks}
             </dd>
           </div>
-          <div className="flex flex-col px-3">
+          <div className="flex flex-col rounded-md bg-warning/10 p-3">
             <dt className="order-last mt-1 text-xs text-muted-foreground">Due today</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{summary.tasks_due_today}</dd>
+            <dd className="text-2xl font-semibold text-warning tabular-nums">
+              {summary.tasks_due_today}
+            </dd>
           </div>
-          <div className="flex flex-col px-3">
+          <div className="flex flex-col rounded-md bg-info/10 p-3">
             <dt className="order-last mt-1 text-xs text-muted-foreground">This week</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{summary.tasks_due_this_week}</dd>
+            <dd className="text-2xl font-semibold text-info tabular-nums">
+              {summary.tasks_due_this_week}
+            </dd>
           </div>
         </dl>
         {hasOverdue ? (

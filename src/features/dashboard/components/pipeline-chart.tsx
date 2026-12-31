@@ -8,6 +8,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { formatCompactCurrency, formatCurrency } from "@/lib/format"
+import { seriesAt } from "@/lib/series"
 import type { PipelineStageSummary } from "../types"
 
 const chartConfig = {
@@ -15,10 +16,11 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function PipelineChart({ data }: { data: PipelineStageSummary[] }) {
-  const rows = data.map((stage) => ({
+  const rows = data.map((stage, index) => ({
     stage: stage.stage_name,
     total_value: Number(stage.total_value),
     deal_count: stage.deal_count,
+    fill: seriesAt(index).color,
   }))
 
   return (
@@ -56,12 +58,7 @@ export function PipelineChart({ data }: { data: PipelineStageSummary[] }) {
             />
           }
         />
-        <Bar
-          dataKey="total_value"
-          fill="var(--color-total_value)"
-          animationDuration={550}
-          radius={[4, 4, 0, 0]}
-        />
+        <Bar dataKey="total_value" animationDuration={550} radius={[4, 4, 0, 0]} />
       </BarChart>
     </ChartContainer>
   )

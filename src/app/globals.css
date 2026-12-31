@@ -69,6 +69,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-series-blue: var(--series-blue);
+  --color-series-orange: var(--series-orange);
+  --color-series-emerald: var(--series-emerald);
+  --color-series-violet: var(--series-violet);
+  --color-series-amber: var(--series-amber);
+  --color-series-pink: var(--series-pink);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -137,6 +143,14 @@
   --chart-4: var(--color-violet-600);
   --chart-5: var(--muted-foreground);
 
+  /* Categorical colors: one per category, never by rank. */
+  --series-blue: var(--color-blue-500);
+  --series-orange: var(--color-orange-500);
+  --series-emerald: var(--color-emerald-600);
+  --series-violet: var(--color-violet-600);
+  --series-amber: var(--color-amber-500);
+  --series-pink: var(--color-pink-500);
+
   --sidebar: var(--color-white);
   --sidebar-foreground: var(--color-zinc-700);
   --sidebar-primary: var(--primary);
@@ -187,6 +201,13 @@
   --chart-3: var(--warning);
   --chart-4: var(--color-violet-400);
   --chart-5: var(--muted-foreground);
+
+  --series-blue: var(--color-blue-500);
+  --series-orange: var(--color-orange-600);
+  --series-emerald: var(--color-emerald-600);
+  --series-violet: var(--color-violet-400);
+  --series-amber: var(--color-amber-600);
+  --series-pink: var(--color-pink-500);
 
   --sidebar: var(--color-zinc-900);
   --sidebar-foreground: var(--color-zinc-300);
