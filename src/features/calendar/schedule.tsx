@@ -677,7 +677,7 @@ export function Schedule({
       <section
         aria-label="Personal schedule"
         aria-busy={navigating}
-        className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card @min-[58rem]/calendar:h-[clamp(31rem,calc(100dvh-12rem),46rem)]"
+        className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card @min-[58rem]/calendar:h-[clamp(31rem,calc(100dvh-13rem),46rem)]"
       >
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b p-3 sm:p-4">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">

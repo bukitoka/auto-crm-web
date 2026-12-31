@@ -78,6 +78,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   /* Canvas (deals board) */
+  --color-shell: var(--shell);
   --color-canvas: var(--canvas);
   --color-canvas-dot: var(--canvas-dot);
 
@@ -145,6 +146,7 @@
   --sidebar-border: var(--color-zinc-200);
   --sidebar-ring: var(--ring);
 
+  --shell: var(--color-stone-300);
   --canvas: var(--color-stone-200);
   --canvas-dot: var(--color-stone-400);
 }
@@ -195,6 +197,7 @@
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: var(--ring);
 
+  --shell: var(--color-black);
   --canvas: var(--color-zinc-950);
   --canvas-dot: var(--color-zinc-800);
 }

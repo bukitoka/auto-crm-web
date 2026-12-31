@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
  */
 export function AssistantShell({ children }: { children: ReactNode }) {
   return (
-    <div className="-m-4 flex h-[calc(100svh-3.5rem)] min-h-0 min-w-0 flex-col md:-m-6">
+    <div className="-m-4 flex h-[calc(100svh-3.5rem)] min-h-0 min-w-0 flex-col md:-m-6 md:h-[calc(100svh-4.5rem)]">
       {children}
     </div>
   )

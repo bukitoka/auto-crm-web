@@ -25,15 +25,17 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   const defaultWidth = Number(cookieStore.get("sidebar_width")?.value) || SIDEBAR_DEFAULT_WIDTH
 
   return (
-    <SidebarProvider defaultOpen={defaultOpen} defaultWidth={defaultWidth}>
+    // "Islands": the sidebar and the page float as rounded panels on the shell colour (md and up).
+    <SidebarProvider defaultOpen={defaultOpen} defaultWidth={defaultWidth} className="md:bg-shell">
       <AppSidebar
+        variant="floating"
         user={user}
         recentChats={recentChats}
         versions={{ web: webVersion, api: apiVersion }}
         changelog={changelog}
       />
       {/* min-w-0 lets wide content (e.g. the deals canvas) scroll instead of stretching the page. */}
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 md:my-2 md:mr-2 md:h-[calc(100svh-1rem)] md:overflow-y-auto md:rounded-2xl md:ring-1 md:ring-sidebar-border">
         <SiteHeader />
         <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
           {canWriteCrm(user) ? null : <ReadOnlyBanner />}
