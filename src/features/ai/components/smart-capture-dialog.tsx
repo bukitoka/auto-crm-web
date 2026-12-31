@@ -121,14 +121,14 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg" onPaste={handlePaste}>
+          <DialogHeader>
+            <DialogTitle>Smart capture</DialogTitle>
+            <DialogDescription>
+              Capture anything: a business card photo, a screenshot, a PDF or Word file, an email,
+              or pasted text. AI pulls out the contact details for you to review.
+            </DialogDescription>
+          </DialogHeader>
           <DialogScrollArea>
-            <DialogHeader>
-              <DialogTitle>Smart capture</DialogTitle>
-              <DialogDescription>
-                Capture anything: a business card photo, a screenshot, a PDF or Word file, an email,
-                or pasted text. AI pulls out the contact details for you to review.
-              </DialogDescription>
-            </DialogHeader>
             <form id="smart-capture-form" onSubmit={submit} className="flex flex-col gap-4">
               <CaptureDropzone file={file} onFileChange={chooseFile} disabled={isPending} />
               {file ? null : (
@@ -157,13 +157,13 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
                 take a few seconds.
               </p>
             ) : null}
-            <DialogFooter>
-              <Button type="submit" form="smart-capture-form" disabled={isPending}>
-                {isPending ? <AiEye state="thinking" /> : <AiEye state="watch" />}
-                Extract contact
-              </Button>
-            </DialogFooter>
           </DialogScrollArea>
+          <DialogFooter>
+            <Button type="submit" form="smart-capture-form" disabled={isPending}>
+              {isPending ? <AiEye state="thinking" /> : <AiEye state="watch" />}
+              Extract contact
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

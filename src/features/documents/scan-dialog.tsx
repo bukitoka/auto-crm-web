@@ -63,11 +63,11 @@ export function ScanDialog({ document }: { document: SavedDocument }) {
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Scanned text</DialogTitle>
+          <DialogDescription className="wrap-anywhere">{document.filename}</DialogDescription>
+        </DialogHeader>
         <DialogScrollArea>
-          <DialogHeader>
-            <DialogTitle>Scanned text</DialogTitle>
-            <DialogDescription className="wrap-anywhere">{document.filename}</DialogDescription>
-          </DialogHeader>
           {result ? (
             <>
               <Textarea
@@ -80,14 +80,6 @@ export function ScanDialog({ document }: { document: SavedDocument }) {
                 Check names and numbers against the original. PDFs are read up to 10 pages
                 {result.truncated ? ", and this text was cut off because it is very long" : ""}.
               </p>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => download(result.text)}>
-                  <Download /> Download .txt
-                </Button>
-                <Button onClick={() => copy(result.text)}>
-                  <Copy /> Copy text
-                </Button>
-              </DialogFooter>
             </>
           ) : (
             <p role="status" className="py-8 text-center text-sm text-muted-foreground">
@@ -95,6 +87,16 @@ export function ScanDialog({ document }: { document: SavedDocument }) {
             </p>
           )}
         </DialogScrollArea>
+        {result ? (
+          <DialogFooter>
+            <Button variant="outline" onClick={() => download(result.text)}>
+              <Download /> Download .txt
+            </Button>
+            <Button onClick={() => copy(result.text)}>
+              <Copy /> Copy text
+            </Button>
+          </DialogFooter>
+        ) : null}
       </DialogContent>
     </Dialog>
   )

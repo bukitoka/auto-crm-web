@@ -76,17 +76,16 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
-        <DialogScrollArea>
-          <DialogHeader>
-            <div className="flex items-center gap-3">
-              <BrandMark className="size-10" />
-              <div className="grid gap-1">
-                <DialogTitle>{appInfo.name}</DialogTitle>
-                <DialogDescription>{appInfo.tagline}</DialogDescription>
-              </div>
+        <DialogHeader>
+          <div className="flex items-center gap-3">
+            <BrandMark className="size-10" />
+            <div className="grid gap-1">
+              <DialogTitle>{appInfo.name}</DialogTitle>
+              <DialogDescription>{appInfo.tagline}</DialogDescription>
             </div>
-          </DialogHeader>
-
+          </div>
+        </DialogHeader>
+        <DialogScrollArea>
           <p className="text-muted-foreground">
             Contacts, companies, deals and tasks in one workspace, with an assistant that can answer
             questions about the pipeline, log notes and calls, and draft emails. Each admin manages

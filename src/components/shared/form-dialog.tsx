@@ -45,24 +45,22 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="sm:max-w-xl">
-        <DialogScrollArea>
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            {description ? <DialogDescription>{description}</DialogDescription> : null}
-          </DialogHeader>
-          {children}
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" type="button">
-                Cancel
-              </Button>
-            </DialogClose>
-            <Button type="submit" form={formId} disabled={isPending || submitDisabled}>
-              {isPending ? <Spinner /> : null}
-              {submitLabel}
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description ? <DialogDescription>{description}</DialogDescription> : null}
+        </DialogHeader>
+        <DialogScrollArea>{children}</DialogScrollArea>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline" type="button">
+              Cancel
             </Button>
-          </DialogFooter>
-        </DialogScrollArea>
+          </DialogClose>
+          <Button type="submit" form={formId} disabled={isPending || submitDisabled}>
+            {isPending ? <Spinner /> : null}
+            {submitLabel}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

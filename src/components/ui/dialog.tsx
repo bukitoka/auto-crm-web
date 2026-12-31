@@ -40,10 +40,13 @@ function DialogOverlay({
   )
 }
 
-/** The scrolling inside of a dialog that can grow taller than the screen. */
+/**
+ * The middle of a dialog that can grow taller than the screen. Keep the header and footer
+ * outside it, so they stay put and only this part scrolls.
+ */
 function DialogScrollArea({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollArea className="-mx-5 max-h-[calc(90svh-2.5rem)]">
+    <ScrollArea data-slot="dialog-scroll" className="-mx-5 flex min-h-0 flex-col">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-5 py-1">{children}</div>
     </ScrollArea>
   )
@@ -67,6 +70,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-5 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "has-data-[slot=dialog-scroll]:flex has-data-[slot=dialog-scroll]:max-h-[90svh] has-data-[slot=dialog-scroll]:flex-col",
           className,
         )}
         {...props}
