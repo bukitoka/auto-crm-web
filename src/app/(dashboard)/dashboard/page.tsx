@@ -1,4 +1,21 @@
-import { ArrowUpRight, HandCoins } from "lucide-react"
+import {
+  ArrowUpRight,
+  CalendarClock,
+  CalendarRange,
+  Grid3x3,
+  HandCoins,
+  History,
+  KanbanSquare,
+  ListChecks,
+  ListTodo,
+  type LucideIcon,
+  MessagesSquare,
+  Scale,
+  TrendingUp,
+  Trophy,
+  UserPlus,
+  Users,
+} from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -41,7 +58,17 @@ import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Insights" }
 
+function CardHeading({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <CardTitle className="flex items-center gap-2">
+      <Icon aria-hidden className="size-4 shrink-0 text-primary" />
+      <h2>{children}</h2>
+    </CardTitle>
+  )
+}
+
 function DashboardCard({
+  icon,
   title,
   description,
   href,
@@ -49,6 +76,7 @@ function DashboardCard({
   className,
   children,
 }: {
+  icon: LucideIcon
   title: string
   description: string
   href?: string
@@ -59,9 +87,7 @@ function DashboardCard({
   return (
     <Card className={cn("min-w-0", className)}>
       <CardHeader>
-        <CardTitle>
-          <h2>{title}</h2>
-        </CardTitle>
+        <CardHeading icon={icon}>{title}</CardHeading>
         <CardDescription>{description}</CardDescription>
         {href ? (
           <CardAction>
@@ -129,9 +155,7 @@ export default async function DashboardPage() {
       <div className="dashboard-enter grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>
-              <h2>Your pipeline</h2>
-            </CardTitle>
+            <CardHeading icon={KanbanSquare}>Your pipeline</CardHeading>
             <CardDescription>Where deal value sits across your stages</CardDescription>
             <CardAction>
               <Button variant="ghost" size="sm" asChild>
@@ -174,6 +198,7 @@ export default async function DashboardPage() {
 
       <div className="dashboard-enter grid items-start gap-5 lg:grid-cols-2">
         <DashboardCard
+          icon={CalendarClock}
           title="Closing soon"
           description="Deals expected to close in the next 30 days"
           href="/deals?view=table"
@@ -182,6 +207,7 @@ export default async function DashboardPage() {
           <ClosingSoonList deals={summary.deals_closing_soon} />
         </DashboardCard>
         <DashboardCard
+          icon={History}
           title="Recent activity"
           description="The 5 most recent conversations and updates"
         >
@@ -206,19 +232,28 @@ export default async function DashboardPage() {
           Trends and forecast
         </h2>
         <div className="grid gap-5 lg:grid-cols-2">
-          <DashboardCard title="Revenue won" description="Value of deals won, last 6 months">
+          <DashboardCard
+            icon={TrendingUp}
+            title="Revenue won"
+            description="Value of deals won, last 6 months"
+          >
             <RevenueChart data={summary.monthly_trends} />
           </DashboardCard>
           <DashboardCard
+            icon={CalendarRange}
             title="Expected to close"
             description="Open deal value by expected close month"
           >
             <ForecastChart data={summary.forecast} />
           </DashboardCard>
-          <DashboardCard title="Won and lost" description="Deals closed each month">
+          <DashboardCard icon={Scale} title="Won and lost" description="Deals closed each month">
             <OutcomesChart data={summary.monthly_trends} />
           </DashboardCard>
-          <DashboardCard title="New business" description="Contacts and deals added each month">
+          <DashboardCard
+            icon={UserPlus}
+            title="New business"
+            description="Contacts and deals added each month"
+          >
             <GrowthChart data={summary.monthly_trends} />
           </DashboardCard>
         </div>
@@ -232,6 +267,7 @@ export default async function DashboardPage() {
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
           <DashboardCard
+            icon={Users}
             title="Contacts by status"
             description="How your relationships are progressing"
           >
@@ -242,6 +278,7 @@ export default async function DashboardPage() {
             />
           </DashboardCard>
           <DashboardCard
+            icon={MessagesSquare}
             title="Activity mix"
             description="Calls, emails, notes, and meetings over the last 30 days"
           >
@@ -251,14 +288,19 @@ export default async function DashboardPage() {
               emptyText="No activity logged in the last 30 days."
             />
           </DashboardCard>
-          <DashboardCard title="Open tasks by priority" description="What is still on the list">
+          <DashboardCard
+            icon={ListTodo}
+            title="Open tasks by priority"
+            description="What is still on the list"
+          >
             <PrioritySplit data={summary.open_tasks_by_priority} />
           </DashboardCard>
-          <DashboardCard title="Activity by day" description="The last 12 weeks">
+          <DashboardCard icon={Grid3x3} title="Activity by day" description="The last 12 weeks">
             <ActivityHeatmap data={summary.activity_by_day} />
           </DashboardCard>
           {oversight ? (
             <DashboardCard
+              icon={Trophy}
               title="Team performance"
               description="Wins this month, open pipeline, and outstanding tasks"
               className="lg:col-span-2"
@@ -267,6 +309,7 @@ export default async function DashboardPage() {
             </DashboardCard>
           ) : (
             <DashboardCard
+              icon={ListChecks}
               title="Your upcoming tasks"
               description="Keep your next follow-ups on track"
               href="/tasks"

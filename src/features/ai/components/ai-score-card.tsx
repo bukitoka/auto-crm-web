@@ -44,7 +44,7 @@ export function AiScoreCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <AiEye className="size-4 text-primary" />
+          <AiEye state="blink" className="size-4 text-primary" />
           AI lead score
         </CardTitle>
         <CardDescription>

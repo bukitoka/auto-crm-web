@@ -68,7 +68,7 @@ export function AssistantMessage({
   const text = isBlank ? "No answer was returned for this message." : content
   return (
     <div className={cn("flex gap-2.5", isUser && "justify-end")}>
-      {isUser ? null : <AiEye face className="mt-1 size-8" />}
+      {isUser ? null : <AiEye face state="blink" className="mt-1 size-8" />}
       <div
         className={cn("flex min-w-0 flex-col gap-2", isUser ? "max-w-[85%] items-end" : "w-full")}
       >

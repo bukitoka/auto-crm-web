@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { AiEye } from "@/components/shared/ai-eye"
+import { LivelyEye } from "@/components/shared/lively-eye"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -109,7 +110,7 @@ export function AssistantPanel() {
       <SheetContent side="right" className="w-full gap-0 p-0 data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b pr-12">
           <SheetTitle className="flex items-center gap-2">
-            <AiEye face state="blink" className="size-9" />
+            <LivelyEye face state="blink" className="size-9" />
             Assistant
           </SheetTitle>
           <SheetDescription>Ask or tell it what to do. Chats are saved.</SheetDescription>

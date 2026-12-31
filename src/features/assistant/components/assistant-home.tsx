@@ -15,8 +15,8 @@ import {
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { AiEye } from "@/components/shared/ai-eye"
 import { BrandPattern } from "@/components/shared/brand-pattern"
+import { LivelyEye } from "@/components/shared/lively-eye"
 import { glass } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { colorTones } from "@/lib/color-tones"
@@ -114,10 +114,10 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
       onTurn={(turn) => router.replace(`/assistant/${turn.conversation.id}`)}
       renderEmpty={(composer, send, fill) => (
         <ScrollArea className="relative isolate min-h-0 flex-1">
-          <BrandPattern className="-z-10 sm:w-full [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black)]" />
+          <BrandPattern className="-z-10 opacity-12 sm:w-full dark:opacity-20 [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black)]" />
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-7 px-4 py-8 sm:px-6 sm:py-12">
             <div className="flex flex-col items-center gap-4 text-center">
-              <AiEye face state="watch" className="size-24" />
+              <LivelyEye face pokeable className="size-24" />
               <div className="space-y-2">
                 <p className="text-muted-foreground" suppressHydrationWarning>
                   {hello}, {firstName}

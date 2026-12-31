@@ -597,3 +597,125 @@
     animation: ai-eye-weigh 0.8s ease-in-out -0.4s infinite;
   }
 }
+
+/* Moods and reactions of the assistant's eyes. */
+@keyframes ai-eye-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes ai-eye-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes ai-eye-beat {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes ai-eye-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ai-eye-scan {
+  0%,
+  100% {
+    transform: translate(-2.2px, 0);
+  }
+  45% {
+    transform: translate(2.2px, 0);
+  }
+  55% {
+    transform: translate(-2.2px, 1px);
+  }
+}
+
+@keyframes ai-eye-sigh {
+  0%,
+  60%,
+  100% {
+    transform: translate(0, 0);
+  }
+  70%,
+  90% {
+    transform: translate(3px, -1px);
+  }
+}
+
+@keyframes ai-eye-drift {
+  50% {
+    opacity: 0.25;
+    transform: translateY(-1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ai-eye-follow .ai-eyes-follow {
+    transform: translate(var(--look-x, 0), var(--look-y, 0));
+    transition: transform 160ms ease-out;
+  }
+
+  .ai-mood-happy .ai-eyes,
+  .ai-mood-excited .ai-eyes {
+    animation: ai-eye-hop 0.4s ease-in-out infinite;
+  }
+
+  .ai-mood-love :is(.ai-eye-left, .ai-eye-right) {
+    animation: ai-eye-beat 0.7s ease-in-out infinite;
+  }
+
+  .ai-mood-dizzy :is(.ai-eye-left, .ai-eye-right) {
+    animation: ai-eye-spin 0.9s linear infinite;
+  }
+
+  .ai-mood-reading .ai-eyes {
+    animation: ai-eye-scan 1.4s ease-in-out infinite;
+  }
+
+  .ai-mood-bored .ai-eyes {
+    animation: ai-eye-sigh 4s ease-in-out infinite;
+  }
+
+  .ai-mood-sleepy .ai-eye-extra {
+    animation: ai-eye-drift 2.4s ease-in-out infinite;
+  }
+
+  /* Small icons: a wiggle when pointed at, a hop on a hovered button, a wink when pressed. */
+  .ai-eye:hover {
+    animation: ai-eye-wiggle 0.5s ease-in-out;
+  }
+
+  :is(button, a):hover .ai-eye-watch {
+    animation: ai-eye-hop 0.45s ease-in-out 2;
+  }
+
+  :is(button, a):active .ai-eye-watch .ai-eye-open {
+    opacity: 1;
+  }
+
+  :is(button, a):active .ai-eye-watch .ai-eye-right {
+    animation: none;
+    transform: scaleY(0.15);
+  }
+
+  :is(button, a):active .ai-eye-watch .ai-eye-smile {
+    opacity: 0;
+  }
+}

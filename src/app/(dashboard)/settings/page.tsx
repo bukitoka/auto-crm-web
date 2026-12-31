@@ -18,10 +18,38 @@ export const metadata: Metadata = { title: "Settings" }
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium">{children}</span>
+    <div className="space-y-1">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium">{children}</dd>
     </div>
+  )
+}
+
+/** One topic per row: what it is on the left, its controls on the right. */
+function Section({
+  id,
+  title,
+  description,
+  children,
+}: {
+  id: string
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-4 py-8 first:pt-0 last:pb-0 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"
+    >
+      <div className="space-y-1">
+        <h2 id={id} className="font-heading text-lg font-semibold">
+          {title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <div className="grid min-w-0 gap-4">{children}</div>
+    </section>
   )
 }
 
@@ -31,35 +59,40 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   return (
     <>
       <PageHeader art="settings" title="Settings" description="Your profile and preferences." />
-      <div className="grid max-w-5xl items-start gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Profile</CardTitle>
-            <CardDescription>Manage your name and profile photo.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <ImageUpload
-              name={user.full_name}
-              src={user.avatar_url}
-              onUpload={uploadMyAvatar}
-              onRemove={removeMyAvatar}
-            />
-            <ProfileForm key={user.full_name} name={user.full_name} email={user.email} />
-            <div className="divide-y border-t pt-2">
-              <Detail label="Role">
-                <Badge variant={isSuperAdmin(user) ? "default" : "secondary"}>
-                  {roleLabel(user)}
-                </Badge>
-              </Detail>
-              <Detail label="Status">{user.is_active ? "Active" : "Inactive"}</Detail>
-              <Detail label="Member since">{formatDate(user.created_at)}</Detail>
-            </div>
-          </CardContent>
-        </Card>
-        <div className="grid gap-6">
+      <div className="w-full max-w-4xl divide-y">
+        <Section id="settings-profile" title="Profile" description="Your name and photo.">
+          <Card>
+            <CardContent className="space-y-6">
+              <ImageUpload
+                name={user.full_name}
+                src={user.avatar_url}
+                onUpload={uploadMyAvatar}
+                onRemove={removeMyAvatar}
+              />
+              <ProfileForm key={user.full_name} name={user.full_name} email={user.email} />
+              <dl className="grid grid-cols-1 gap-4 border-t pt-4 min-[420px]:grid-cols-3">
+                <Detail label="Role">
+                  <Badge variant={isSuperAdmin(user) ? "default" : "secondary"}>
+                    {roleLabel(user)}
+                  </Badge>
+                </Detail>
+                <Detail label="Status">{user.is_active ? "Active" : "Inactive"}</Detail>
+                <Detail label="Member since">{formatDate(user.created_at)}</Detail>
+              </dl>
+            </CardContent>
+          </Card>
+        </Section>
+
+        <Section
+          id="settings-security"
+          title="Sign-in and security"
+          description="Keep your account safe."
+        >
           <Card>
             <CardHeader>
-              <CardTitle>Password</CardTitle>
+              <CardTitle>
+                <h3>Password</h3>
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <PasswordForm />
@@ -67,23 +100,38 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Passkeys</CardTitle>
+              <CardTitle>
+                <h3>Passkeys</h3>
+              </CardTitle>
               <CardDescription>Sign in without typing your password.</CardDescription>
             </CardHeader>
             <CardContent>
               <PasskeySettings passkeys={passkeys} />
             </CardContent>
           </Card>
+        </Section>
+
+        <Section
+          id="settings-appearance"
+          title="Appearance"
+          description="Choose how Auto CRM looks on this device."
+        >
           <Card>
-            <CardHeader>
-              <CardTitle>Appearance</CardTitle>
-            </CardHeader>
             <CardContent>
               <ThemeSettings />
             </CardContent>
           </Card>
-          {!isSuperAdmin(user) ? <WorkspaceSync params={await searchParams} /> : null}
-        </div>
+        </Section>
+
+        {!isSuperAdmin(user) ? (
+          <Section
+            id="settings-connections"
+            title="Connected accounts"
+            description="Bring in data from other services."
+          >
+            <WorkspaceSync params={await searchParams} />
+          </Section>
+        ) : null}
       </div>
     </>
   )
