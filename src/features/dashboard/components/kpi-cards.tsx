@@ -12,12 +12,12 @@ import type { SeriesName } from "@/lib/series"
 import { cn } from "@/lib/utils"
 import type { DashboardSummary } from "../types"
 
-// Deep, calm fills with white text in both themes: four cards side by side should not glare.
+// Calm fills with white text: four cards side by side should neither glare nor look heavy.
 const fills = {
-  blue: "bg-blue-900 text-blue-50",
-  emerald: "bg-emerald-900 text-emerald-50",
-  violet: "bg-violet-900 text-violet-50",
-  orange: "bg-orange-900 text-orange-50",
+  blue: "bg-blue-700 text-white dark:bg-blue-900 dark:text-blue-50",
+  emerald: "bg-emerald-700 text-white dark:bg-emerald-900 dark:text-emerald-50",
+  violet: "bg-violet-700 text-white dark:bg-violet-900 dark:text-violet-50",
+  orange: "bg-orange-700 text-white dark:bg-orange-900 dark:text-orange-50",
 } satisfies Partial<Record<SeriesName, string>>
 
 type Kpi = {

@@ -29,15 +29,15 @@ export function FocusCard({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-5">
         <dl className="grid grid-cols-3 gap-2">
-          <div className="flex flex-col rounded-md bg-red-900 p-3 text-red-50">
+          <div className="flex flex-col rounded-md bg-red-700 p-3 text-white dark:bg-red-900 dark:text-red-50">
             <dt className="order-last mt-1 text-xs">Overdue</dt>
             <dd className="text-2xl font-semibold tabular-nums">{summary.overdue_tasks}</dd>
           </div>
-          <div className="flex flex-col rounded-md bg-amber-900 p-3 text-amber-50">
+          <div className="flex flex-col rounded-md bg-amber-700 p-3 text-white dark:bg-amber-900 dark:text-amber-50">
             <dt className="order-last mt-1 text-xs">Due today</dt>
             <dd className="text-2xl font-semibold tabular-nums">{summary.tasks_due_today}</dd>
           </div>
-          <div className="flex flex-col rounded-md bg-sky-900 p-3 text-sky-50">
+          <div className="flex flex-col rounded-md bg-sky-700 p-3 text-white dark:bg-sky-900 dark:text-sky-50">
             <dt className="order-last mt-1 text-xs">This week</dt>
             <dd className="text-2xl font-semibold tabular-nums">{summary.tasks_due_this_week}</dd>
           </div>

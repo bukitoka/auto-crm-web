@@ -36,7 +36,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
         changelog={changelog}
       />
       {/* min-w-0 lets wide content (e.g. the deals canvas) scroll instead of stretching the page. */}
-      <SidebarInset className="h-svh min-w-0 overflow-hidden md:my-2 md:mr-2 md:h-[calc(100svh-1rem)] md:rounded-l-md md:rounded-r-[2rem] md:ring-1 md:ring-sidebar-border">
+      <SidebarInset className="h-svh min-w-0 overflow-hidden md:my-2 md:mr-2 md:h-[calc(100svh-1rem)] md:rounded-l-md md:rounded-r-[2rem]">
         <ScrollArea className="min-h-0 flex-1">
           <SiteHeader />
           <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
