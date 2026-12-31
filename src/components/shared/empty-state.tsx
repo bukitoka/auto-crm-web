@@ -42,7 +42,11 @@ export function EmptyState({
             </span>
           ) : null}
         </div>
-        <EmptyTitle className={compact ? "font-sans font-normal text-muted-foreground" : undefined}>
+        <EmptyTitle
+          className={
+            compact && !description ? "font-sans font-normal text-muted-foreground" : undefined
+          }
+        >
           {title}
         </EmptyTitle>
         {description ? <EmptyDescription>{description}</EmptyDescription> : null}

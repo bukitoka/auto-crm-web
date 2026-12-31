@@ -1,7 +1,7 @@
 import { cn } from "cn"
 import type { ReactNode } from "react"
 
-export type IllustrationKind = "empty" | "search" | "not-found" | "broken" | "locked"
+export type IllustrationKind = "empty" | "search" | "not-found" | "broken" | "locked" | "done"
 
 const sheet = "fill-card stroke-muted-foreground/50"
 const line = "stroke-muted-foreground/35"
@@ -45,6 +45,22 @@ const scenes: Record<IllustrationKind, ReactNode> = {
       <path d="M46 30h16M48 74h24" className={line} />
       <circle cx="84" cy="24" r="11" className="fill-destructive/15 stroke-destructive" />
       <path d="M84 19v5M84 29h.01" className="stroke-destructive" />
+    </>
+  ),
+  // A ticked-off list.
+  done: (
+    <>
+      <rect x="34" y="20" width="52" height="64" rx="9" className={sheet} />
+      <rect
+        x="48"
+        y="14"
+        width="24"
+        height="12"
+        rx="5"
+        className="fill-muted stroke-muted-foreground/50"
+      />
+      <path d="m43 41 4 4 7-8M43 57l4 4 7-8M43 73l4 4 7-8" className="stroke-success" />
+      <path d="M62 41h15M62 57h11M62 73h15" className={line} />
     </>
   ),
   // A closed padlock.

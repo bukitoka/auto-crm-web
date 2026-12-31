@@ -1,5 +1,6 @@
-import { ArrowRight, CalendarDays, CircleCheck } from "lucide-react"
+import { ArrowRight, CalendarDays } from "lucide-react"
 import Link from "next/link"
+import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { TaskList } from "@/features/tasks/components/task-list"
@@ -62,15 +63,14 @@ export function FocusCard({
             />
           </div>
         ) : (
-          <div className="flex flex-1 flex-col items-start justify-center gap-2 py-3">
-            <CircleCheck aria-hidden className="size-6 text-success" />
-            <p className="font-medium">
-              {oversight ? "Your team has no overdue tasks." : "You’re caught up on overdue tasks."}
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Take a look at what’s coming up and plan your next follow-up.
-            </p>
-          </div>
+          <EmptyState
+            compact
+            kind="done"
+            title={
+              oversight ? "Your team has no overdue tasks." : "You’re caught up on overdue tasks."
+            }
+            description="Take a look at what’s coming up and plan your next follow-up."
+          />
         )}
         <Button variant={hasOverdue ? "default" : "outline"} asChild className="mt-auto w-full">
           <Link href={hasOverdue ? "/tasks?overdue=true" : "/tasks"}>
