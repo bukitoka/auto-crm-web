@@ -7,7 +7,6 @@ import { FormDialog } from "@/components/shared/form-dialog"
 import { TextField } from "@/components/shared/form-fields"
 import { PasswordStrength } from "@/components/shared/password-strength"
 import { FieldGroup } from "@/components/ui/field"
-import { accepts } from "@/lib/input-filter"
 import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 import { updateAdmin } from "../actions"
@@ -63,18 +62,11 @@ export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactN
           <TextField
             control={control}
             name="full_name"
-            {...accepts("name")}
+            guard="name"
             label="Full name"
             autoComplete="off"
           />
-          <TextField
-            control={control}
-            name="email"
-            {...accepts("email")}
-            label="Email"
-            type="email"
-            autoComplete="off"
-          />
+          <TextField control={control} name="email" label="Email" type="email" autoComplete="off" />
           <TextField
             control={control}
             name="password"

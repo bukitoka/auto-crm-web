@@ -11,7 +11,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Switch } from "@/components/ui/switch"
-import { accepts } from "@/lib/input-filter"
 import { type WebhookFormValues, webhookFormSchema } from "../schemas"
 
 type WebhookFormProps = {
@@ -40,7 +39,6 @@ export function WebhookForm({ formId, defaultValues, onSubmit, events }: Webhook
         <TextField
           control={control}
           name="target_url"
-          {...accepts("url")}
           label="Target URL"
           type="url"
           placeholder="http://localhost:5678/webhook/new-lead"

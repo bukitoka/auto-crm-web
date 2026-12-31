@@ -14,7 +14,7 @@ const EMOJI = /[\u2300-\u23ff\u2600-\u27bf\u2b00-\u2bff]|\ufe0f|\u20e3|[\u{1f000
 const SCRIPT =
   /<\s*\/?\s*(script|iframe|object|embed|frame|frameset|applet|meta|base|form)\b|<[a-z][^<>]*[\s/]on[a-z]+\s*=|\b(javascript|vbscript):(?=\S)/i
 // The last characters are the typographic apostrophe and the zero-width joiners.
-const NAME = /^(?:[\p{L}\p{M}\p{N} .,'()/\u2019-]|\u200c|\u200d)*$/u
+const NAME = /^(?:[\p{L}\p{M} .'/\u2019-]|\u200c|\u200d)*$/u
 const PHONE = /^(\+?[0-9() .-]+( ?(x|ext\.?) ?[0-9]{1,6})?)?$/i
 const DOMAIN = /^((?:[\p{L}\p{N}][\p{L}\p{M}\p{N}-]{0,62}\.)+(?:\p{L}{2,63}|xn--[a-z0-9-]+))?$/iu
 
@@ -33,7 +33,7 @@ export const label: Check = (value) => {
 }
 
 export const personName: Check = (value) =>
-  NAME.test(value) ? undefined : "Use letters, numbers, spaces and . , ' - ( ) / only"
+  NAME.test(value) ? undefined : "Use letters, spaces and . ' - / only"
 
 /** Notes and message bodies: any language and emoji, but nothing executable. */
 export const freeText: Check = (value) => {

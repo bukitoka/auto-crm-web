@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import type { ActionResult } from "@/lib/action-result"
-import { wholeNumber } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { type LeadRoutingValues, leadRoutingSchema } from "../schemas"
 
@@ -64,7 +63,6 @@ export function LeadRoutingForm({
             <FieldLabel htmlFor="lead-response-hours">First response target (hours)</FieldLabel>
             <Input
               id="lead-response-hours"
-              {...wholeNumber}
               type="number"
               min={1}
               max={168}

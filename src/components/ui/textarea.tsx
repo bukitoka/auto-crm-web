@@ -1,7 +1,16 @@
+"use client"
+
 import { cn } from "cn"
 import type * as React from "react"
+import { guarded } from "@/lib/input-guard"
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+function Textarea({
+  className,
+  onChangeCapture,
+  onKeyDown,
+  onPaste,
+  ...props
+}: React.ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
@@ -10,6 +19,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
         className,
       )}
       {...props}
+      {...guarded("multiline", { onChangeCapture, onKeyDown, onPaste })}
     />
   )
 }

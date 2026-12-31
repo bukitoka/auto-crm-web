@@ -13,7 +13,6 @@ import { draftEmail } from "@/features/ai/actions"
 import { type EmailDraftValues, emailDraftSchema } from "@/features/ai/schemas"
 import { EMAIL_TONES } from "@/features/ai/types"
 import type { DealRef } from "@/features/deals/types"
-import { accepts } from "@/lib/input-filter"
 import { enumOptions, toOptions } from "@/lib/options"
 import { toastResult } from "@/lib/toast-result"
 import { sendEmail } from "../actions"
@@ -171,7 +170,7 @@ export function ComposeEmailDialog({
             </Button>
           )}
 
-          <TextField control={control} name="subject" {...accepts("label")} label="Subject" />
+          <TextField control={control} name="subject" label="Subject" />
           <TextareaField control={control} name="body" label="Message" rows={10} />
         </FieldGroup>
       </form>

@@ -11,7 +11,6 @@ import { TextField } from "@/components/shared/form-fields"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { formatDate } from "@/lib/format"
-import { accepts } from "@/lib/input-filter"
 import { toastResult } from "@/lib/toast-result"
 import { finishPasskeyRegistration, removePasskey, startPasskeyRegistration } from "../actions"
 import { createPasskey, passkeyErrorMessage, passkeysSupported } from "../browser"
@@ -111,7 +110,6 @@ function AddPasskey() {
           <TextField
             control={form.control}
             name="name"
-            {...accepts("label")}
             label="Name"
             placeholder="Work laptop"
             maxLength={50}

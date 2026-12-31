@@ -12,7 +12,7 @@ import {
 
 describe("input rules", () => {
   it.each([
-    [personName, ["Siti Nur'aini", "a/p Raj", "José", "Ananya (Annie)"]],
+    [personName, ["Siti Nur'aini", "a/p Raj", "José", "Nguyễn Thị Minh"]],
     [label, ["AT&T", "Q3 renewal: 20% off!"]],
     [freeText, ["Margin < 5% 👍\nJavaScript: yes"]],
     [phone, ["", "+62 (812) 34-5", "555-0100 ext. 12"]],
@@ -23,7 +23,7 @@ describe("input rules", () => {
   })
 
   it.each([
-    [personName, ["<b>Sam</b>", "Sam 😀", "Sam; DROP"]],
+    [personName, ["<b>Sam</b>", "Sam 😀", "Sam; DROP", "Sam2", "Ananya (Annie)"]],
     [label, ["Acme 🚀", "<i>", "two\nlines", "spoof\u202egnp"]],
     [freeText, ["<script>x</script>", "<img src=x onerror=alert(1)>", "javascript:alert(1)"]],
     [phone, ["call me", "12"]],

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 import { DOCUMENT_ACCEPT, IMAGE_ACCEPT, MAX_ATTACHMENTS, MAX_UPLOAD_BYTES } from "@/lib/constants"
+import { guarded } from "@/lib/input-guard"
 import { cn } from "@/lib/utils"
 import { AttachmentChip } from "./attachment-chip"
 
@@ -115,12 +116,14 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
           ref={ref}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          onKeyDown={onKeyDown}
-          onPaste={(event) => {
-            if (!onFilesChange || event.clipboardData.files.length === 0) return
-            event.preventDefault() // a pasted screenshot becomes an attachment
-            addFiles(event.clipboardData.files)
-          }}
+          {...guarded<HTMLTextAreaElement>("multiline", {
+            onKeyDown,
+            onPaste: (event) => {
+              if (!onFilesChange || event.clipboardData.files.length === 0) return
+              event.preventDefault() // a pasted screenshot becomes an attachment
+              addFiles(event.clipboardData.files)
+            },
+          })}
           placeholder={placeholder}
           aria-label="Message the assistant"
           maxLength={4000}

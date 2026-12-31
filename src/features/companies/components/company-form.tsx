@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { SelectField, TextareaField, TextField } from "@/components/shared/form-fields"
 import { FieldGroup } from "@/components/ui/field"
-import { accepts } from "@/lib/input-filter"
 import { COMPANY_SIZES, type CompanyFormValues, companyFormSchema } from "../schemas"
 
 type CompanyFormProps = {
@@ -24,25 +23,18 @@ export function CompanyForm({ formId, defaultValues, onSubmit }: CompanyFormProp
   return (
     <form id={formId} onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
-        <TextField control={control} name="name" {...accepts("label")} label="Name" autoFocus />
-        <TextField
-          control={control}
-          name="industry"
-          {...accepts("label")}
-          label="Industry"
-          placeholder="Software"
-        />
+        <TextField control={control} name="name" label="Name" autoFocus />
+        <TextField control={control} name="industry" label="Industry" placeholder="Software" />
         <TextField
           control={control}
           name="domain"
-          {...accepts("domain")}
+          guard="domain"
           label="Domain"
           placeholder="acme.com"
         />
         <TextField
           control={control}
           name="website"
-          {...accepts("url")}
           label="Website"
           type="url"
           placeholder="https://acme.com"

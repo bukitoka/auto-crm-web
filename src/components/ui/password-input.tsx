@@ -17,6 +17,8 @@ function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "t
     <InputGroup>
       <InputGroupInput
         {...props}
+        // Shown as text, it is still a password: nothing is removed from it.
+        guard={false}
         type={visible ? "text" : "password"}
         // The app font draws a very small mask bullet, so the hidden state uses Verdana's.
         className={cn(

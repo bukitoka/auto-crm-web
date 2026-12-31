@@ -16,7 +16,6 @@ import {
   passwordChangeSchema,
   profileSchema,
 } from "@/features/users/schemas"
-import { accepts } from "@/lib/input-filter"
 import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 
@@ -39,7 +38,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
         <TextField
           control={control}
           name="full_name"
-          {...accepts("name")}
+          guard="name"
           label="Full name"
           autoComplete="name"
           maxLength={200}

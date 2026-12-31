@@ -1,7 +1,21 @@
+"use client"
+
 import { cn } from "cn"
 import type * as React from "react"
+import { type Guard, guarded, guardFor } from "@/lib/input-guard"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({
+  className,
+  type,
+  guard = guardFor(type),
+  onChangeCapture,
+  onKeyDown,
+  onPaste,
+  ...props
+}: React.ComponentProps<"input"> & {
+  /** What may be typed; follows from `type` unless given. `false` turns it off. */
+  guard?: Guard | false
+}) {
   return (
     <input
       type={type}
@@ -11,6 +25,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className,
       )}
       {...props}
+      {...guarded(guard, { onChangeCapture, onKeyDown, onPaste })}
     />
   )
 }

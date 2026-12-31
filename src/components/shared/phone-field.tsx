@@ -86,7 +86,7 @@ function CountrySelect({
 }
 
 function NumberInput(props: ComponentProps<typeof Input>) {
-  return <Input {...props} />
+  return <Input {...props} type="tel" />
 }
 
 export function PhoneField<T extends FieldValues>({
