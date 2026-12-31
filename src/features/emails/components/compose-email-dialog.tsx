@@ -1,14 +1,14 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Send, Sparkles } from "lucide-react"
+import { Send } from "lucide-react"
 import { useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
+import { AiEye } from "@/components/shared/ai-eye"
 import { FormDialog } from "@/components/shared/form-dialog"
 import { SelectField, TextareaField, TextField } from "@/components/shared/form-fields"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
-import { Spinner } from "@/components/ui/spinner"
 import { draftEmail } from "@/features/ai/actions"
 import { type EmailDraftValues, emailDraftSchema } from "@/features/ai/schemas"
 import { EMAIL_TONES } from "@/features/ai/types"
@@ -148,7 +148,7 @@ export function ComposeEmailDialog({
                   onClick={writer.handleSubmit(write)}
                   disabled={isWriting || isSending}
                 >
-                  {isWriting ? <Spinner /> : <Sparkles />}
+                  {isWriting ? <AiEye state="thinking" /> : <AiEye />}
                   {hasDraft ? "Regenerate" : "Write it"}
                 </Button>
               </div>
@@ -165,7 +165,7 @@ export function ComposeEmailDialog({
               className="self-start"
               onClick={() => setShowWriter(true)}
             >
-              <Sparkles />
+              <AiEye />
               Write with AI
             </Button>
           )}

@@ -1,9 +1,9 @@
 "use client"
 
-import { ListChecks, Sparkles } from "lucide-react"
+import { ListChecks } from "lucide-react"
 import { useState, useTransition } from "react"
+import { AiEye } from "@/components/shared/ai-eye"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { toastResult } from "@/lib/toast-result"
 import { summarizeTimeline } from "../actions"
 import type { TimelineSummary as Summary } from "../types"
@@ -22,7 +22,7 @@ export function TimelineSummary({ contactId, dealId }: { contactId?: string; dea
   return (
     <div className="space-y-3">
       <Button size="sm" variant="outline" onClick={handleSummarize} disabled={isPending}>
-        {isPending ? <Spinner /> : <Sparkles />}
+        {isPending ? <AiEye state="thinking" /> : <AiEye />}
         {isPending ? "Summarizing…" : "Summarize timeline"}
       </Button>
       {summary ? (

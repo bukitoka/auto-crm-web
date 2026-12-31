@@ -1,10 +1,11 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ScanText, Sparkles } from "lucide-react"
+import { ScanText } from "lucide-react"
 import { useState, useTransition } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
+import { AiEye } from "@/components/shared/ai-eye"
 import { TextareaField } from "@/components/shared/form-fields"
 import { Button } from "@/components/ui/button"
 import {
@@ -156,7 +157,7 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
           ) : null}
           <DialogFooter>
             <Button type="submit" form="smart-capture-form" disabled={isPending}>
-              {isPending ? <Spinner /> : <Sparkles />}
+              {isPending ? <AiEye state="thinking" /> : <AiEye />}
               Extract contact
             </Button>
           </DialogFooter>

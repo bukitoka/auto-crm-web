@@ -394,3 +394,59 @@
     background-image: url("/auth-staircase.jpg");
   }
 }
+
+/* The assistant's eye: a slow blink at rest; while waiting or thinking, the pupil looks around. */
+@keyframes ai-eye-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes ai-eye-look {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3px, 0);
+  }
+  45% {
+    transform: translate(3px, 0);
+  }
+  70% {
+    transform: translate(1.5px, -1px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ai-eye-lid,
+  .ai-eye-pupil {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .ai-eye-blink .ai-eye-lid {
+    animation: ai-eye-blink 5s ease-in-out infinite;
+  }
+
+  .ai-eye-watch .ai-eye-lid {
+    animation: ai-eye-blink 4s ease-in-out infinite;
+  }
+
+  .ai-eye-watch .ai-eye-pupil {
+    animation: ai-eye-look 4.5s ease-in-out infinite;
+  }
+
+  .ai-eye-thinking .ai-eye-lid {
+    animation: ai-eye-blink 2.4s ease-in-out infinite;
+  }
+
+  .ai-eye-thinking .ai-eye-pupil {
+    animation: ai-eye-look 1.8s ease-in-out infinite;
+  }
+}

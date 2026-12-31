@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react"
+import { AiEye } from "@/components/shared/ai-eye"
 import { Badge } from "@/components/ui/badge"
 
 type BadgeVariant = React.ComponentProps<typeof Badge>["variant"]
@@ -16,7 +16,7 @@ export function AiScoreBadge({ score }: { score: number | null }) {
   }
   return (
     <Badge variant={scoreVariant(score)} className="tabular-nums">
-      <Sparkles data-icon="inline-start" />
+      <AiEye data-icon="inline-start" />
       {score}
     </Badge>
   )

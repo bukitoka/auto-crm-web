@@ -1,7 +1,8 @@
-import { Download, FileText, ImageIcon, Sparkles } from "lucide-react"
+import { Download, FileText, ImageIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { z } from "zod"
+import { AiEye } from "@/components/shared/ai-eye"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
@@ -126,7 +127,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                     {canScan(document) ? <ScanDialog document={document} /> : null}
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/assistant?document=${document.id}`}>
-                        <Sparkles /> Ask AI
+                        <AiEye /> Ask AI
                       </Link>
                     </Button>
                     <Button variant="ghost" size="icon-sm" asChild>

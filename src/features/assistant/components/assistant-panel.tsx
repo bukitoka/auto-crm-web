@@ -1,9 +1,10 @@
 "use client"
 
-import { Maximize2, RotateCcw, Sparkles } from "lucide-react"
+import { Maximize2, RotateCcw } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { AiEye } from "@/components/shared/ai-eye"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -101,16 +102,14 @@ export function AssistantPanel() {
           title="AI assistant (⌘J)"
           aria-label="Ask AI"
         >
-          <Sparkles className="text-primary" />
+          <AiEye className="text-primary" />
           <span className="hidden sm:inline">Ask AI</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-full gap-0 p-0 data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b pr-12">
           <SheetTitle className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Sparkles className="size-3.5" />
-            </span>
+            <AiEye state="blink" className="size-7 text-primary" />
             Assistant
           </SheetTitle>
           <SheetDescription>Ask or tell it what to do. Chats are saved.</SheetDescription>

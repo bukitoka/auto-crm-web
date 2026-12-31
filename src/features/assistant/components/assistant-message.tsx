@@ -8,9 +8,9 @@ import {
   MessageSquareText,
   MoveRight,
   Send,
-  Sparkles,
 } from "lucide-react"
 import Link from "next/link"
+import { AiEye } from "@/components/shared/ai-eye"
 import { cn } from "@/lib/utils"
 import { actionHref } from "../context"
 import type { AssistantAction, AssistantBlock, ChatMessage } from "../types"
@@ -68,11 +68,7 @@ export function AssistantMessage({
   const text = isBlank ? "No answer was returned for this message." : content
   return (
     <div className={cn("flex gap-2.5", isUser && "justify-end")}>
-      {isUser ? null : (
-        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-          <Sparkles className="size-3.5" />
-        </span>
-      )}
+      {isUser ? null : <AiEye className="mt-1 size-7 text-primary" />}
       <div
         className={cn("flex min-w-0 flex-col gap-2", isUser ? "max-w-[85%] items-end" : "w-full")}
       >
@@ -115,9 +111,7 @@ export function AssistantMessage({
 export function AssistantThinking() {
   return (
     <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
-      <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Sparkles className="size-3.5 animate-pulse" />
-      </span>
+      <AiEye state="thinking" className="size-7 text-primary" />
       Working on it…
     </div>
   )

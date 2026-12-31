@@ -1,7 +1,8 @@
-import { ArrowUpRight, HandCoins, Sparkles } from "lucide-react"
+import { ArrowUpRight, HandCoins } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { AiEye } from "@/components/shared/ai-eye"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -95,7 +96,7 @@ export default async function DashboardPage() {
           </Button>
           <Button asChild>
             <Link href="/assistant">
-              <Sparkles aria-hidden /> Help me prioritize
+              <AiEye aria-hidden /> Help me prioritize
             </Link>
           </Button>
         </div>

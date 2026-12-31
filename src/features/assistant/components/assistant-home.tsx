@@ -10,12 +10,12 @@ import {
   Mail,
   PencilLine,
   PhoneCall,
-  Sparkles,
   TrendingUp,
   UserRoundPlus,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { AiEye } from "@/components/shared/ai-eye"
 import { colorTones } from "@/lib/color-tones"
 import { cn } from "@/lib/utils"
 import { greeting } from "../context"
@@ -113,9 +113,7 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-7 px-4 py-8 sm:px-6 sm:py-12">
             <div className="flex flex-col items-center gap-4 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary">
-                <Sparkles className="size-6" />
-              </span>
+              <AiEye state="watch" className="size-20 text-primary" />
               <div className="space-y-2">
                 <p className="text-muted-foreground" suppressHydrationWarning>
                   {hello}, {firstName}
