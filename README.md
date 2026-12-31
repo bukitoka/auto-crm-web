@@ -113,8 +113,8 @@ success, warning, information, and destructive states retain distinct colors. Bu
 - [globals.css](src/app/globals.css) defines `brand-50` through `brand-900` and the theme-specific
   semantic tokens. Prefer `bg-primary`, `text-muted-foreground`, and `text-success` in components.
 - [color-tones.ts](src/lib/color-tones.ts) shares icon treatments between Insights and assistant shortcuts.
-- [Fixel Text](https://github.com/MacPaw/Fixel) by MacPaw is bundled locally in
-  [src/app/fonts](src/app/fonts/), with its [SIL Open Font License](src/app/fonts/OFL.txt).
+- [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) is the interface font,
+  loaded and self-hosted by `next/font/google`.
 
 ## Checks
 
