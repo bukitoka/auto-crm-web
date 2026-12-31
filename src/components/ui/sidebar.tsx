@@ -255,7 +255,7 @@ function Sidebar({
           "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear in-data-resizing:transition-none data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width) md:flex",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
-            ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
+            ? "z-20 p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
           className,
         )}
@@ -372,6 +372,10 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear outline-none group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:inset-s-1/2 after:w-0.5 hover:after:bg-sidebar-border focus-visible:after:bg-ring data-resizing:after:bg-primary sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "cursor-col-resize",
+        // Floating: the handle traces the page panel's left edge, rounded corners included
+        // (8px gap, rounded-2xl = 1.5rem).
+        "group-data-[variant=floating]:after:inset-y-2 group-data-[variant=floating]:after:inset-s-[calc(50%-1px)] group-data-[variant=floating]:after:w-6 group-data-[variant=floating]:after:rounded-l-2xl group-data-[variant=floating]:after:border-2 group-data-[variant=floating]:after:border-r-0 group-data-[variant=floating]:after:border-transparent group-data-[variant=floating]:after:pointer-events-none",
+        "group-data-[variant=floating]:hover:after:border-muted-foreground/50 group-data-[variant=floating]:hover:after:bg-transparent group-data-[variant=floating]:focus-visible:after:border-ring group-data-[variant=floating]:focus-visible:after:bg-transparent group-data-[variant=floating]:data-resizing:after:border-primary group-data-[variant=floating]:data-resizing:after:bg-transparent",
         "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
         "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
         "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
