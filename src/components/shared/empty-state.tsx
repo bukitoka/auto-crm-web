@@ -7,6 +7,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { BrandPattern } from "./brand-pattern"
 import { Illustration, type IllustrationKind } from "./illustration"
 
 type EmptyStateProps = {
@@ -29,7 +30,15 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <Empty className={cn(compact ? "gap-2 p-4" : "border border-dashed", className)}>
+    <Empty
+      className={cn(
+        compact ? "gap-2 p-4" : "relative isolate overflow-hidden border border-dashed",
+        className,
+      )}
+    >
+      {compact ? null : (
+        <BrandPattern className="-z-10 sm:w-full [mask-image:radial-gradient(ellipse_at_center,transparent_30%,black)]" />
+      )}
       <EmptyHeader>
         <Illustration kind={kind} className={cn("mb-1", compact ? "w-20" : "w-36")} />
         <EmptyTitle

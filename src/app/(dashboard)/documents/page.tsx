@@ -57,6 +57,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
   return (
     <>
       <PageHeader
+        art="document"
         title="Documents"
         description="Your private files and pictures."
         actions={<DocumentDialog options={options} initial={links} />}

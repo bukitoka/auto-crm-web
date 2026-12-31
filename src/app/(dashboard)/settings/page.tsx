@@ -30,7 +30,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
   return (
     <>
-      <PageHeader title="Settings" description="Your profile and preferences." />
+      <PageHeader art="settings" title="Settings" description="Your profile and preferences." />
       <div className="grid max-w-5xl items-start gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>

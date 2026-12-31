@@ -41,6 +41,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
   return (
     <>
       <PageHeader
+        art="company"
         title="Companies"
         description="Organizations your contacts belong to."
         actions={

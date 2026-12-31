@@ -39,6 +39,7 @@ export default async function AiChatsPage({ searchParams }: PageProps<"/ai-chats
   return (
     <>
       <PageHeader
+        art="chat"
         title="AI chats"
         description="Read what admins asked the assistant. Chats are view-only."
       />

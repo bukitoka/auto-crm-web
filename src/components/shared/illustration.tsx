@@ -19,6 +19,8 @@ export type IllustrationKind =
   | "team"
   | "webhook"
   | "chart"
+  | "workspace"
+  | "settings"
 
 const sheet = "fill-card stroke-muted-foreground/50"
 const line = "stroke-muted-foreground/35"
@@ -231,6 +233,28 @@ const scenes: Record<IllustrationKind, ReactNode> = {
         className="stroke-muted-foreground/50"
         strokeDasharray="4 6"
       />
+    </>
+  ),
+  // A desk screen with the assistant looking out of it.
+  workspace: (
+    <>
+      <rect x="22" y="22" width="76" height="50" rx="10" className={sheet} />
+      <path d="M52 72v10M68 72v10M42 84h36" className="stroke-muted-foreground/60" />
+      <rect x="40" y="36" width="15" height="18" rx="6" className={accent} />
+      <rect x="65" y="36" width="15" height="18" rx="6" className={accent} />
+      <path d="M32 64h16M72 64h16" className={line} />
+      <circle cx="96" cy="22" r="10" className={accent} />
+      <path d="m91 22 4 4 7-8" className="stroke-primary" />
+    </>
+  ),
+  // Sliders set to taste.
+  settings: (
+    <>
+      <rect x="28" y="20" width="64" height="64" rx="12" className={sheet} />
+      <path d="M40 36h40M40 52h40M40 68h40" className={line} />
+      <circle cx="68" cy="36" r="6" className={accent} />
+      <circle cx="50" cy="52" r="6" className={accent} />
+      <circle cx="62" cy="68" r="6" className={accent} />
     </>
   ),
 }

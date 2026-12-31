@@ -74,6 +74,7 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
   return (
     <>
       <PageHeader
+        art="deal"
         title={
           <span className="flex flex-wrap items-center gap-3">
             {deal.title}

@@ -32,6 +32,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
   return (
     <>
       <PageHeader
+        art="task"
         title="Tasks"
         description="Follow-ups and to-dos across your contacts and deals."
         actions={

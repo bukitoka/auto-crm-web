@@ -44,6 +44,7 @@ export default async function FollowUpsPage() {
   return (
     <>
       <PageHeader
+        art="done"
         title="Follow-up inbox"
         description="Overdue work and records that need a next step."
       />

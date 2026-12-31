@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays } from "lucide-react"
 import Link from "next/link"
+import { BrandPattern } from "@/components/shared/brand-pattern"
 import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -18,7 +19,8 @@ export function FocusCard({
   const preview = summary.overdue_task_list.slice(0, 3)
 
   return (
-    <Card className="min-w-0 ring-primary/20 dark:ring-foreground/10">
+    <Card className="relative isolate min-w-0 overflow-hidden ring-primary/20 dark:ring-foreground/10">
+      <BrandPattern colorful className="bottom-auto -z-10 h-24" />
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CalendarDays aria-hidden className="size-4 text-primary" />

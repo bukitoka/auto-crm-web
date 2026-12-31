@@ -47,7 +47,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   return (
     <>
-      <PageHeader title="Calendar" description="Plan and manage your schedule." />
+      <PageHeader art="event" title="Calendar" description="Plan and manage your schedule." />
       <Schedule
         month={format(start, "yyyy-MM")}
         today={format(now, "yyyy-MM-dd")}

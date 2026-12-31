@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Brand } from "@/components/shared/brand"
+import { BrandPattern } from "@/components/shared/brand-pattern"
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -34,9 +35,10 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </div>
       </section>
       <section
-        className="flex min-h-svh min-w-0 flex-col px-6 sm:px-10 xl:px-16"
+        className="relative isolate flex min-h-svh min-w-0 flex-col px-6 sm:px-10 xl:px-16"
         aria-label="Workspace access"
       >
+        <BrandPattern className="bottom-auto -z-10 h-64 sm:w-full [mask-image:linear-gradient(to_bottom,black,transparent)]" />
         <header className="flex min-h-20 items-center justify-between gap-4 py-6">
           <Link
             href="/login"

@@ -37,6 +37,7 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
   return (
     <>
       <PageHeader
+        art="deal"
         title="Deals"
         description="Track opportunities through your pipeline."
         actions={

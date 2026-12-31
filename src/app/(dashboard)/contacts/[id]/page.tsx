@@ -68,6 +68,7 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
   return (
     <>
       <PageHeader
+        art="contact"
         title={
           <span className="flex flex-wrap items-center gap-3">
             {name}

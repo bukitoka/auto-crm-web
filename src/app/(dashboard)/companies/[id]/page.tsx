@@ -61,6 +61,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
   return (
     <>
       <PageHeader
+        art="company"
         title={company.name}
         description={
           [company.industry, company.size && `${company.size} employees`]

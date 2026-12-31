@@ -14,6 +14,7 @@ export default async function ChatHistoryPage() {
   return (
     <>
       <PageHeader
+        art="chat"
         title="Chat history"
         description="Your conversations with the assistant. Pick one to continue it."
         actions={

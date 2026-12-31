@@ -52,6 +52,7 @@ export default async function DuplicatesPage({ searchParams }: PageProps<"/dupli
   return (
     <>
       <PageHeader
+        art="search"
         title="Review duplicates"
         description="Compare records before merging them."
         actions={

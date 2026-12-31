@@ -25,6 +25,7 @@ export default async function AutomationsPage() {
   return (
     <>
       <PageHeader
+        art="webhook"
         title="Automations"
         description="Connect the CRM to n8n with signed webhooks and an API key."
         actions={

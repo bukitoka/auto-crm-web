@@ -23,7 +23,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const results = await globalSearch(query)
   return (
     <>
-      <PageHeader title={`Results for “${query}”`} />
+      <PageHeader art="search" title={`Results for “${query}”`} />
       <SearchResults results={results} />
     </>
   )

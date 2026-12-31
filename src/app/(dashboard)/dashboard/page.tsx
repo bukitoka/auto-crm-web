@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { AiEye } from "@/components/shared/ai-eye"
+import { PageHeader } from "@/components/shared/page-header"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -95,23 +96,23 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <header className="flex flex-col items-start justify-between gap-5 rounded-lg border border-primary/15 bg-card px-5 py-6 sm:flex-row sm:items-end sm:px-7 dark:border-border">
-        <div className="min-w-0 space-y-2">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight wrap-break-word">
-            {oversight ? "Team overview" : "Your workspace"}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" asChild>
-            <Link href="/deals">View deals</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/assistant">
-              <AiEye state="watch" /> Help me prioritize
-            </Link>
-          </Button>
-        </div>
-      </header>
+      <PageHeader
+        art="workspace"
+        colorful
+        title={oversight ? "Team overview" : "Your workspace"}
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/deals">View deals</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/assistant">
+                <AiEye state="watch" /> Help me prioritize
+              </Link>
+            </Button>
+          </>
+        }
+      />
       <section aria-label="Business overview">
         <KpiCards summary={summary} />
       </section>

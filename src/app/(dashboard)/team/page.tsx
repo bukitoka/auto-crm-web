@@ -22,6 +22,7 @@ export default async function TeamPage() {
   return (
     <>
       <PageHeader
+        art="team"
         title="Admins"
         description="Create admin accounts, edit their details and reset passwords, or switch them on or off. Each admin works on their own records."
         actions={

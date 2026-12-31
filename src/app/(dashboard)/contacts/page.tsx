@@ -55,6 +55,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
   return (
     <>
       <PageHeader
+        art="contact"
         title="Contacts"
         description="People you're working with, from first touch to loyal customer."
         actions={

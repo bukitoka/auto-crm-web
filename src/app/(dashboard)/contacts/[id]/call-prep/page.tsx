@@ -40,6 +40,7 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
   return (
     <>
       <PageHeader
+        art="activity"
         title={`Call prep · ${name}`}
         description={
           [contact.company?.name, contact.phone && formatPhone(contact.phone), contact.email]
