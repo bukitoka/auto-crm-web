@@ -7,6 +7,7 @@ import { HOME_PATH } from "@/lib/constants"
 export function ForbiddenState({ description }: { description: string }) {
   return (
     <EmptyState
+      plain
       kind="locked"
       title="You don't have access to this page"
       description={description}

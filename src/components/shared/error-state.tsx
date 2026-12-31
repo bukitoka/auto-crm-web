@@ -17,6 +17,7 @@ export function ErrorState({ error, retry }: ErrorStateProps) {
 
   return (
     <EmptyState
+      plain
       kind="broken"
       title="Something went wrong"
       description="We couldn't load this page. Check that the API server is running, then try again."
