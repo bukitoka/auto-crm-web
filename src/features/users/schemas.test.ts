@@ -19,17 +19,9 @@ describe("adminCreateSchema", () => {
 })
 
 describe("adminEditSchema", () => {
-  const edit = { full_name: "Jane Doe", email: "jane@acme.com", password: "" }
-
-  it("lets the password stay blank", () => {
-    expect(adminEditSchema.safeParse(edit).success).toBe(true)
-  })
-
-  it("checks a new password and the email", () => {
-    const result = adminEditSchema.safeParse({ ...edit, email: "jane", password: "short" })
-    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
-      "Enter a valid email",
-      "At least 8 characters",
-    ])
+  it("checks the email, and takes no password", () => {
+    const result = adminEditSchema.safeParse({ full_name: "Jane Doe", email: "jane" })
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual(["Enter a valid email"])
+    expect(adminEditSchema.shape).not.toHaveProperty("password")
   })
 })

@@ -5,7 +5,7 @@ export const SESSION_COOKIE = "acrm_session"
 export const HOME_PATH = "/assistant"
 
 /** Routes that are reachable without a session. */
-export const AUTH_ROUTES = ["/login", "/forgot-password", "/reset-password", "/setup"]
+export const AUTH_ROUTES = ["/login", "/setup"]
 
 export const DEFAULT_PAGE_SIZE = 20
 

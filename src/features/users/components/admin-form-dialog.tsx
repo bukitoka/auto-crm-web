@@ -42,7 +42,7 @@ export function AdminFormDialog({ trigger }: { trigger: ReactNode }) {
       onOpenChange={setOpen}
       trigger={trigger}
       title="New admin"
-      description="Share the password with them directly. They can change it with the forgot password link."
+      description="Share the password with them directly. They can change it in Settings once they log in."
       formId="admin-form"
       submitLabel="Create admin"
       isPending={isPending}

@@ -3,15 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { ApiError, apiFetch } from "@/lib/api-client"
 import { SESSION_COOKIE } from "@/lib/constants"
 import { cookieStore, setCookie } from "@/test/next-mocks"
-import {
-  login,
-  loginWithPasskey,
-  logout,
-  requestPasswordReset,
-  resetPassword,
-  setUpWorkspace,
-  startPasskeyLogin,
-} from "./actions"
+import { login, loginWithPasskey, logout, setUpWorkspace, startPasskeyLogin } from "./actions"
 
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client")>()),
@@ -122,64 +114,6 @@ describe("logout", () => {
 
     expect(cookieStore.delete).toHaveBeenCalledWith(SESSION_COOKIE)
     expect(redirect).toHaveBeenCalledWith("/login")
-  })
-})
-
-describe("requestPasswordReset", () => {
-  it("asks the API to email a reset link (no session needed)", async () => {
-    apiFetchMock.mockResolvedValue({ detail: "sent" })
-
-    const result = await requestPasswordReset({ email: "jane@acme.com" })
-
-    expect(result.ok).toBe(true)
-    expect(apiFetchMock).toHaveBeenCalledWith("/auth/forgot-password", {
-      method: "POST",
-      body: { email: "jane@acme.com" },
-      auth: false,
-    })
-  })
-
-  it("validates the email first", async () => {
-    const result = await requestPasswordReset({ email: "nope" })
-
-    expect(result).toEqual({ ok: false, error: "Enter a valid email", status: 422 })
-    expect(apiFetchMock).not.toHaveBeenCalled()
-  })
-})
-
-describe("resetPassword", () => {
-  const values = { password: "new-password-1", confirm_password: "new-password-1" }
-
-  it("sets the new password and redirects to the login page", async () => {
-    apiFetchMock.mockResolvedValue(undefined)
-
-    await expect(resetPassword("token-1", values)).rejects.toThrow("NEXT_REDIRECT")
-
-    expect(apiFetchMock).toHaveBeenCalledWith("/auth/reset-password", {
-      method: "POST",
-      body: { token: "token-1", password: "new-password-1" },
-      auth: false,
-    })
-    expect(redirect).toHaveBeenCalledWith("/login?reset=1")
-  })
-
-  it("returns the API error for an expired link", async () => {
-    apiFetchMock.mockRejectedValue(new ApiError(400, "This reset link is invalid or has expired"))
-
-    const result = await resetPassword("old-token", values)
-
-    expect(result).toEqual({
-      ok: false,
-      error: "This reset link is invalid or has expired",
-      status: 400,
-    })
-    expect(redirect).not.toHaveBeenCalled()
-  })
-
-  it("checks that both passwords match", async () => {
-    const result = await resetPassword("token-1", { ...values, confirm_password: "other" })
-
-    expect(result).toEqual({ ok: false, error: "Passwords do not match", status: 422 })
   })
 })
 

@@ -1,4 +1,4 @@
-import { Pencil, Plus } from "lucide-react"
+import { KeyRound, Pencil, Plus } from "lucide-react"
 import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import { Badge } from "@/components/ui/badge"
@@ -16,6 +16,7 @@ import type { User } from "../types"
 import { AdminActiveSwitch } from "./admin-active-switch"
 import { AdminEditDialog } from "./admin-edit-dialog"
 import { AdminFormDialog } from "./admin-form-dialog"
+import { AdminPasswordDialog } from "./admin-password-dialog"
 
 export function TeamTable({ users }: { users: User[] }) {
   if (users.length === 0) {
@@ -47,8 +48,8 @@ export function TeamTable({ users }: { users: User[] }) {
             <TableHead className="hidden md:table-cell">Joined</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="w-20">Active</TableHead>
-            <TableHead className="w-16">
-              <span className="sr-only">Edit</span>
+            <TableHead className="w-24">
+              <span className="sr-only">Actions</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -76,14 +77,29 @@ export function TeamTable({ users }: { users: User[] }) {
                 <AdminActiveSwitch id={user.id} name={user.full_name} isActive={user.is_active} />
               </TableCell>
               <TableCell>
-                <AdminEditDialog
-                  user={user}
-                  trigger={
-                    <Button variant="ghost" size="icon-sm" aria-label={`Edit ${user.full_name}`}>
-                      <Pencil />
-                    </Button>
-                  }
-                />
+                <div className="flex justify-end gap-1">
+                  <AdminEditDialog
+                    user={user}
+                    trigger={
+                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${user.full_name}`}>
+                        <Pencil />
+                      </Button>
+                    }
+                  />
+                  <AdminPasswordDialog
+                    user={user}
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Reset password for ${user.full_name}`}
+                        title="Reset password"
+                      >
+                        <KeyRound />
+                      </Button>
+                    }
+                  />
+                </div>
               </TableCell>
             </TableRow>
           ))}

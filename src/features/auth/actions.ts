@@ -5,16 +5,7 @@ import { type ActionResult, parseInput, runAction } from "@/lib/action-result"
 import { apiFetch } from "@/lib/api-client"
 import { HOME_PATH } from "@/lib/constants"
 import { clearSessionToken, setSessionToken } from "@/lib/session"
-import {
-  type ForgotPasswordValues,
-  forgotPasswordSchema,
-  type LoginValues,
-  loginSchema,
-  type ResetPasswordValues,
-  resetPasswordSchema,
-  type SetupValues,
-  setupSchema,
-} from "./schemas"
+import { type LoginValues, loginSchema, type SetupValues, setupSchema } from "./schemas"
 import type { TokenResponse } from "./types"
 
 /**
@@ -64,35 +55,6 @@ export async function setUpWorkspace(values: SetupValues): Promise<ActionResult>
   if (!result.ok) return result
 
   redirect(HOME_PATH)
-}
-
-/** Ask the API to email a reset link. The API answers the same for unknown emails. */
-export async function requestPasswordReset(values: ForgotPasswordValues): Promise<ActionResult> {
-  const parsed = parseInput(forgotPasswordSchema, values)
-  if (!parsed.ok) return parsed
-
-  return runAction(async () => {
-    await apiFetch("/auth/forgot-password", { method: "POST", body: parsed.data, auth: false })
-  })
-}
-
-export async function resetPassword(
-  token: string,
-  values: ResetPasswordValues,
-): Promise<ActionResult> {
-  const parsed = parseInput(resetPasswordSchema, values)
-  if (!parsed.ok) return parsed
-
-  const result = await runAction(() =>
-    apiFetch<void>("/auth/reset-password", {
-      method: "POST",
-      body: { token, password: parsed.data.password },
-      auth: false,
-    }),
-  )
-  if (!result.ok) return result
-
-  redirect("/login?reset=1")
 }
 
 export async function startPasskeyLogin(): Promise<

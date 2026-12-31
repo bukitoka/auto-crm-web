@@ -8,16 +8,11 @@ export const adminCreateSchema = z.object({
 })
 export type AdminCreateValues = z.infer<typeof adminCreateSchema>
 
-export const adminEditSchema = z.object({
-  full_name: text(personName, 200, "Name is required"),
-  email: z.email("Enter a valid email"),
-  /** Blank keeps the current password. */
-  password: z.union(
-    [z.literal(""), newPassword],
-    "At least 8 characters, with a letter and number",
-  ),
-})
+export const adminEditSchema = adminCreateSchema.pick({ full_name: true, email: true })
 export type AdminEditValues = z.infer<typeof adminEditSchema>
+
+export const adminPasswordSchema = adminCreateSchema.pick({ password: true })
+export type AdminPasswordValues = z.infer<typeof adminPasswordSchema>
 
 export const emptyAdminForm: AdminCreateValues = { full_name: "", email: "", password: "" }
 

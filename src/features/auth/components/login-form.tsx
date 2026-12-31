@@ -1,7 +1,6 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import Link from "next/link"
 import { useTransition } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -19,11 +18,9 @@ type LoginFormProps = {
   from?: string
   /** The session expired (redirected from /logout). */
   expired?: boolean
-  /** The password was just reset. */
-  reset?: boolean
 }
 
-export function LoginForm({ from, expired, reset }: LoginFormProps) {
+export function LoginForm({ from, expired }: LoginFormProps) {
   const [isPending, startTransition] = useTransition()
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -40,17 +37,12 @@ export function LoginForm({ from, expired, reset }: LoginFormProps) {
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
-      <div className="space-y-2">
+      <div className="space-y-2 text-center">
         <h1 className="text-4xl font-semibold tracking-tight">Log in</h1>
       </div>
       {expired ? (
         <Alert>
           <AlertDescription>Your session expired. Please log in again.</AlertDescription>
-        </Alert>
-      ) : null}
-      {reset ? (
-        <Alert>
-          <AlertDescription>Your password was changed. Log in with the new one.</AlertDescription>
         </Alert>
       ) : null}
       <FieldGroup>
@@ -76,15 +68,7 @@ export function LoginForm({ from, expired, reset }: LoginFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <div className="flex items-center justify-between">
-                <FieldLabel htmlFor="password">Password</FieldLabel>
-                <Link
-                  href="/forgot-password"
-                  className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
+              <FieldLabel htmlFor="password">Password</FieldLabel>
               <PasswordInput
                 {...field}
                 id="password"
@@ -92,6 +76,7 @@ export function LoginForm({ from, expired, reset }: LoginFormProps) {
                 aria-invalid={fieldState.invalid}
               />
               {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+              <FieldDescription>Forgot it? Ask your super admin to reset it.</FieldDescription>
             </Field>
           )}
         />

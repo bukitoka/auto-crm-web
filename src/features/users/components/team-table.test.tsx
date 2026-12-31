@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from "vitest"
 import type { User } from "../types"
 import { TeamTable } from "./team-table"
 
-vi.mock("../actions", () => ({ createAdmin: vi.fn(), updateAdmin: vi.fn(), updateUser: vi.fn() }))
+vi.mock("../actions", () => ({
+  createAdmin: vi.fn(),
+  resetAdminPassword: vi.fn(),
+  updateAdmin: vi.fn(),
+  updateUser: vi.fn(),
+}))
 
 const ada: User = {
   id: "u1",
@@ -25,10 +30,11 @@ describe("TeamTable", () => {
     expect(screen.getByRole("button", { name: "New admin" })).toBeInTheDocument()
   })
 
-  it("lists each admin with an edit button", () => {
+  it("lists each admin with edit and reset password buttons", () => {
     render(<TeamTable users={[ada]} />)
 
     expect(screen.getByText("ada@example.com")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Edit Ada Admin" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Reset password for Ada Admin" })).toBeInTheDocument()
   })
 })

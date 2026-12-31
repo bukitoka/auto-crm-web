@@ -9,8 +9,10 @@ import { parseImageUpload } from "@/lib/uploads"
 import {
   type AdminCreateValues,
   type AdminEditValues,
+  type AdminPasswordValues,
   adminCreateSchema,
   adminEditSchema,
+  adminPasswordSchema,
   passwordChangeSchema,
   profileSchema,
 } from "./schemas"
@@ -88,7 +90,7 @@ export async function updateUser(
   return result
 }
 
-/** Super admin: save the edit form. A blank password leaves the current one in place. */
+/** Super admin: save the edit form. */
 export async function updateAdmin(
   id: string,
   values: AdminEditValues,
@@ -96,6 +98,16 @@ export async function updateAdmin(
   const parsed = parseInput(adminEditSchema, values)
   if (!parsed.ok) return parsed
 
-  const { password, ...profile } = parsed.data
-  return updateUser(id, password ? { ...profile, password } : profile)
+  return updateUser(id, parsed.data)
+}
+
+/** Super admin: set a new password for an admin. It signs them out and removes their passkeys. */
+export async function resetAdminPassword(
+  id: string,
+  values: AdminPasswordValues,
+): Promise<ActionResult<User>> {
+  const parsed = parseInput(adminPasswordSchema, values)
+  if (!parsed.ok) return parsed
+
+  return updateUser(id, parsed.data)
 }

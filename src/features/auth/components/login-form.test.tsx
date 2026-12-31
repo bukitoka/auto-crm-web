@@ -16,14 +16,11 @@ describe("LoginForm", () => {
     expect(screen.getByText("Your session expired. Please log in again.")).toBeInTheDocument()
   })
 
-  it("confirms a password reset and links to it", () => {
-    renderWithUser(<LoginForm reset />)
+  it("sends people who forgot their password to the super admin", () => {
+    renderWithUser(<LoginForm />)
 
-    expect(screen.getByText(/Your password was changed/)).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
-      "href",
-      "/forgot-password",
-    )
+    expect(screen.getByText("Forgot it? Ask your super admin to reset it.")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /forgot/i })).not.toBeInTheDocument()
   })
 
   it("shows and hides the password", async () => {

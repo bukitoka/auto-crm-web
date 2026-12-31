@@ -414,17 +414,16 @@
   }
 }
 
+@keyframes auth-float {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
 @keyframes dashboard-enter {
   from {
     opacity: 0;
     transform: translateY(8px);
-  }
-}
-
-@keyframes auth-photo-enter {
-  from {
-    opacity: 0;
-    transform: scale(1.045);
   }
 }
 
@@ -445,14 +444,8 @@
     animation-delay: 135ms;
   }
 
-  .auth-photo {
-    animation: auth-photo-enter 900ms ease-out both;
-  }
-}
-
-@media (min-width: 64rem) {
-  .auth-photo {
-    background-image: url("/auth-staircase.jpg");
+  .auth-float {
+    animation: auth-float 6s ease-in-out infinite;
   }
 }
 

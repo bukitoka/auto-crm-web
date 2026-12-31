@@ -6,6 +6,7 @@ import {
   changeMyPassword,
   createAdmin,
   removeMyAvatar,
+  resetAdminPassword,
   updateAdmin,
   updateMyProfile,
   updateUser,
@@ -125,32 +126,40 @@ describe("updateUser", () => {
 })
 
 describe("updateAdmin", () => {
-  const values = { full_name: "Jane Doe", email: "jane@acme.com", password: "" }
+  const values = { full_name: "Jane Doe", email: "jane@acme.com" }
 
-  it("sends the profile and leaves the password out when it is blank", async () => {
+  it("sends the profile", async () => {
     apiFetchMock.mockResolvedValue({ id: "user-2" })
 
     expect((await updateAdmin("user-2", values)).ok).toBe(true)
     expect(apiFetchMock).toHaveBeenCalledWith("/users/user-2", {
       method: "PATCH",
-      body: { full_name: "Jane Doe", email: "jane@acme.com" },
+      body: values,
     })
     expect(revalidatePath).toHaveBeenCalledWith("/team")
   })
 
-  it("includes a new password", async () => {
+  it("validates before calling the API", async () => {
+    const result = await updateAdmin("user-2", { ...values, email: "jane" })
+
+    expect(result).toMatchObject({ ok: false, error: "Enter a valid email" })
+    expect(apiFetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe("resetAdminPassword", () => {
+  it("sends only the new password", async () => {
     apiFetchMock.mockResolvedValue({ id: "user-2" })
 
-    await updateAdmin("user-2", { ...values, password: "n3w-password" })
-
+    expect((await resetAdminPassword("user-2", { password: "n3w-password" })).ok).toBe(true)
     expect(apiFetchMock).toHaveBeenCalledWith("/users/user-2", {
       method: "PATCH",
-      body: { full_name: "Jane Doe", email: "jane@acme.com", password: "n3w-password" },
+      body: { password: "n3w-password" },
     })
   })
 
-  it("validates before calling the API", async () => {
-    const result = await updateAdmin("user-2", { ...values, password: "short" })
+  it("rejects a short password without calling the API", async () => {
+    const result = await resetAdminPassword("user-2", { password: "short" })
 
     expect(result).toMatchObject({ ok: false, error: "At least 8 characters" })
     expect(apiFetchMock).not.toHaveBeenCalled()
