@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { RecordLinks, RecordOptions } from "@/features/workspace/record-links"
 import { RecordPicker } from "@/features/workspace/record-picker"
 import { DOCUMENT_ACCEPT, IMAGE_ACCEPT } from "@/lib/constants"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { saveDocument } from "./mutations"
 import { documentSchema } from "./schemas"
@@ -26,6 +27,7 @@ export function DocumentDialog({
   initial?: RecordLinks
   options: RecordOptions
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [pending, startTransition] = useTransition()
   const id = useId()
@@ -54,19 +56,23 @@ export function DocumentDialog({
     <FormDialog
       open={open}
       onOpenChange={setOpen}
-      title={document ? "Edit document details" : "Upload document"}
+      title={document ? t("Edit document details") : t("Upload document")}
       description={document?.filename}
       formId={id}
       isPending={pending}
-      submitLabel={document ? "Save changes" : "Upload"}
+      submitLabel={document ? t("Save changes") : t("Upload")}
       trigger={
         document ? (
-          <Button variant="ghost" size="icon-sm" aria-label={`Edit ${document.filename}`}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("Edit {filename}", { filename: document.filename })}
+          >
             <Pencil />
           </Button>
         ) : (
           <Button>
-            <Upload /> Upload document
+            <Upload /> {t("Upload document")}
           </Button>
         )
       }
@@ -75,7 +81,7 @@ export function DocumentDialog({
         <FieldGroup>
           {document ? null : (
             <Field>
-              <FieldLabel htmlFor={`${id}-file`}>File</FieldLabel>
+              <FieldLabel htmlFor={`${id}-file`}>{t("File")}</FieldLabel>
               <Input
                 id={`${id}-file`}
                 name="file"
@@ -86,12 +92,12 @@ export function DocumentDialog({
                 className="cursor-pointer truncate py-1 pr-3 pl-1 file:mr-2 file:h-8 file:rounded-full file:bg-secondary file:px-3 file:text-secondary-foreground"
               />
               <FieldDescription id={`${id}-help`}>
-                Pictures, PDF, Word, email or text files up to 4 MB.
+                {t("Pictures, PDF, Word, email or text files up to 4 MB.")}
               </FieldDescription>
             </Field>
           )}
           <Field>
-            <FieldLabel htmlFor={`${id}-notes`}>Notes</FieldLabel>
+            <FieldLabel htmlFor={`${id}-notes`}>{t("Notes")}</FieldLabel>
             <Textarea
               id={`${id}-notes`}
               {...fields.register("notes")}

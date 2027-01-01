@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import type { ActionResult } from "@/lib/action-result"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 
 type ConfirmDeleteButtonProps = {
@@ -45,6 +46,7 @@ export function ConfirmDeleteButton({
   successMessage = "Deleted",
   tone = "destructive",
 }: ConfirmDeleteButtonProps) {
+  const t = useT()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -63,7 +65,7 @@ export function ConfirmDeleteButton({
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         {variant === "icon" ? (
-          <Button variant="ghost" size="icon-sm" aria-label={title}>
+          <Button variant="ghost" size="icon-sm" aria-label={t(title)}>
             <Trash2 />
           </Button>
         ) : (
@@ -76,11 +78,11 @@ export function ConfirmDeleteButton({
       <AlertDialogContent>
         <AlertDialogHeader>
           <StatusMedia tone={tone} />
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle>{t(title)}</AlertDialogTitle>
+          <AlertDialogDescription>{t(description)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={handleConfirm} disabled={isPending}>
             {isPending ? <Spinner /> : null}
             {confirmLabel}

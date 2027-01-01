@@ -39,6 +39,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { reorderById } from "../board"
@@ -59,6 +60,7 @@ function stageKind(stage: PipelineStage) {
 
 /** Every change saves immediately; there is no separate save step. */
 export function PipelineEditor({ stages }: { stages: PipelineStage[] }) {
+  const t = useT()
   const [optimisticStages, setOptimisticStages] = useOptimistic(stages)
   const [, startTransition] = useTransition()
   const sensors = useSensors(
@@ -81,13 +83,15 @@ export function PipelineEditor({ stages }: { stages: PipelineStage[] }) {
       <SheetTrigger asChild>
         <Button variant="outline">
           <Settings2 />
-          Edit pipeline
+          {t("Edit pipeline")}
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Edit pipeline</SheetTitle>
-          <SheetDescription>Drag stages to reorder them. Changes save as you go.</SheetDescription>
+          <SheetTitle>{t("Edit pipeline")}</SheetTitle>
+          <SheetDescription>
+            {t("Drag stages to reorder them. Changes save as you go.")}
+          </SheetDescription>
         </SheetHeader>
         <ScrollArea className="min-h-0 flex-1">
           <div className="px-4">
@@ -119,6 +123,7 @@ type StageRowProps = {
 }
 
 function StageRow({ stage, stages }: StageRowProps) {
+  const t = useT()
   const drag = useDraggable({ id: stage.id })
   const { setNodeRef: setDropRef, isOver } = useDroppable({ id: stage.id })
   const [isPending, startTransition] = useTransition()
@@ -164,7 +169,7 @@ function StageRow({ stage, stages }: StageRowProps) {
       <button
         ref={drag.setActivatorNodeRef}
         type="button"
-        aria-label={`Move ${stage.name}`}
+        aria-label={t("Move {name}", { name: stage.name })}
         className="mt-2 cursor-grab rounded-full p-1 text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         {...drag.attributes}
         {...drag.listeners}
@@ -175,7 +180,7 @@ function StageRow({ stage, stages }: StageRowProps) {
         <Input
           key={stage.name}
           defaultValue={stage.name}
-          aria-label="Stage name"
+          aria-label={t("Stage name")}
           maxLength={100}
           className="h-9"
           disabled={isPending}
@@ -190,7 +195,7 @@ function StageRow({ stage, stages }: StageRowProps) {
               min={0}
               max={100}
               defaultValue={stage.probability}
-              aria-label="Win probability (%)"
+              aria-label={t("Win probability (%)")}
               className="h-9 pr-8"
               disabled={isPending}
               onBlur={saveProbability}
@@ -204,12 +209,14 @@ function StageRow({ stage, stages }: StageRowProps) {
             options={KIND_OPTIONS}
             value={stageKind(stage)}
             onChange={(kind) => kind && save({ is_won: kind === "won", is_lost: kind === "lost" })}
-            aria-label="Stage type"
+            aria-label={t("Stage type")}
             disabled={isPending}
             className="h-9"
           />
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-            {stage.deal_count} {stage.deal_count === 1 ? "deal" : "deals"}
+            {t(stage.deal_count === 1 ? "{count} deal" : "{count} deals", {
+              count: stage.deal_count,
+            })}
           </span>
         </div>
       </div>
@@ -219,6 +226,7 @@ function StageRow({ stage, stages }: StageRowProps) {
 }
 
 function DeleteStageButton({ stage, stages }: StageRowProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [moveTo, setMoveTo] = useState("")
   const [isPending, startTransition] = useTransition()
@@ -238,18 +246,25 @@ function DeleteStageButton({ stage, stages }: StageRowProps) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`Delete ${stage.name}`}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("Delete {name}", { name: stage.name })}
+        >
           <Trash2 />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <StatusMedia tone="destructive" />
-          <AlertDialogTitle>Delete “{stage.name}”?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Delete “{name}”?", { name: stage.name })}</AlertDialogTitle>
           <AlertDialogDescription>
             {hasDeals
-              ? `It has ${stage.deal_count} ${stage.deal_count === 1 ? "deal" : "deals"}. Choose where to move them.`
-              : "This cannot be undone."}
+              ? t("It has {deal_count} {value1}. Choose where to move them.", {
+                  deal_count: stage.deal_count,
+                  value1: t(stage.deal_count === 1 ? "deal" : "deals"),
+                })
+              : t("This cannot be undone.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {hasDeals ? (
@@ -257,19 +272,19 @@ function DeleteStageButton({ stage, stages }: StageRowProps) {
             options={targets}
             value={moveTo}
             onChange={setMoveTo}
-            placeholder="Move deals to…"
-            aria-label="Move deals to"
+            placeholder={t("Move deals to…")}
+            aria-label={t("Move deals to")}
           />
         ) : null}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             onClick={handleConfirm}
             disabled={isPending || (hasDeals && !moveTo)}
           >
             {isPending ? <Spinner /> : null}
-            Delete
+            {t("Delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -7,6 +7,7 @@ import { FieldGroup } from "@/components/ui/field"
 import type { CompanyRef } from "@/features/companies/types"
 import type { ContactRef } from "@/features/contacts/types"
 import { personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { toOptions } from "@/lib/options"
 import { type DealFormValues, dealFormSchema } from "../schemas"
 import type { PipelineStage } from "../types"
@@ -31,6 +32,7 @@ export function DealForm({
   companies,
   contacts,
 }: DealFormProps) {
+  const t = useT()
   const { control, handleSubmit } = useForm<DealFormValues>({
     resolver: zodResolver(dealFormSchema),
     defaultValues,
@@ -42,15 +44,15 @@ export function DealForm({
         <TextField
           control={control}
           name="title"
-          label="Title"
+          label={t("Title")}
           className="sm:col-span-2"
-          placeholder="Acme annual plan"
+          placeholder={t("Acme annual plan")}
           autoFocus
         />
         <TextField
           control={control}
           name="value"
-          label="Value"
+          label={t("Value")}
           inputMode="decimal"
           guard="amount"
         />
@@ -58,27 +60,27 @@ export function DealForm({
           control={control}
           name="currency"
           guard="currency"
-          label="Currency"
+          label={t("Currency")}
           maxLength={3}
         />
         <SelectField
           control={control}
           name="stage_id"
-          label="Stage"
+          label={t("Stage")}
           options={toOptions(stages, (s) => s.name)}
         />
-        <DateField control={control} name="expected_close_date" label="Expected close" />
+        <DateField control={control} name="expected_close_date" label={t("Expected close")} />
         <SelectField
           control={control}
           name="contact_id"
-          label="Contact"
+          label={t("Contact")}
           options={toOptions(contacts, personName)}
           allowNone
         />
         <SelectField
           control={control}
           name="company_id"
-          label="Company"
+          label={t("Company")}
           options={toOptions(companies, (c) => c.name)}
           allowNone
         />

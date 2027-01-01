@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { VersionInfo } from "@/lib/app-version"
+import { useT } from "@/lib/i18n/client"
 import { appInfo, type Changelog, type ChangelogEntry } from "../data"
 
 type AboutDialogProps = {
@@ -27,20 +28,26 @@ function versionLabel(version: string) {
 }
 
 function VersionRow({ name, info }: { name: string; info: VersionInfo | null }) {
+  const t = useT()
   return (
     <div className="flex items-baseline gap-3 py-2">
       <dt className="w-10 text-muted-foreground">{name}</dt>
       <dd className="font-medium tabular-nums">
-        {info ? versionLabel(info.version) : "Unavailable"}
+        {info ? versionLabel(info.version) : t("Unavailable")}
       </dd>
       <dd className="ml-auto truncate font-mono text-xs text-muted-foreground">
-        {info ? (info.commit ? info.commit.slice(0, 7) : "No commit stamp") : "Health check failed"}
+        {info
+          ? info.commit
+            ? info.commit.slice(0, 7)
+            : t("No commit stamp")
+          : t("Health check failed")}
       </dd>
     </div>
   )
 }
 
 function ChangelogList({ entries, repoUrl }: { entries: ChangelogEntry[]; repoUrl: string }) {
+  const t = useT()
   return (
     <div className="grid gap-3">
       <ol className="grid gap-4">
@@ -65,7 +72,7 @@ function ChangelogList({ entries, repoUrl }: { entries: ChangelogEntry[]; repoUr
       </ol>
       <Button variant="link" size="sm" className="h-auto justify-start px-0" asChild>
         <a href={`${repoUrl}/commits/main`} target="_blank" rel="noreferrer">
-          View all commits
+          {t("View all commits")}
         </a>
       </Button>
     </div>
@@ -73,6 +80,7 @@ function ChangelogList({ entries, repoUrl }: { entries: ChangelogEntry[]; repoUr
 }
 
 export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDialogProps) {
+  const t = useT()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -87,14 +95,14 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
         </DialogHeader>
         <DialogScrollArea>
           <p className="text-muted-foreground">
-            Contacts, companies, deals and tasks in one workspace, with an assistant that can answer
-            questions about the pipeline, log notes and calls, and draft emails. Each admin manages
-            their own data, and a super admin oversees every account.
+            {t(
+              "Contacts, companies, deals and tasks in one workspace, with an assistant that can answer questions about the pipeline, log notes and calls, and draft emails. Each admin manages their own data, and a super admin oversees every account.",
+            )}
           </p>
 
           <section aria-labelledby="about-versions" className="grid gap-1">
             <h3 id="about-versions" className="font-medium">
-              Versions
+              {t("Versions")}
             </h3>
             <dl className="divide-y">
               <VersionRow name="Web" info={versions.web} />
@@ -104,12 +112,12 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
 
           <section aria-labelledby="about-changelog" className="grid gap-2">
             <h3 id="about-changelog" className="font-medium">
-              Changelog
+              {t("Changelog")}
             </h3>
             <Tabs defaultValue="web">
               <TabsList className="w-full">
-                <TabsTrigger value="web">Web</TabsTrigger>
-                <TabsTrigger value="api">API</TabsTrigger>
+                <TabsTrigger value="web">{t("Web")}</TabsTrigger>
+                <TabsTrigger value="api">{t("API")}</TabsTrigger>
               </TabsList>
               <TabsContent value="web" className="pt-2">
                 <ChangelogList entries={changelog.web} repoUrl={appInfo.repo.web} />
@@ -122,7 +130,7 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
             <p>
-              Built by{" "}
+              {t("Built by")}{" "}
               <a
                 href={appInfo.developer.url}
                 target="_blank"
@@ -139,7 +147,7 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
                 rel="noreferrer"
                 className="underline-offset-4 hover:text-foreground hover:underline"
               >
-                Web source
+                {t("Web source")}
               </a>
               <a
                 href={appInfo.repo.api}
@@ -147,7 +155,7 @@ export function AboutDialog({ open, onOpenChange, versions, changelog }: AboutDi
                 rel="noreferrer"
                 className="underline-offset-4 hover:text-foreground hover:underline"
               >
-                API source
+                {t("API source")}
               </a>
             </div>
           </div>

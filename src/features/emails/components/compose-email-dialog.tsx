@@ -13,6 +13,7 @@ import { draftEmail } from "@/features/ai/actions"
 import { type EmailDraftValues, emailDraftSchema } from "@/features/ai/schemas"
 import { EMAIL_TONES } from "@/features/ai/types"
 import type { DealRef } from "@/features/deals/types"
+import { useT } from "@/lib/i18n/client"
 import { enumOptions, toOptions } from "@/lib/options"
 import { toastResult } from "@/lib/toast-result"
 import { sendEmail } from "../actions"
@@ -38,6 +39,7 @@ export function ComposeEmailDialog({
   contactId = "",
   dealId = "",
 }: ComposeEmailDialogProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [showWriter, setShowWriter] = useState(false)
   const [hasDraft, setHasDraft] = useState(false)
@@ -92,17 +94,17 @@ export function ComposeEmailDialog({
       trigger={
         <Button variant="outline">
           <Send />
-          Send email
+          {t("Send email")}
         </Button>
       }
-      title="Send an email"
+      title={t("Send an email")}
       description={
         recipient?.email
-          ? `To ${recipient.email}. Replies come back to your own inbox.`
-          : "Replies come back to your own inbox."
+          ? t("To {email}. Replies come back to your own inbox.", { email: recipient.email })
+          : t("Replies come back to your own inbox.")
       }
       formId="compose-email-form"
-      submitLabel="Send"
+      submitLabel={t("Send")}
       isPending={isSending || isWriting}
     >
       <form id="compose-email-form" onSubmit={handleSubmit(send)}>
@@ -111,15 +113,15 @@ export function ComposeEmailDialog({
             <SelectField
               control={control}
               name="contact_id"
-              label="To"
+              label={t("To")}
               options={toOptions(recipients, (r) => r.name)}
-              placeholder="Choose a contact…"
+              placeholder={t("Choose a contact…")}
             />
             {deals.length > 0 ? (
               <SelectField
                 control={control}
                 name="deal_id"
-                label="Related deal"
+                label={t("Related deal")}
                 options={toOptions(deals, (d) => d.title)}
                 allowNone
               />
@@ -131,15 +133,15 @@ export function ComposeEmailDialog({
               <TextareaField
                 control={writer.control}
                 name="purpose"
-                label="What is the email for?"
+                label={t("What is the email for?")}
                 rows={2}
-                placeholder="Follow up on last week's demo and propose a pilot"
+                placeholder={t("Follow up on last week's demo and propose a pilot")}
               />
               <div className="flex flex-wrap items-end gap-3">
                 <SelectField
                   control={writer.control}
                   name="tone"
-                  label="Tone"
+                  label={t("Tone")}
                   options={enumOptions(EMAIL_TONES)}
                   className="min-w-40 flex-1"
                 />
@@ -149,12 +151,12 @@ export function ComposeEmailDialog({
                   disabled={isWriting || isSending}
                 >
                   {isWriting ? <AiEye state="thinking" /> : <AiEye state="watch" />}
-                  {hasDraft ? "Regenerate" : "Write it"}
+                  {hasDraft ? t("Regenerate") : t("Write it")}
                 </Button>
               </div>
               {isWriting ? (
                 <p className="text-sm text-muted-foreground">
-                  Writing your email… this can take a few seconds.
+                  {t("Writing your email… this can take a few seconds.")}
                 </p>
               ) : null}
             </div>
@@ -166,12 +168,12 @@ export function ComposeEmailDialog({
               onClick={() => setShowWriter(true)}
             >
               <AiEye state="watch" />
-              Write with AI
+              {t("Write with AI")}
             </Button>
           )}
 
-          <TextField control={control} name="subject" label="Subject" />
-          <TextareaField control={control} name="body" label="Message" rows={10} />
+          <TextField control={control} name="subject" label={t("Subject")} />
+          <TextareaField control={control} name="body" label={t("Message")} rows={10} />
         </FieldGroup>
       </form>
     </FormDialog>

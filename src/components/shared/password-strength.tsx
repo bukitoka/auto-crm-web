@@ -3,6 +3,7 @@
 import { cn } from "cn"
 import { CircleAlert, CircleCheck, type LucideIcon, ShieldCheck, TriangleAlert } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useT } from "@/lib/i18n/client"
 import { estimatePassword, type PasswordEstimate } from "@/lib/password-strength"
 
 type Level = {
@@ -28,6 +29,7 @@ const levels: Level[] = [
 
 /** A live meter under a new password,. */
 export function PasswordStrength({ password, about }: { password: string; about?: string[] }) {
+  const t = useT()
   const [estimate, setEstimate] = useState<PasswordEstimate | null>(null)
   const aboutKey = about?.join("\n") ?? ""
 
@@ -63,9 +65,11 @@ export function PasswordStrength({ password, about }: { password: string; about?
       <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs" role="status">
         <span className={cn("flex items-center gap-1 font-medium", level.text)}>
           <Icon className="size-3.5" aria-hidden="true" />
-          {level.label}
+          {t(level.label)}
         </span>
-        <span className="text-muted-foreground">Time to crack: {estimate.crackTime}</span>
+        <span className="text-muted-foreground">
+          {t("Time to crack: {crackTime}", { crackTime: estimate.crackTime })}
+        </span>
       </p>
     </div>
   )

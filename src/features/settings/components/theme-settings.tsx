@@ -3,6 +3,7 @@
 import { Monitor, Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useSyncExternalStore } from "react"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 
 const themes = [
@@ -15,6 +16,7 @@ const subscribe = () => () => {}
 
 /** Theme picker; renders neutral until mounted to avoid a hydration mismatch. */
 export function ThemeSettings() {
+  const t = useT()
   const { theme, setTheme } = useTheme()
   const mounted = useSyncExternalStore(
     subscribe,
@@ -38,7 +40,7 @@ export function ThemeSettings() {
             )}
           >
             <Icon className="size-5" />
-            {label}
+            {t(label)}
           </button>
         )
       })}

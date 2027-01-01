@@ -16,9 +16,13 @@ import { ContactFormDialog } from "@/features/contacts/components/contact-form-d
 import { ContactsTable } from "@/features/contacts/components/contacts-table"
 import { CONTACT_STATUSES } from "@/features/contacts/types"
 import { canWriteCrm } from "@/features/users/roles"
+import { getT } from "@/lib/i18n/server"
 import { enumOptions } from "@/lib/options"
 
-export const metadata: Metadata = { title: "Contacts" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Contacts") }
+}
 
 const IMPORT_FIELDS: ImportField[] = [
   { name: "first_name", required: true, format: "Text, up to 100 characters.", example: "Maya" },
@@ -43,6 +47,7 @@ const IMPORT_RULES = [
 ]
 
 export default async function ContactsPage({ searchParams }: PageProps<"/contacts">) {
+  const t = await getT()
   const params = await searchParams
 
   const [user, contacts, companies] = await Promise.all([
@@ -56,8 +61,8 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
     <>
       <PageHeader
         art="contact"
-        title="Contacts"
-        description="People you're working with, from first touch to loyal customer."
+        title={t("Contacts")}
+        description={t("People you're working with, from first touch to loyal customer.")}
         actions={
           <>
             <ExportButton entity="contacts" />
@@ -75,7 +80,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
                   trigger={
                     <Button>
                       <Plus />
-                      New contact
+                      {t("New contact")}
                     </Button>
                   }
                 />
@@ -85,10 +90,10 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
         }
       />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <SearchInput placeholder="Search name, email…" />
+        <SearchInput placeholder={t("Search name, email…")} />
         <ParamSelect
           param="status"
-          allLabel="All statuses"
+          allLabel={t("All statuses")}
           options={enumOptions(CONTACT_STATUSES)}
         />
       </div>

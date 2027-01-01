@@ -5,9 +5,13 @@ import { AssistantShell } from "@/features/assistant/components/assistant-shell"
 import { getCurrentUser } from "@/features/auth/api"
 import { getDashboardSummary } from "@/features/dashboard/api"
 import { formatCompactCurrency } from "@/lib/format"
+import { getT } from "@/lib/i18n/server"
 import { getParam } from "@/lib/search-params"
 
-export const metadata: Metadata = { title: "Assistant" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Assistant") }
+}
 
 export default async function AssistantPage({ searchParams }: PageProps<"/assistant">) {
   const params = await searchParams

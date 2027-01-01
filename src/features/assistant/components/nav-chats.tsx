@@ -13,27 +13,29 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { useT } from "@/lib/i18n/client"
 import type { Conversation } from "../types"
 import { ConversationMenu } from "./conversation-menu"
 
 /** Hidden when the sidebar is collapsed to icons. */
 export function NavChats({ conversations }: { conversations: Conversation[] }) {
+  const t = useT()
   const pathname = usePathname()
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Recent chats</SidebarGroupLabel>
-      <SidebarGroupAction asChild title="New chat">
+      <SidebarGroupLabel>{t("Recent chats")}</SidebarGroupLabel>
+      <SidebarGroupAction asChild title={t("New chat")}>
         <Link href="/assistant">
           <Plus />
-          <span className="sr-only">New chat</span>
+          <span className="sr-only">{t("New chat")}</span>
         </Link>
       </SidebarGroupAction>
       <SidebarGroupContent>
         <SidebarMenu>
           {conversations.length === 0 ? (
             <p className="px-3 py-1.5 text-xs text-sidebar-foreground/60">
-              Your chats with the assistant show up here.
+              {t("Your chats with the assistant show up here.")}
             </p>
           ) : (
             conversations.map((conversation) => (
@@ -53,7 +55,10 @@ export function NavChats({ conversations }: { conversations: Conversation[] }) {
                   side="right"
                   align="start"
                   trigger={
-                    <SidebarMenuAction showOnHover aria-label={`Options for ${conversation.title}`}>
+                    <SidebarMenuAction
+                      showOnHover
+                      aria-label={t("Options for {title}", { title: conversation.title })}
+                    >
                       <MoreHorizontal />
                     </SidebarMenuAction>
                   }
@@ -65,7 +70,7 @@ export function NavChats({ conversations }: { conversations: Conversation[] }) {
             <SidebarMenuButton asChild size="sm" className="text-sidebar-foreground/70">
               <Link href="/assistant/history">
                 <History />
-                <span>All chats</span>
+                <span>{t("All chats")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

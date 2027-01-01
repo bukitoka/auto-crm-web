@@ -3,9 +3,13 @@ import { redirect } from "next/navigation"
 import { LivelyEye } from "@/components/shared/lively-eye"
 import { getSetupStatus } from "@/features/auth/api"
 import { LoginForm } from "@/features/auth/components/login-form"
+import { getT } from "@/lib/i18n/server"
 import { getParam } from "@/lib/search-params"
 
-export const metadata: Metadata = { title: "Log in" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Log in") }
+}
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   // A brand-new install has nobody to log in as: create the super admin first.

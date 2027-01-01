@@ -2,6 +2,7 @@
 
 import { cn } from "cn"
 import { type ComponentProps, useCallback, useEffect, useRef, useState } from "react"
+import { useT } from "@/lib/i18n/client"
 import { AiEye, type AiMood } from "./ai-eye"
 
 const BORED_AFTER = 20_000
@@ -23,6 +24,7 @@ export function LivelyEye({
   state = "watch",
   ...props
 }: ComponentProps<typeof AiEye> & { pokeable?: boolean }) {
+  const t = useT()
   const [idle, setIdle] = useState<AiMood>()
   const [reaction, setReaction] = useState<AiMood>()
   const holder = useRef<HTMLSpanElement>(null)
@@ -97,7 +99,7 @@ export function LivelyEye({
       {pokeable ? (
         <button
           type="button"
-          aria-label="Poke the assistant"
+          aria-label={t("Poke the assistant")}
           onClick={() => react(TRICKS[tricks.current++ % TRICKS.length])}
           className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >

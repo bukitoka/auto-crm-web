@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/combobox"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useT } from "@/lib/i18n/client"
 import { DEFAULT_COUNTRY, toE164 } from "@/lib/phone"
 
 type CountryOption = { value: Country; label: string }
@@ -39,6 +40,7 @@ function CountrySelect({
   options: { value?: Country; label: string; divider?: boolean }[]
   disabled?: boolean
 }) {
+  const t = useT()
   const countries = options.filter((option): option is CountryOption => Boolean(option.value))
   const selected = countries.find((option) => option.value === value) ?? null
 
@@ -54,7 +56,7 @@ function CountrySelect({
       disabled={disabled}
     >
       <ComboboxTrigger
-        aria-label={`Country code${selected ? `: ${selected.label}` : ""}`}
+        aria-label={t("Country code{value0}", { value0: selected ? `: ${selected.label}` : "" })}
         className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
       >
         {selected ? (
@@ -63,12 +65,12 @@ function CountrySelect({
             <span className="tabular-nums">+{getCountryCallingCode(selected.value)}</span>
           </>
         ) : (
-          "Code"
+          t("Code")
         )}
       </ComboboxTrigger>
       <ComboboxContent className="w-72 min-w-72">
-        <ComboboxInput placeholder="Search country or code" showTrigger={false} />
-        <ComboboxEmpty>No country found.</ComboboxEmpty>
+        <ComboboxInput placeholder={t("Search country or code")} showTrigger={false} />
+        <ComboboxEmpty>{t("No country found.")}</ComboboxEmpty>
         <ComboboxList>
           {(option: CountryOption) => (
             <ComboboxItem key={option.value} value={option}>
@@ -98,6 +100,7 @@ export function PhoneField<T extends FieldValues>({
   name: Path<T>
   label: string
 }) {
+  const t = useT()
   return (
     <Controller
       name={name}
@@ -122,7 +125,9 @@ export function PhoneField<T extends FieldValues>({
               maxLength={24}
               aria-invalid={fieldState.invalid}
             />
-            {saved && !value ? <FieldDescription>Saved as {saved}</FieldDescription> : null}
+            {saved && !value ? (
+              <FieldDescription>{t("Saved as {saved}", { saved })}</FieldDescription>
+            ) : null}
             {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
           </Field>
         )

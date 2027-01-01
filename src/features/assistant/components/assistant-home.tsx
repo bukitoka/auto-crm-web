@@ -20,6 +20,7 @@ import { LivelyEye } from "@/components/shared/lively-eye"
 import { glass } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { colorTones } from "@/lib/color-tones"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 import { greeting } from "../context"
 import type { PageContext } from "../types"
@@ -102,6 +103,7 @@ type AssistantHomeProps = {
 
 /** Sending the first message creates a conversation and navigates to /assistant/<id>. */
 export function AssistantHome({ firstName, snapshot, initialDraft, context }: AssistantHomeProps) {
+  const t = useT()
   const router = useRouter()
   // The greeting depends on the viewer's clock, so it is computed in the browser.
   const [hello] = useState(() => greeting())
@@ -120,13 +122,13 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
               <LivelyEye face pokeable className="size-24" />
               <div className="space-y-2">
                 <p className="text-muted-foreground" suppressHydrationWarning>
-                  {hello}, {firstName}
+                  {t(hello)}, {firstName}
                 </p>
                 <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-                  What would you like to work on?
+                  {t("What would you like to work on?")}
                 </h1>
                 <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-                  Plan your next follow-up, check a deal, or tell me what needs doing.
+                  {t("Plan your next follow-up, check a deal, or tell me what needs doing.")}
                 </p>
               </div>
             </div>
@@ -137,33 +139,43 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
               <div className="flex flex-wrap justify-center gap-2">
                 <SnapshotChip
                   icon={AlarmClock}
-                  label={`${snapshot.overdueTasks} overdue ${snapshot.overdueTasks === 1 ? "task" : "tasks"}`}
+                  label={t("{overdueTasks} overdue {value1}", {
+                    overdueTasks: snapshot.overdueTasks,
+                    value1: snapshot.overdueTasks === 1 ? t("task") : t("tasks"),
+                  })}
                   alert={snapshot.overdueTasks > 0}
-                  onClick={() => send("Which tasks are overdue, and what should I do about them?")}
+                  onClick={() =>
+                    send(t("Which tasks are overdue, and what should I do about them?"))
+                  }
                 />
                 <SnapshotChip
                   icon={HandCoins}
-                  label={`${snapshot.openPipeline} open pipeline`}
-                  onClick={() => send("Summarize my open pipeline by stage.")}
+                  label={t("{openPipeline} open pipeline", { openPipeline: snapshot.openPipeline })}
+                  onClick={() => send(t("Summarize my open pipeline by stage."))}
                 />
                 <SnapshotChip
                   icon={UserRoundPlus}
-                  label={`${snapshot.newLeads} new ${snapshot.newLeads === 1 ? "lead" : "leads"} this month`}
-                  onClick={() => send("Who are this month's new leads?")}
+                  label={t("{newLeads} new {value1} this month", {
+                    newLeads: snapshot.newLeads,
+                    value1: snapshot.newLeads === 1 ? t("lead") : t("leads"),
+                  })}
+                  onClick={() => send(t("Who are this month's new leads?"))}
                 />
               </div>
             ) : null}
 
             <section aria-labelledby="assistant-shortcuts" className="space-y-3">
               <h2 id="assistant-shortcuts" className="text-sm font-medium text-muted-foreground">
-                A few ways to get started
+                {t("A few ways to get started")}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {IDEAS.map((idea) => (
                   <button
                     key={idea.title}
                     type="button"
-                    onClick={() => (idea.mode === "send" ? send(idea.prompt) : fill(idea.prompt))}
+                    onClick={() =>
+                      idea.mode === "send" ? send(t(idea.prompt)) : fill(t(idea.prompt))
+                    }
                     className={cn(
                       glass,
                       "group flex flex-col gap-3 rounded-lg border border-input bg-card/40 p-4 text-left transition-colors outline-none hover:border-primary/40 hover:bg-muted/70 focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-white/5 dark:hover:bg-white/10",
@@ -186,12 +198,12 @@ export function AssistantHome({ firstName, snapshot, initialDraft, context }: As
                       )}
                     </span>
                     <span className="space-y-1">
-                      <span className="block text-sm font-medium">{idea.title}</span>
+                      <span className="block text-sm font-medium">{t(idea.title)}</span>
                       <span
                         id={`idea-${idea.title.replaceAll(" ", "-")}`}
                         className="mt-1 block text-xs leading-relaxed text-muted-foreground"
                       >
-                        {idea.description}
+                        {t(idea.description)}
                       </span>
                     </span>
                   </button>

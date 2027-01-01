@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import type { ActionResult } from "@/lib/action-result"
 import { IMAGE_ACCEPT, MAX_IMAGE_BYTES } from "@/lib/constants"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { EntityAvatar } from "./entity-avatar"
@@ -61,6 +62,7 @@ export function ImageUpload({
   readOnly = false,
   className,
 }: ImageUploadProps) {
+  const t = useT()
   const inputRef = useRef<HTMLInputElement>(null)
   const [isPending, startTransition] = useTransition()
 
@@ -69,13 +71,13 @@ export function ImageUpload({
     event.target.value = "" // allow picking the same file again later
     if (!file) return
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error("Images can be at most 5 MB")
+      toast.error(t("Images can be at most 5 MB"))
       return
     }
     startTransition(async () => {
       const image = await prepareImage(file).catch(() => null)
       if (!image) {
-        toast.error("Could not resize this image. Try a smaller JPEG, PNG, WebP or GIF.")
+        toast.error(t("Could not resize this image. Try a smaller JPEG, PNG, WebP or GIF."))
         return
       }
       const formData = new FormData()
@@ -83,7 +85,7 @@ export function ImageUpload({
       try {
         toastResult(await onUpload(formData), `${capitalize(label)} updated`)
       } catch {
-        toast.error(`Could not upload the ${label}. Please try again.`)
+        toast.error(t("Could not upload the {label}. Please try again.", { label }))
       }
     })
   }
@@ -139,7 +141,7 @@ export function ImageUpload({
             onClick={() => inputRef.current?.click()}
           >
             <Upload />
-            {src ? `Change ${label}` : `Upload ${label}`}
+            {src ? t("Change {label}", { label }) : t("Upload {label}", { label })}
           </Button>
           {src ? (
             <Button
@@ -150,11 +152,11 @@ export function ImageUpload({
               onClick={handleRemove}
             >
               <Trash2 />
-              Remove
+              {t("Remove")}
             </Button>
           ) : null}
         </div>
-        <p className="text-xs text-muted-foreground">JPEG, PNG, WebP or GIF, up to 5 MB.</p>
+        <p className="text-xs text-muted-foreground">{t("JPEG, PNG, WebP or GIF, up to 5 MB.")}</p>
       </div>
       <input
         ref={inputRef}
@@ -162,7 +164,7 @@ export function ImageUpload({
         accept={IMAGE_ACCEPT}
         className="sr-only"
         tabIndex={-1}
-        aria-label={`Upload ${label}`}
+        aria-label={t("Upload {label}", { label })}
         onChange={handleFile}
       />
     </div>

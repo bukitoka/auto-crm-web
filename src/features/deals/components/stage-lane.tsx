@@ -3,6 +3,7 @@
 import { useDroppable } from "@dnd-kit/core"
 import { EmptyState } from "@/components/shared/empty-state"
 import { formatCurrency } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 import type { StageColumn } from "../board"
 
@@ -15,6 +16,7 @@ type StageLaneProps = {
 
 /** The whole lane is a drop target, not just the card list. */
 export function StageLane({ column, dotClassName, children, readOnly = false }: StageLaneProps) {
+  const t = useT()
   const { stage, deals, total } = column
   const { setNodeRef, isOver } = useDroppable({ id: stage.id })
   const headingId = `stage-${stage.id}`
@@ -36,7 +38,7 @@ export function StageLane({ column, dotClassName, children, readOnly = false }: 
         </h2>
         <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
           <span aria-hidden>{deals.length}</span>
-          <span className="sr-only">{deals.length} deals</span>
+          <span className="sr-only">{t("{length} deals", { length: deals.length })}</span>
         </span>
         <span className="ml-auto text-xs font-medium text-muted-foreground tabular-nums">
           {formatCurrency(total)}
@@ -50,7 +52,7 @@ export function StageLane({ column, dotClassName, children, readOnly = false }: 
           <EmptyState
             kind="deal"
             compact
-            title={readOnly ? "No deals" : "Drop deals here"}
+            title={readOnly ? t("No deals") : t("Drop deals here")}
             className="rounded-md border border-dashed text-xs"
           />
         )}

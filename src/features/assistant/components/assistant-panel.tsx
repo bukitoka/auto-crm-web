@@ -15,6 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { useT } from "@/lib/i18n/client"
 import { pageContextFromPath } from "../context"
 import type { ChatMessage, PageContext } from "../types"
 import { ChatThread } from "./chat-thread"
@@ -59,6 +60,7 @@ function saveChat(chat: PanelChat) {
  * works. The open chat is remembered per tab (sessionStorage).
  */
 export function AssistantPanel() {
+  const t = useT()
   const pathname = usePathname()
   const context = pageContextFromPath(pathname)
   const [open, setOpen] = useState(false)
@@ -100,31 +102,31 @@ export function AssistantPanel() {
         <Button
           variant="outline"
           className="max-sm:size-10 max-sm:px-0"
-          title="AI assistant (⌘J)"
-          aria-label="Ask AI"
+          title={t("AI assistant (⌘J)")}
+          aria-label={t("Ask AI")}
         >
           <AiEye state="watch" className="text-primary" />
-          <span className="hidden sm:inline">Ask AI</span>
+          <span className="hidden sm:inline">{t("Ask AI")}</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-full gap-0 p-0 data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b pr-12">
           <SheetTitle className="flex items-center gap-2">
             <LivelyEye face state="blink" className="size-9" />
-            Assistant
+            {t("Assistant")}
           </SheetTitle>
-          <SheetDescription>Ask or tell it what to do. Chats are saved.</SheetDescription>
+          <SheetDescription>{t("Ask or tell it what to do. Chats are saved.")}</SheetDescription>
           {chat.id ? (
             <div className="absolute top-3 right-12 flex gap-1">
               <Button variant="ghost" size="sm" asChild>
                 <Link href={`/assistant/${chat.id}`} onClick={() => setOpen(false)}>
                   <Maximize2 />
-                  Open
+                  {t("Open")}
                 </Link>
               </Button>
               <Button variant="ghost" size="sm" onClick={newChat}>
                 <RotateCcw />
-                New
+                {t("New")}
               </Button>
             </div>
           ) : null}
@@ -144,7 +146,7 @@ export function AssistantPanel() {
           renderEmpty={(composer, send) => (
             <div className="flex min-h-0 flex-1 flex-col justify-end gap-4 p-4">
               <p className="text-sm text-muted-foreground">
-                Hi! I can look things up and do the busywork for you. Try:
+                {t("Hi! I can look things up and do the busywork for you. Try:")}
               </p>
               <div className="flex flex-col gap-2">
                 {SUGGESTIONS[context?.type ?? "none"].map((suggestion) => (

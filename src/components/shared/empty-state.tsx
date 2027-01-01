@@ -7,6 +7,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { T } from "@/lib/i18n/client"
 import { Illustration, type IllustrationKind } from "./illustration"
 
 type EmptyStateProps = {
@@ -47,7 +48,7 @@ export function EmptyState({
             compact && !description ? "font-sans font-normal text-muted-foreground" : undefined
           }
         >
-          {title}
+          {typeof title === "string" ? <T>{title}</T> : title}
         </EmptyTitle>
         {description ? <EmptyDescription>{description}</EmptyDescription> : null}
       </EmptyHeader>

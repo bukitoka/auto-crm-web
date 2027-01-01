@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form"
 import { FormDialog } from "@/components/shared/form-dialog"
 import { TextField } from "@/components/shared/form-fields"
 import { FieldGroup } from "@/components/ui/field"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { updateAdmin } from "../actions"
 import { type AdminEditValues, adminEditSchema } from "../schemas"
@@ -16,6 +17,7 @@ function valuesOf(user: User): AdminEditValues {
 }
 
 export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactNode }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
   const { control, handleSubmit, reset } = useForm<AdminEditValues>({
@@ -41,10 +43,10 @@ export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactN
       open={open}
       onOpenChange={handleOpenChange}
       trigger={trigger}
-      title={`Edit ${user.full_name}`}
-      description="Changing the email changes the address they log in with."
+      title={t("Edit {full_name}", { full_name: user.full_name })}
+      description={t("Changing the email changes the address they log in with.")}
       formId={`admin-edit-${user.id}`}
-      submitLabel="Save changes"
+      submitLabel={t("Save changes")}
       isPending={isPending}
     >
       <form id={`admin-edit-${user.id}`} onSubmit={handleSubmit(onSubmit)}>
@@ -53,10 +55,16 @@ export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactN
             control={control}
             name="full_name"
             guard="name"
-            label="Full name"
+            label={t("Full name")}
             autoComplete="off"
           />
-          <TextField control={control} name="email" label="Email" type="email" autoComplete="off" />
+          <TextField
+            control={control}
+            name="email"
+            label={t("Email")}
+            type="email"
+            autoComplete="off"
+          />
         </FieldGroup>
       </form>
     </FormDialog>

@@ -9,6 +9,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
+import { useT } from "@/lib/i18n/client"
 import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 import { setUpWorkspace } from "../actions"
@@ -28,6 +29,7 @@ const fields = [
 
 /** The one-time first-run page; the API refuses it once a super admin exists. */
 export function SetupForm() {
+  const t = useT()
   const [isPending, startTransition] = useTransition()
   const form = useForm<SetupValues>({
     resolver: zodResolver(setupSchema),
@@ -50,10 +52,11 @@ export function SetupForm() {
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Set up your workspace</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("Set up your workspace")}</h1>
         <p className="text-sm text-muted-foreground">
-          Create the super admin account. It oversees every admin and creates their accounts. You
-          only do this once.
+          {t(
+            "Create the super admin account. It oversees every admin and creates their accounts. You only do this once.",
+          )}
         </p>
       </div>
       <FieldGroup>
@@ -64,7 +67,7 @@ export function SetupForm() {
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={config.name}>{config.label}</FieldLabel>
+                <FieldLabel htmlFor={config.name}>{t(config.label)}</FieldLabel>
                 {config.type === "password" ? (
                   <PasswordInput
                     {...field}
@@ -93,7 +96,7 @@ export function SetupForm() {
         <Field>
           <Button type="submit" disabled={isPending}>
             {isPending ? <Spinner /> : null}
-            Create super admin
+            {t("Create super admin")}
           </Button>
         </Field>
       </FieldGroup>

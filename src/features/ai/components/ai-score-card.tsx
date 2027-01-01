@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { formatRelative } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { scoreContact } from "../actions"
 
@@ -31,6 +32,7 @@ export function AiScoreCard({
   scoredAt,
   readOnly = false,
 }: AiScoreCardProps) {
+  const t = useT()
   const [isPending, startTransition] = useTransition()
 
   function handleScore() {
@@ -45,16 +47,18 @@ export function AiScoreCard({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <AiEye state="blink" className="size-4 text-primary" />
-          AI lead score
+          {t("AI lead score")}
         </CardTitle>
         <CardDescription>
-          {scoredAt ? `Scored ${formatRelative(scoredAt)}` : "Not scored yet"}
+          {scoredAt
+            ? t("Scored {value0}", { value0: formatRelative(scoredAt, t.locale) })
+            : t("Not scored yet")}
         </CardDescription>
         {readOnly ? null : (
           <CardAction>
             <Button size="sm" variant="outline" onClick={handleScore} disabled={isPending}>
               {isPending ? <AiEye state="thinking" /> : <AiEye state="watch" />}
-              {score === null ? "Score with AI" : "Re-score"}
+              {score === null ? t("Score with AI") : t("Re-score")}
             </Button>
           </CardAction>
         )}
@@ -62,13 +66,15 @@ export function AiScoreCard({
       <CardContent className="space-y-3">
         {isPending ? (
           <p className="text-sm text-muted-foreground">
-            Analyzing profile, deals and activities… this can take a few seconds.
+            {t("Analyzing profile, deals and activities… this can take a few seconds.")}
           </p>
         ) : score === null ? (
           <p className="text-sm text-muted-foreground">
             {readOnly
-              ? "The admin who owns this contact has not scored it."
-              : "Let AI rate how likely this lead is to convert, based on profile, deals and activity."}
+              ? t("The admin who owns this contact has not scored it.")
+              : t(
+                  "Let AI rate how likely this lead is to convert, based on profile, deals and activity.",
+                )}
           </p>
         ) : (
           <>
@@ -76,7 +82,7 @@ export function AiScoreCard({
               <span className="text-4xl font-semibold tabular-nums">{score}</span>
               <span className="pb-1 text-sm text-muted-foreground">/ 100</span>
             </div>
-            <Progress value={score} aria-label="Lead score" />
+            <Progress value={score} aria-label={t("Lead score")} />
             {reasoning ? (
               <p className="text-sm whitespace-pre-line text-muted-foreground">{reasoning}</p>
             ) : null}

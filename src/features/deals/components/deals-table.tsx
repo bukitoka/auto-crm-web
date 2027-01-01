@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -11,18 +13,22 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatCurrency, formatDate, formatDateTime, personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { deleteDeal } from "../actions"
 import type { Deal } from "../types"
 import { DealStageBadge } from "./deal-stage-badge"
 
 export function DealsTable({ deals, readOnly = false }: { deals: Deal[]; readOnly?: boolean }) {
+  const t = useT()
   if (deals.length === 0) {
     return (
       <EmptyState
         kind="deal"
-        title="No deals found"
+        title={t("No deals found")}
         description={
-          readOnly ? "No admin has added deals yet." : "Add a deal to start tracking your pipeline."
+          readOnly
+            ? t("No admin has added deals yet.")
+            : t("Add a deal to start tracking your pipeline.")
         }
       />
     )
@@ -33,22 +39,22 @@ export function DealsTable({ deals, readOnly = false }: { deals: Deal[]; readOnl
       <Table>
         <TableHeader>
           <TableRow>
-            <SortableHeader field="title">Deal</SortableHeader>
+            <SortableHeader field="title">{t("Deal")}</SortableHeader>
             <SortableHeader field="value" className="text-right">
-              Value
+              {t("Value")}
             </SortableHeader>
-            <SortableHeader field="stage">Stage</SortableHeader>
-            <TableHead className="hidden md:table-cell">Contact / company</TableHead>
+            <SortableHeader field="stage">{t("Stage")}</SortableHeader>
+            <TableHead className="hidden md:table-cell">{t("Contact / company")}</TableHead>
             <SortableHeader field="expected_close_date" className="hidden lg:table-cell">
-              Expected close
+              {t("Expected close")}
             </SortableHeader>
-            <TableHead className="hidden lg:table-cell">Owner</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("Owner")}</TableHead>
             <SortableHeader field="created_at" firstOrder="desc" className="hidden xl:table-cell">
-              Added
+              {t("Added")}
             </SortableHeader>
             {readOnly ? null : (
               <TableHead className="w-12">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             )}
           </TableRow>
@@ -70,23 +76,23 @@ export function DealsTable({ deals, readOnly = false }: { deals: Deal[]; readOnl
               <TableCell className="hidden text-muted-foreground md:table-cell">
                 {[deal.contact ? personName(deal.contact) : null, deal.company?.name]
                   .filter(Boolean)
-                  .join(" · ") || "Not set"}
+                  .join(" · ") || t("Not set")}
               </TableCell>
               <TableCell className="hidden text-muted-foreground lg:table-cell">
-                {formatDate(deal.expected_close_date)}
+                {formatDate(deal.expected_close_date, t.locale)}
               </TableCell>
               <TableCell className="hidden text-muted-foreground lg:table-cell">
-                {deal.owner?.full_name ?? "Not set"}
+                {deal.owner?.full_name ?? t("Not set")}
               </TableCell>
               <TableCell className="hidden text-muted-foreground xl:table-cell">
-                <time dateTime={deal.created_at} title={formatDateTime(deal.created_at)}>
-                  {formatDate(deal.created_at)}
+                <time dateTime={deal.created_at} title={formatDateTime(deal.created_at, t.locale)}>
+                  {formatDate(deal.created_at, t.locale)}
                 </time>
               </TableCell>
               {readOnly ? null : (
                 <TableCell>
                   <ConfirmDeleteButton
-                    title={`Delete "${deal.title}"?`}
+                    title={t('Delete "{title}"?', { title: deal.title })}
                     action={deleteDeal.bind(null, deal.id)}
                   />
                 </TableCell>

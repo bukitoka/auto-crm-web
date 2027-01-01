@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Spinner } from "@/components/ui/spinner"
+import { useT } from "@/lib/i18n/client"
 
 type FormDialogProps = {
   open: boolean
@@ -41,6 +42,7 @@ export function FormDialog({
   submitDisabled = false,
   children,
 }: FormDialogProps) {
+  const t = useT()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
@@ -53,7 +55,7 @@ export function FormDialog({
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" type="button">
-              Cancel
+              {t("Cancel")}
             </Button>
           </DialogClose>
           <Button type="submit" form={formId} disabled={isPending || submitDisabled}>

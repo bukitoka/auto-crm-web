@@ -16,11 +16,16 @@ import { DealsTable } from "@/features/deals/components/deals-table"
 import { DealsViewToggle } from "@/features/deals/components/deals-view-toggle"
 import { PipelineEditor } from "@/features/deals/components/pipeline-editor"
 import { canManageWorkspace, canWriteCrm } from "@/features/users/roles"
+import { getT } from "@/lib/i18n/server"
 import { toOptions } from "@/lib/options"
 
-export const metadata: Metadata = { title: "Deals" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Deals") }
+}
 
 export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
+  const t = await getT()
   const params = await searchParams
   const { view, filters } = dealsQueryFromParams(params)
 
@@ -38,8 +43,8 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
     <>
       <PageHeader
         art="deal"
-        title="Deals"
-        description="Track opportunities through your pipeline."
+        title={t("Deals")}
+        description={t("Track opportunities through your pipeline.")}
         actions={
           readOnly ? null : (
             <DealFormDialog
@@ -49,7 +54,7 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
               trigger={
                 <Button>
                   <Plus />
-                  New deal
+                  {t("New deal")}
                 </Button>
               }
             />
@@ -57,11 +62,11 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
         }
       />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <SearchInput placeholder="Search deals…" />
+        <SearchInput placeholder={t("Search deals…")} />
         {view === "table" ? (
           <ParamSelect
             param="stage_id"
-            allLabel="All stages"
+            allLabel={t("All stages")}
             options={toOptions(stages, (s) => s.name)}
           />
         ) : null}
@@ -81,8 +86,10 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
           />
           {deals.total > deals.items.length ? (
             <p className="text-sm text-muted-foreground">
-              Showing {deals.items.length} of {deals.total} deals. Use search or the table view to
-              find the rest.
+              {t(
+                "Showing {length} of {total} deals. Use search or the table view to find the rest.",
+                { length: deals.items.length, total: deals.total },
+              )}
             </p>
           ) : null}
         </>

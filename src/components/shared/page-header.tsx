@@ -1,5 +1,6 @@
 import { cn } from "cn"
 import type { ReactNode } from "react"
+import { T } from "@/lib/i18n/client"
 import { BrandPattern } from "./brand-pattern"
 import { Illustration, type IllustrationKind } from "./illustration"
 
@@ -27,9 +28,13 @@ export function PageHeader({ title, description, actions, art, colorful }: PageH
               art && "sm:text-3xl",
             )}
           >
-            {title}
+            {typeof title === "string" ? <T>{title}</T> : title}
           </h1>
-          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+          {description ? (
+            <p className="text-sm text-muted-foreground">
+              {typeof description === "string" ? <T>{description}</T> : description}
+            </p>
+          ) : null}
         </div>
       </div>
       {actions ? (

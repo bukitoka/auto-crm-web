@@ -1,3 +1,5 @@
+"use client"
+
 import { Pencil } from "lucide-react"
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
@@ -16,6 +18,7 @@ import {
 import { AiScoreBadge } from "@/features/ai/components/ai-score-badge"
 import type { CompanyRef } from "@/features/companies/types"
 import { formatDate, formatDateTime, personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { deleteContact } from "../actions"
 import type { Contact } from "../types"
 import { ContactFormDialog } from "./contact-form-dialog"
@@ -28,15 +31,16 @@ type ContactsTableProps = {
 }
 
 export function ContactsTable({ contacts, companies, readOnly = false }: ContactsTableProps) {
+  const t = useT()
   if (contacts.length === 0) {
     return (
       <EmptyState
         kind="contact"
-        title="No contacts found"
+        title={t("No contacts found")}
         description={
           readOnly
-            ? "Try a different search or filter."
-            : "Try a different search or filter, or add your first contact."
+            ? t("Try a different search or filter.")
+            : t("Try a different search or filter, or add your first contact.")
         }
       />
     )
@@ -47,21 +51,21 @@ export function ContactsTable({ contacts, companies, readOnly = false }: Contact
       <Table>
         <TableHeader>
           <TableRow>
-            <SortableHeader field="name">Name</SortableHeader>
+            <SortableHeader field="name">{t("Name")}</SortableHeader>
             <SortableHeader field="company" className="hidden md:table-cell">
-              Company
+              {t("Company")}
             </SortableHeader>
-            <SortableHeader field="status">Status</SortableHeader>
+            <SortableHeader field="status">{t("Status")}</SortableHeader>
             <SortableHeader field="ai_score" className="hidden lg:table-cell">
-              AI score
+              {t("AI score")}
             </SortableHeader>
-            <TableHead className="hidden lg:table-cell">Owner</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("Owner")}</TableHead>
             <SortableHeader field="created_at" firstOrder="desc" className="hidden xl:table-cell">
-              Added
+              {t("Added")}
             </SortableHeader>
             {readOnly ? null : (
               <TableHead className="w-24 text-right">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             )}
           </TableRow>
@@ -77,7 +81,7 @@ export function ContactsTable({ contacts, companies, readOnly = false }: Contact
                       {personName(contact)}
                     </Link>
                     <div className="text-xs text-muted-foreground">
-                      {contact.email ?? contact.job_title ?? "Not set"}
+                      {contact.email ?? contact.job_title ?? t("Not set")}
                     </div>
                   </div>
                 </div>
@@ -88,7 +92,7 @@ export function ContactsTable({ contacts, companies, readOnly = false }: Contact
                     {contact.company.name}
                   </Link>
                 ) : (
-                  <span className="text-muted-foreground">Not set</span>
+                  <span className="text-muted-foreground">{t("Not set")}</span>
                 )}
               </TableCell>
               <TableCell>
@@ -98,11 +102,14 @@ export function ContactsTable({ contacts, companies, readOnly = false }: Contact
                 <AiScoreBadge score={contact.ai_score} />
               </TableCell>
               <TableCell className="hidden text-muted-foreground lg:table-cell">
-                {contact.owner?.full_name ?? "Not set"}
+                {contact.owner?.full_name ?? t("Not set")}
               </TableCell>
               <TableCell className="hidden text-muted-foreground xl:table-cell">
-                <time dateTime={contact.created_at} title={formatDateTime(contact.created_at)}>
-                  {formatDate(contact.created_at)}
+                <time
+                  dateTime={contact.created_at}
+                  title={formatDateTime(contact.created_at, t.locale)}
+                >
+                  {formatDate(contact.created_at, t.locale)}
                 </time>
               </TableCell>
               {readOnly ? null : (
@@ -112,14 +119,14 @@ export function ContactsTable({ contacts, companies, readOnly = false }: Contact
                       contact={contact}
                       companies={companies}
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label="Edit contact">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Edit contact")}>
                           <Pencil />
                         </Button>
                       }
                     />
                     <ConfirmDeleteButton
-                      title={`Delete ${personName(contact)}?`}
-                      description="The contact and its activities will be removed."
+                      title={t("Delete {value0}?", { value0: personName(contact) })}
+                      description={t("The contact and its activities will be removed.")}
                       action={deleteContact.bind(null, contact.id)}
                     />
                   </div>

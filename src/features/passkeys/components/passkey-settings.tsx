@@ -11,6 +11,7 @@ import { TextField } from "@/components/shared/form-fields"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { formatDate } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { finishPasskeyRegistration, removePasskey, startPasskeyRegistration } from "../actions"
 import { createPasskey, passkeyErrorMessage, passkeysSupported } from "../browser"
@@ -20,6 +21,7 @@ import type { Passkey } from "../types"
 const empty: PasskeyValues = { name: "", current_password: "" }
 
 export function PasskeySettings({ passkeys }: { passkeys: Passkey[] }) {
+  const t = useT()
   return (
     <div className="space-y-4">
       {passkeys.length ? (
@@ -30,22 +32,26 @@ export function PasskeySettings({ passkeys }: { passkeys: Passkey[] }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{passkey.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  Added {formatDate(passkey.created_at)}
-                  {passkey.last_used_at ? `, last used ${formatDate(passkey.last_used_at)}` : ""}
+                  {t("Added")} {formatDate(passkey.created_at, t.locale)}
+                  {passkey.last_used_at
+                    ? t(", last used {value0}", {
+                        value0: formatDate(passkey.last_used_at, t.locale),
+                      })
+                    : ""}
                 </p>
               </div>
               <ConfirmDeleteButton
                 action={removePasskey.bind(null, passkey.id)}
-                title={`Remove ${passkey.name}?`}
-                description="You will no longer be able to sign in with it."
-                confirmLabel="Remove"
-                successMessage="Passkey removed"
+                title={t("Remove {name}?", { name: passkey.name })}
+                description={t("You will no longer be able to sign in with it.")}
+                confirmLabel={t("Remove")}
+                successMessage={t("Passkey removed")}
               />
             </li>
           ))}
         </ul>
       ) : (
-        <EmptyState compact kind="passkey" title="No passkeys yet" />
+        <EmptyState compact kind="passkey" title={t("No passkeys yet")} />
       )}
       <AddPasskey />
     </div>
@@ -53,6 +59,7 @@ export function PasskeySettings({ passkeys }: { passkeys: Passkey[] }) {
 }
 
 function AddPasskey() {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
   const id = useId()
@@ -96,13 +103,13 @@ function AddPasskey() {
       }}
       trigger={
         <Button variant="outline">
-          <Plus aria-hidden /> Add passkey
+          <Plus aria-hidden /> {t("Add passkey")}
         </Button>
       }
-      title="Add a passkey"
-      description="Sign in with your fingerprint, face or screen lock instead of a password."
+      title={t("Add a passkey")}
+      description={t("Sign in with your fingerprint, face or screen lock instead of a password.")}
       formId={id}
-      submitLabel="Continue"
+      submitLabel={t("Continue")}
       isPending={isPending}
     >
       <form id={id} onSubmit={add}>
@@ -110,15 +117,15 @@ function AddPasskey() {
           <TextField
             control={form.control}
             name="name"
-            label="Name"
-            placeholder="Work laptop"
+            label={t("Name")}
+            placeholder={t("Work laptop")}
             maxLength={50}
             autoComplete="off"
           />
           <TextField
             control={form.control}
             name="current_password"
-            label="Current password"
+            label={t("Current password")}
             type="password"
             autoComplete="current-password"
             maxLength={128}

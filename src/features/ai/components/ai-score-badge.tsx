@@ -1,5 +1,8 @@
+"use client"
+
 import { AiEye } from "@/components/shared/ai-eye"
 import { Badge } from "@/components/ui/badge"
+import { useT } from "@/lib/i18n/client"
 
 type BadgeVariant = React.ComponentProps<typeof Badge>["variant"]
 
@@ -11,8 +14,9 @@ export function scoreVariant(score: number): BadgeVariant {
 }
 
 export function AiScoreBadge({ score }: { score: number | null }) {
+  const t = useT()
   if (score === null || score === undefined) {
-    return <span className="text-sm text-muted-foreground">Not set</span>
+    return <span className="text-sm text-muted-foreground">{t("Not set")}</span>
   }
   return (
     <Badge variant={scoreVariant(score)} className="tabular-nums">

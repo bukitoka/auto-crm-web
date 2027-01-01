@@ -15,11 +15,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { scanDocument } from "./mutations"
 import type { DocumentText, SavedDocument } from "./types"
 
 export function ScanDialog({ document }: { document: SavedDocument }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<DocumentText | null>(null)
   const [pending, startTransition] = useTransition()
@@ -40,9 +42,9 @@ export function ScanDialog({ document }: { document: SavedDocument }) {
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text)
-      toast.success("Text copied")
+      toast.success(t("Text copied"))
     } catch {
-      toast.error("Could not copy. Select the text and copy it instead.")
+      toast.error(t("Could not copy. Select the text and copy it instead."))
     }
   }
 
@@ -58,42 +60,46 @@ export function ScanDialog({ document }: { document: SavedDocument }) {
   return (
     <Dialog open={open} onOpenChange={change}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={`Scan text in ${document.filename}`}>
-          <ScanText /> Scan text
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t("Scan text in {filename}", { filename: document.filename })}
+        >
+          <ScanText /> {t("Scan text")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Scanned text</DialogTitle>
+          <DialogTitle>{t("Scanned text")}</DialogTitle>
           <DialogDescription className="wrap-anywhere">{document.filename}</DialogDescription>
         </DialogHeader>
         <DialogScrollArea>
           {result ? (
             <>
               <Textarea
-                aria-label="Scanned text"
+                aria-label={t("Scanned text")}
                 readOnly
                 value={result.text}
                 className="max-h-[50svh] min-h-64 rounded-lg"
               />
               <p className="text-xs text-muted-foreground">
-                Check names and numbers against the original. PDFs are read up to 10 pages
-                {result.truncated ? ", and this text was cut off because it is very long" : ""}.
+                {t("Check names and numbers against the original. PDFs are read up to 10 pages")}
+                {result.truncated ? t(", and this text was cut off because it is very long") : ""}.
               </p>
             </>
           ) : (
             <p role="status" className="py-8 text-center text-sm text-muted-foreground">
-              Reading the file. Scanned pages can take a little while.
+              {t("Reading the file. Scanned pages can take a little while.")}
             </p>
           )}
         </DialogScrollArea>
         {result ? (
           <DialogFooter>
             <Button variant="outline" onClick={() => download(result.text)}>
-              <Download /> Download .txt
+              <Download /> {t("Download .txt")}
             </Button>
             <Button onClick={() => copy(result.text)}>
-              <Copy /> Copy text
+              <Copy /> {t("Copy text")}
             </Button>
           </DialogFooter>
         ) : null}

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { sendMessage, startConversation } from "../actions"
@@ -56,6 +57,7 @@ export function ChatThread({
   onTurn,
   onNavigate,
 }: ChatThreadProps) {
+  const t = useT()
   const router = useRouter()
   const [id, setId] = useState(conversationId)
   const [messages, setMessages] = useState(initialMessages)
@@ -141,7 +143,11 @@ export function ChatThread({
       isPending={isPending}
       variant={messages.length === 0 && !isPanel ? "hero" : "compact"}
       autoFocus={!isPanel}
-      hint={context ? <Badge variant="secondary">Using this {context.type}</Badge> : undefined}
+      hint={
+        context ? (
+          <Badge variant="secondary">{t("Using this {type}", { type: context.type })}</Badge>
+        ) : undefined
+      }
     />
   )
 

@@ -7,6 +7,7 @@ import { FieldGroup } from "@/components/ui/field"
 import type { ContactRef } from "@/features/contacts/types"
 import type { DealRef } from "@/features/deals/types"
 import { personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { enumOptions, toOptions } from "@/lib/options"
 import { type TaskFormValues, taskFormSchema } from "../schemas"
 import { TASK_PRIORITIES } from "../types"
@@ -24,6 +25,7 @@ type TaskFormProps = TaskFormOptions & {
 }
 
 export function TaskForm({ formId, defaultValues, onSubmit, contacts, deals }: TaskFormProps) {
+  const t = useT()
   const { control, handleSubmit } = useForm<TaskFormValues>({
     resolver: zodResolver(taskFormSchema),
     defaultValues,
@@ -35,37 +37,42 @@ export function TaskForm({ formId, defaultValues, onSubmit, contacts, deals }: T
         <TextField
           control={control}
           name="title"
-          label="Title"
+          label={t("Title")}
           className="sm:col-span-2"
-          placeholder="Call back about pricing"
+          placeholder={t("Call back about pricing")}
           autoFocus
         />
         <TextareaField
           control={control}
           name="description"
-          label="Description"
+          label={t("Description")}
           className="sm:col-span-2"
           rows={3}
         />
-        <DateField control={control} name="due_date" label="Due date" />
+        <DateField control={control} name="due_date" label={t("Due date")} />
         <SelectField
           control={control}
           name="priority"
-          label="Priority"
+          label={t("Priority")}
           options={enumOptions(TASK_PRIORITIES)}
         />
-        <SelectField control={control} name="status" label="Status" options={taskStatusOptions} />
+        <SelectField
+          control={control}
+          name="status"
+          label={t("Status")}
+          options={taskStatusOptions}
+        />
         <SelectField
           control={control}
           name="contact_id"
-          label="Contact"
+          label={t("Contact")}
           options={toOptions(contacts, personName)}
           allowNone
         />
         <SelectField
           control={control}
           name="deal_id"
-          label="Deal"
+          label={t("Deal")}
           options={toOptions(deals, (d) => d.title)}
           allowNone
         />

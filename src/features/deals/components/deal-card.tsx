@@ -5,6 +5,7 @@ import { CalendarDays, GripVertical } from "lucide-react"
 import Link from "next/link"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import { formatCurrency, formatDate, personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 import type { Deal } from "../types"
 
@@ -18,6 +19,7 @@ type DealCardProps = {
 }
 
 export function DealCard({ deal, isOverlay = false, handle, readOnly = false }: DealCardProps) {
+  const t = useT()
   const related = deal.contact ? personName(deal.contact) : deal.company?.name
 
   return (
@@ -50,7 +52,7 @@ export function DealCard({ deal, isOverlay = false, handle, readOnly = false }: 
           {deal.expected_close_date ? (
             <p className="flex items-center gap-1">
               <CalendarDays className="size-3" />
-              {formatDate(deal.expected_close_date)}
+              {formatDate(deal.expected_close_date, t.locale)}
             </p>
           ) : null}
         </div>
@@ -72,6 +74,7 @@ export function DealCard({ deal, isOverlay = false, handle, readOnly = false }: 
  * button, press Space, move with the arrow keys and press Space again to drop.
  */
 export function DraggableDealCard({ deal }: { deal: Deal }) {
+  const t = useT()
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
     id: deal.id,
     data: { deal },
@@ -81,7 +84,7 @@ export function DraggableDealCard({ deal }: { deal: Deal }) {
     <button
       ref={setActivatorNodeRef}
       type="button"
-      aria-label={`Move ${deal.title}`}
+      aria-label={t("Move {title}", { title: deal.title })}
       className="-mt-1 -mr-2 rounded-full p-1 text-muted-foreground opacity-60 outline-none transition-opacity group-hover/deal:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50"
       {...attributes}
     >

@@ -23,6 +23,7 @@ import type { Conversation } from "@/features/assistant/types"
 import type { User } from "@/features/users/types"
 import type { VersionInfo } from "@/lib/app-version"
 import { HOME_PATH } from "@/lib/constants"
+import { useT } from "@/lib/i18n/client"
 import { mainNav, type NavItem, secondaryNav, visibleNav } from "./nav-items"
 import { NavUser } from "./nav-user"
 
@@ -34,6 +35,7 @@ type AppSidebarProps = ComponentProps<typeof Sidebar> & {
 }
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
+  const t = useT()
   const pathname = usePathname()
   return (
     <SidebarGroup className="py-3">
@@ -44,7 +46,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                tooltip={item.title}
+                tooltip={t(item.title)}
                 isActive={pathname === item.href || pathname.startsWith(`${item.href}/`)}
               >
                 <Link
@@ -56,7 +58,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
                   }
                 >
                   <item.icon />
-                  <span>{item.title}</span>
+                  <span>{t(item.title)}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -68,6 +70,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
 }
 
 export function AppSidebar({ user, recentChats, versions, changelog, ...props }: AppSidebarProps) {
+  const t = useT()
   const workspaceItems = visibleNav(secondaryNav, user)
 
   return (
@@ -80,7 +83,7 @@ export function AppSidebar({ user, recentChats, versions, changelog, ...props }:
               asChild
               className="rounded-tl-[1.5rem] group-data-[collapsible=icon]:justify-center [&_svg]:size-9!"
             >
-              <Link href={HOME_PATH} aria-label="Auto CRM home">
+              <Link href={HOME_PATH} aria-label={t("Auto CRM home")}>
                 <Brand />
               </Link>
             </SidebarMenuButton>
@@ -88,8 +91,8 @@ export function AppSidebar({ user, recentChats, versions, changelog, ...props }:
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className="gap-0">
-        <NavGroup label="CRM" items={mainNav} />
-        <NavGroup label="Workspace" items={workspaceItems} />
+        <NavGroup label={t("CRM")} items={mainNav} />
+        <NavGroup label={t("Workspace")} items={workspaceItems} />
         <NavChats conversations={recentChats} />
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border p-2">

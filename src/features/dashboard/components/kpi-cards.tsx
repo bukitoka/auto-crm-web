@@ -1,3 +1,5 @@
+"use client"
+
 import {
   ArrowUpRight,
   HandCoins,
@@ -8,6 +10,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { formatCompactCurrency, formatCurrency } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import type { SeriesName } from "@/lib/series"
 import { cn } from "@/lib/utils"
 import type { DashboardSummary } from "../types"
@@ -31,6 +34,7 @@ type Kpi = {
 }
 
 export function KpiCards({ summary }: { summary: DashboardSummary }) {
+  const t = useT()
   const kpis: Kpi[] = [
     {
       label: "Open pipeline",
@@ -45,7 +49,10 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
       label: "Won this month",
       value: formatCompactCurrency(summary.won_this_month_value),
       exactValue: formatCurrency(summary.won_this_month_value),
-      detail: `${summary.deals_won_this_month} won · ${summary.deals_lost_this_month} lost this month`,
+      detail: t("{won} won · {lost} lost this month", {
+        won: summary.deals_won_this_month,
+        lost: summary.deals_lost_this_month,
+      }),
       icon: Trophy,
       tone: "emerald",
       href: "/deals?view=table",
@@ -83,7 +90,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10">
               <kpi.icon aria-hidden className="size-4" />
             </span>
-            <span className="min-w-0 flex-1 text-sm font-medium">{kpi.label}</span>
+            <span className="min-w-0 flex-1 text-sm font-medium">{t(kpi.label)}</span>
             <ArrowUpRight
               aria-hidden
               className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
@@ -95,7 +102,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
           >
             {kpi.value}
           </p>
-          <p className="mt-1.5 text-xs opacity-90">{kpi.detail}</p>
+          <p className="mt-1.5 text-xs opacity-90">{t(kpi.detail)}</p>
         </Link>
       ))}
     </div>

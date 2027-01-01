@@ -5,10 +5,12 @@ import { useEffect, useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { loginWithPasskey, startPasskeyLogin } from "@/features/auth/actions"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { getPasskey, passkeyErrorMessage, passkeysSupported } from "../browser"
 
 export function PasskeyLoginButton({ from }: { from?: string }) {
+  const t = useT()
   const [supported, setSupported] = useState(false)
   const [isPending, startTransition] = useTransition()
 
@@ -38,7 +40,7 @@ export function PasskeyLoginButton({ from }: { from?: string }) {
   return (
     <Button type="button" variant="outline" size="lg" onClick={signIn} disabled={isPending}>
       {isPending ? <Spinner /> : <Fingerprint aria-hidden />}
-      Sign in with a passkey
+      {t("Sign in with a passkey")}
     </Button>
   )
 }

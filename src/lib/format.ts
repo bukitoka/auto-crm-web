@@ -1,4 +1,6 @@
 import { format, formatDistanceToNow, isPast, isToday, parseISO } from "date-fns"
+import { id } from "date-fns/locale/id"
+import { type Locale, translate } from "./i18n"
 
 export function formatCurrency(value: number | string | null | undefined, currency = "USD") {
   const amount = Number(value ?? 0)
@@ -36,19 +38,22 @@ export function formatCompactCurrency(value: number | string, currency = "USD") 
     .join("")
 }
 
-export function formatDate(value: string | null | undefined) {
-  if (!value) return "Not set"
-  return format(parseISO(value), "MMM d, yyyy")
+const dateLocale = (locale: Locale) => (locale === "id" ? { locale: id } : undefined)
+
+export function formatDate(value: string | null | undefined, locale: Locale = "en") {
+  if (!value) return translate(locale, "Not set")
+  return format(parseISO(value), locale === "id" ? "d MMM yyyy" : "MMM d, yyyy", dateLocale(locale))
 }
 
-export function formatDateTime(value: string | null | undefined) {
-  if (!value) return "Not set"
-  return format(parseISO(value), "MMM d, yyyy · HH:mm")
+export function formatDateTime(value: string | null | undefined, locale: Locale = "en") {
+  if (!value) return translate(locale, "Not set")
+  const pattern = locale === "id" ? "d MMM yyyy · HH.mm" : "MMM d, yyyy · HH:mm"
+  return format(parseISO(value), pattern, dateLocale(locale))
 }
 
-export function formatRelative(value: string | null | undefined) {
-  if (!value) return "Not set"
-  return formatDistanceToNow(parseISO(value), { addSuffix: true })
+export function formatRelative(value: string | null | undefined, locale: Locale = "en") {
+  if (!value) return translate(locale, "Not set")
+  return formatDistanceToNow(parseISO(value), { addSuffix: true, ...dateLocale(locale) })
 }
 
 /** A due date is overdue when it is in the past and not today. */

@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState, useTransition } from "react"
 import { FormDialog } from "@/components/shared/form-dialog"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { createDeal, updateDeal } from "../actions"
 import { type DealFormValues, dealToForm, emptyDealForm } from "../schemas"
@@ -15,6 +16,7 @@ type DealFormDialogProps = DealFormOptions & {
 }
 
 export function DealFormDialog({ deal, initialValues, trigger, ...options }: DealFormDialogProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
@@ -34,9 +36,9 @@ export function DealFormDialog({ deal, initialValues, trigger, ...options }: Dea
       open={open}
       onOpenChange={setOpen}
       trigger={trigger}
-      title={deal ? "Edit deal" : "New deal"}
+      title={deal ? t("Edit deal") : t("New deal")}
       formId="deal-form"
-      submitLabel={deal ? "Save changes" : "Create deal"}
+      submitLabel={deal ? t("Save changes") : t("Create deal")}
       isPending={isPending}
     >
       <DealForm

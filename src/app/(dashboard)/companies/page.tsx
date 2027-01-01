@@ -12,6 +12,7 @@ import { listCompanies } from "@/features/companies/api"
 import { CompaniesTable } from "@/features/companies/components/companies-table"
 import { CompanyFormDialog } from "@/features/companies/components/company-form-dialog"
 import { canWriteCrm } from "@/features/users/roles"
+import { getT } from "@/lib/i18n/server"
 import { getListParams, getSortParams } from "@/lib/search-params"
 
 const IMPORT_FIELDS: ImportField[] = [
@@ -28,9 +29,13 @@ const IMPORT_RULES = [
   "Imported companies are assigned to you.",
 ]
 
-export const metadata: Metadata = { title: "Companies" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Companies") }
+}
 
 export default async function CompaniesPage({ searchParams }: PageProps<"/companies">) {
+  const t = await getT()
   const params = await searchParams
   const [user, companies] = await Promise.all([
     getCurrentUser(),
@@ -42,8 +47,8 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
     <>
       <PageHeader
         art="company"
-        title="Companies"
-        description="Organizations your contacts belong to."
+        title={t("Companies")}
+        description={t("Organizations your contacts belong to.")}
         actions={
           <>
             <ExportButton entity="companies" />
@@ -59,7 +64,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
                   trigger={
                     <Button>
                       <Plus />
-                      New company
+                      {t("New company")}
                     </Button>
                   }
                 />
@@ -68,7 +73,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
           </>
         }
       />
-      <SearchInput placeholder="Search companies…" />
+      <SearchInput placeholder={t("Search companies…")} />
       <CompaniesTable companies={companies.items} readOnly={readOnly} />
       <PaginationBar
         pathname="/companies"

@@ -1,3 +1,5 @@
+"use client"
+
 import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import {
@@ -9,16 +11,18 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatCurrency } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import type { TeamMemberStats } from "../types"
 
 /** Active users ranked by value won this month (the API sorts). */
 export function TeamLeaderboard({ team }: { team: TeamMemberStats[] }) {
+  const t = useT()
   if (team.length === 0) {
     return (
       <EmptyState
         compact
         kind="team"
-        title="No team results yet. Wins and open work will appear here."
+        title={t("No team results yet. Wins and open work will appear here.")}
       />
     )
   }
@@ -27,10 +31,10 @@ export function TeamLeaderboard({ team }: { team: TeamMemberStats[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Owner</TableHead>
-          <TableHead className="text-right">Won this month</TableHead>
-          <TableHead className="text-right">Open deals</TableHead>
-          <TableHead className="text-right">Open tasks</TableHead>
+          <TableHead>{t("Owner")}</TableHead>
+          <TableHead className="text-right">{t("Won this month")}</TableHead>
+          <TableHead className="text-right">{t("Open deals")}</TableHead>
+          <TableHead className="text-right">{t("Open tasks")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

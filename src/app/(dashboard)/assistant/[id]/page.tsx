@@ -7,6 +7,7 @@ import { ChatThread } from "@/features/assistant/components/chat-thread"
 import { ConversationMenu } from "@/features/assistant/components/conversation-menu"
 import { getCurrentUser } from "@/features/auth/api"
 import { ApiError } from "@/lib/api-client"
+import { getT } from "@/lib/i18n/server"
 
 async function loadConversation(id: string) {
   try {
@@ -25,6 +26,7 @@ export async function generateMetadata({
 }
 
 export default async function ConversationPage({ params }: PageProps<"/assistant/[id]">) {
+  const t = await getT()
   const { id } = await params
   const [conversation, user] = await Promise.all([loadConversation(id), getCurrentUser()])
   // The super admin can open any admin's chat but only read it.
@@ -45,7 +47,7 @@ export default async function ConversationPage({ params }: PageProps<"/assistant
             {readOnly ? (
               <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
                 <Eye aria-hidden className="size-3.5" />
-                Read only
+                {t("Read only")}
               </span>
             ) : (
               <ConversationMenu conversation={conversation} />

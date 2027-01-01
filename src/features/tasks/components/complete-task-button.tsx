@@ -5,14 +5,16 @@ import { useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { setTaskStatus } from "../actions"
 import type { TaskStatus } from "../types"
 
 export function CompleteTaskButton({ taskId, status }: { taskId: string; status: TaskStatus }) {
+  const t = useT()
   const [isPending, startTransition] = useTransition()
   const isDone = status === "done"
-  const label = isDone ? "Reopen task" : "Mark as done"
+  const label = t(isDone ? "Reopen task" : "Mark as done")
 
   function toggle() {
     startTransition(async () => {

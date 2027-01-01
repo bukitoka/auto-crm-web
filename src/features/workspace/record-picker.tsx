@@ -3,6 +3,7 @@
 import { useId, useState } from "react"
 import { ComboboxSelect } from "@/components/shared/combobox-select"
 import { Field, FieldLabel } from "@/components/ui/field"
+import { useT } from "@/lib/i18n/client"
 import {
   type RecordKind,
   type RecordLinks,
@@ -24,6 +25,7 @@ export function RecordPicker({
   /** For forms that hold the links in state; others read the hidden inputs. */
   onChange?: (links: Required<RecordLinks>) => void
 }) {
+  const t = useT()
   const linked = recordLink(initial ?? {})
   const [kind, setKind] = useState<RecordKind | "">(linked?.kind ?? "")
   const [id, setId] = useState(linked?.id ?? "")
@@ -43,13 +45,13 @@ export function RecordPicker({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field>
-        <FieldLabel htmlFor={`${labelId}-kind`}>Link to a record</FieldLabel>
+        <FieldLabel htmlFor={`${labelId}-kind`}>{t("Link to a record")}</FieldLabel>
         <ComboboxSelect
           id={`${labelId}-kind`}
           options={kinds}
           value={kind}
           onChange={(value) => select(value as RecordKind | "", "")}
-          placeholder="No linked record"
+          placeholder={t("No linked record")}
           clearable
         />
       </Field>
@@ -60,12 +62,12 @@ export function RecordPicker({
             id={`${labelId}-record`}
             options={
               id && !targets.some((option) => option.value === id)
-                ? [{ value: id, label: "Linked record" }, ...targets]
+                ? [{ value: id, label: t("Linked record") }, ...targets]
                 : targets
             }
             value={id}
             onChange={(value) => select(kind, value)}
-            placeholder={`Choose a ${recordLabels[kind].toLowerCase()}`}
+            placeholder={t("Choose a {value0}", { value0: recordLabels[kind].toLowerCase() })}
             clearable
           />
         </Field>

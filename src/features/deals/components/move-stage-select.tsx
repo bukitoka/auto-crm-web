@@ -2,6 +2,7 @@
 
 import { useTransition } from "react"
 import { ComboboxSelect } from "@/components/shared/combobox-select"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { moveDealToStage } from "../actions"
 import type { PipelineStage } from "../types"
@@ -19,6 +20,7 @@ export function MoveStageSelect({
   stages,
   readOnly = false,
 }: MoveStageSelectProps) {
+  const t = useT()
   const [isPending, startTransition] = useTransition()
   const options = stages.map((stage) => ({ value: stage.id, label: stage.name }))
 
@@ -36,7 +38,7 @@ export function MoveStageSelect({
       options={options}
       value={stageId}
       onChange={handleChange}
-      aria-label="Move to stage"
+      aria-label={t("Move to stage")}
       disabled={isPending || readOnly}
     />
   )

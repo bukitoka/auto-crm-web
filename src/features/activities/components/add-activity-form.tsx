@@ -10,6 +10,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { createActivity } from "../actions"
 import { type ActivityFormValues, activityFormSchema, emptyActivityForm } from "../schemas"
@@ -21,6 +22,7 @@ const typeOptions = ACTIVITY_TYPES.map((type) => ({
 }))
 
 export function AddActivityForm({ contactId, dealId }: { contactId?: string; dealId?: string }) {
+  const t = useT()
   const [isPending, startTransition] = useTransition()
   const defaults = emptyActivityForm({ contactId, dealId })
   const form = useForm<ActivityFormValues>({
@@ -44,7 +46,7 @@ export function AddActivityForm({ contactId, dealId }: { contactId?: string; dea
             control={form.control}
             render={({ field }) => (
               <Field>
-                <FieldLabel htmlFor="activity-type">Type</FieldLabel>
+                <FieldLabel htmlFor="activity-type">{t("Type")}</FieldLabel>
                 <OptionSelect
                   id="activity-type"
                   value={field.value}
@@ -59,11 +61,11 @@ export function AddActivityForm({ contactId, dealId }: { contactId?: string; dea
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="activity-subject">Subject</FieldLabel>
+                <FieldLabel htmlFor="activity-subject">{t("Subject")}</FieldLabel>
                 <Input
                   {...field}
                   id="activity-subject"
-                  placeholder="Intro call"
+                  placeholder={t("Intro call")}
                   aria-invalid={fieldState.invalid}
                 />
                 {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
@@ -75,12 +77,12 @@ export function AddActivityForm({ contactId, dealId }: { contactId?: string; dea
             control={form.control}
             render={({ field }) => (
               <Field>
-                <FieldLabel htmlFor="activity-date">Date</FieldLabel>
+                <FieldLabel htmlFor="activity-date">{t("Date")}</FieldLabel>
                 <DatePicker
                   id="activity-date"
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Now"
+                  placeholder={t("Now")}
                 />
               </Field>
             )}
@@ -91,12 +93,12 @@ export function AddActivityForm({ contactId, dealId }: { contactId?: string; dea
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="activity-body">Details</FieldLabel>
+              <FieldLabel htmlFor="activity-body">{t("Details")}</FieldLabel>
               <Textarea
                 {...field}
                 id="activity-body"
                 rows={3}
-                placeholder="What happened? Next steps?"
+                placeholder={t("What happened? Next steps?")}
                 aria-invalid={fieldState.invalid}
               />
               {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
@@ -106,7 +108,7 @@ export function AddActivityForm({ contactId, dealId }: { contactId?: string; dea
         <div className="flex justify-end">
           <Button type="submit" disabled={isPending}>
             {isPending ? <Spinner /> : null}
-            Log activity
+            {t("Log activity")}
           </Button>
         </div>
       </FieldGroup>

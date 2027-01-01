@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useT } from "@/lib/i18n/client"
 
 type WebhookSecretDialogProps = {
   secret: string | null
@@ -20,10 +21,11 @@ type WebhookSecretDialogProps = {
 
 /** Shown once right after a subscription is created. */
 export function WebhookSecretDialog({ secret, onClose }: WebhookSecretDialogProps) {
+  const t = useT()
   async function copy() {
     if (!secret) return
     await navigator.clipboard.writeText(secret)
-    toast.success("Secret copied")
+    toast.success(t("Secret copied"))
   }
 
   return (
@@ -31,16 +33,16 @@ export function WebhookSecretDialog({ secret, onClose }: WebhookSecretDialogProp
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="size-4" /> Signing secret
+            <KeyRound className="size-4" /> {t("Signing secret")}
           </DialogTitle>
           <DialogDescription>
-            Use it in n8n to verify the <code>X-AutoCRM-Signature</code> header (HMAC-SHA256 of the
-            raw body).
+            {t("Use it in n8n to verify the")} <code>{t("X-AutoCRM-Signature")}</code>{" "}
+            {t("header (HMAC-SHA256 of the raw body).")}
           </DialogDescription>
         </DialogHeader>
         <Alert>
-          <AlertTitle>Copy it now</AlertTitle>
-          <AlertDescription>For security, this secret is only shown once.</AlertDescription>
+          <AlertTitle>{t("Copy it now")}</AlertTitle>
+          <AlertDescription>{t("For security, this secret is only shown once.")}</AlertDescription>
         </Alert>
         <code className="block rounded-md border bg-muted px-3 py-2 font-mono text-sm break-all">
           {secret}
@@ -48,9 +50,9 @@ export function WebhookSecretDialog({ secret, onClose }: WebhookSecretDialogProp
         <DialogFooter>
           <Button variant="outline" onClick={copy}>
             <Copy />
-            Copy
+            {t("Copy")}
           </Button>
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{t("Done")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

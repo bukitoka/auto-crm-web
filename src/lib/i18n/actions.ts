@@ -1,0 +1,13 @@
+"use server"
+
+import { cookies } from "next/headers"
+import { LOCALE_COOKIE, toLocale } from "."
+
+/** Remember the language for a year. Next re-renders the page after the cookie changes. */
+export async function setLocale(locale: string) {
+  ;(await cookies()).set(LOCALE_COOKIE, toLocale(locale), {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+  })
+}

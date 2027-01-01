@@ -18,6 +18,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { quickSearch } from "@/features/search/actions"
 import type { QuickSearchGroup, QuickSearchItem } from "@/features/search/types"
+import { useT } from "@/lib/i18n/client"
 
 const DEBOUNCE_MS = 200
 
@@ -42,6 +43,7 @@ function ItemIcon({ item }: { item: QuickSearchItem }) {
 
 /** The trigger sits in the header; the search itself is a command dialog. ⌘K / Ctrl+K opens it. */
 export function HeaderSearch() {
+  const t = useT()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -104,10 +106,10 @@ export function HeaderSearch() {
         variant="ghost"
         className="rounded-full border-input bg-muted/50 px-0 font-normal text-muted-foreground max-md:size-10 md:w-64 md:justify-start md:px-3"
         onClick={() => setOpen(true)}
-        aria-label="Search"
+        aria-label={t("Search")}
       >
         <Search />
-        <span className="hidden flex-1 text-left md:inline">Search…</span>
+        <span className="hidden flex-1 text-left md:inline">{t("Search…")}</span>
         <kbd className="pointer-events-none hidden rounded-sm border bg-muted px-1.5 font-sans text-[0.6875rem] lg:inline">
           ⌘K
         </kbd>
@@ -115,15 +117,15 @@ export function HeaderSearch() {
       <CommandDialog
         open={open}
         onOpenChange={handleOpenChange}
-        title="Search"
-        description="Search contacts, companies and deals."
+        title={t("Search")}
+        description={t("Search contacts, companies and deals.")}
       >
         <Command shouldFilter={false}>
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder="Search contacts, companies, deals…"
-            aria-label="Search contacts, companies and deals"
+            placeholder={t("Search contacts, companies, deals…")}
+            aria-label={t("Search contacts, companies and deals")}
           />
           <CommandList>
             {hasQuery ? (
@@ -131,16 +133,16 @@ export function HeaderSearch() {
                 {answered !== query.trim() ? (
                   <Spinner className="mx-auto" />
                 ) : (
-                  <EmptyState compact kind="search" title="No results." />
+                  <EmptyState compact kind="search" title={t("No results.")} />
                 )}
               </CommandEmpty>
             ) : (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                Type at least 2 characters to search contacts, companies and deals.
+                {t("Type at least 2 characters to search contacts, companies and deals.")}
               </p>
             )}
             {groups.map((group) => (
-              <CommandGroup key={group.label} heading={group.label}>
+              <CommandGroup key={group.label} heading={t(group.label)}>
                 {group.items.map((item) => (
                   <CommandItem
                     key={item.href}
@@ -150,7 +152,9 @@ export function HeaderSearch() {
                   >
                     <ItemIcon item={item} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate">{item.title}</span>
+                      <span className="block truncate">
+                        {item.kind === "all" ? t("See all results") : item.title}
+                      </span>
                       {item.subtitle ? (
                         <span className="block truncate text-xs text-muted-foreground">
                           {item.subtitle}

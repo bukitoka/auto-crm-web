@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState, useTransition } from "react"
 import { FormDialog } from "@/components/shared/form-dialog"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { createWebhook, updateWebhook } from "../actions"
 import { emptyWebhookForm, type WebhookFormValues } from "../schemas"
@@ -16,6 +17,7 @@ type WebhookFormDialogProps = {
 }
 
 export function WebhookFormDialog({ webhook, events, trigger }: WebhookFormDialogProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [secret, setSecret] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -39,10 +41,12 @@ export function WebhookFormDialog({ webhook, events, trigger }: WebhookFormDialo
         open={open}
         onOpenChange={setOpen}
         trigger={trigger}
-        title={webhook ? "Edit subscription" : "New webhook subscription"}
-        description="The API will POST a signed JSON payload to this URL whenever the event happens."
+        title={webhook ? t("Edit subscription") : t("New webhook subscription")}
+        description={t(
+          "The API will POST a signed JSON payload to this URL whenever the event happens.",
+        )}
         formId="webhook-form"
-        submitLabel={webhook ? "Save changes" : "Create subscription"}
+        submitLabel={webhook ? t("Save changes") : t("Create subscription")}
         isPending={isPending}
       >
         <WebhookForm

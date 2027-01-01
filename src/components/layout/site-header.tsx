@@ -3,6 +3,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { AssistantPanel } from "@/features/assistant/components/assistant-panel"
 import { AppBreadcrumbs } from "./app-breadcrumbs"
 import { HeaderSearch } from "./header-search"
+import { LanguageToggle } from "./language-toggle"
 import { ThemeToggle } from "./theme-toggle"
 
 export function SiteHeader() {
@@ -17,6 +18,7 @@ export function SiteHeader() {
       <div className="ml-auto flex items-center gap-2">
         <HeaderSearch />
         <AssistantPanel />
+        <LanguageToggle />
         <ThemeToggle />
       </div>
     </header>

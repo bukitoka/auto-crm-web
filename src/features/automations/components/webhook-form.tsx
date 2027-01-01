@@ -11,6 +11,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Switch } from "@/components/ui/switch"
+import { useT } from "@/lib/i18n/client"
 import { type WebhookFormValues, webhookFormSchema } from "../schemas"
 
 type WebhookFormProps = {
@@ -21,6 +22,7 @@ type WebhookFormProps = {
 }
 
 export function WebhookForm({ formId, defaultValues, onSubmit, events }: WebhookFormProps) {
+  const t = useT()
   const { control, handleSubmit } = useForm<WebhookFormValues>({
     resolver: zodResolver(webhookFormSchema),
     defaultValues,
@@ -32,17 +34,17 @@ export function WebhookForm({ formId, defaultValues, onSubmit, events }: Webhook
         <SelectField
           control={control}
           name="event"
-          label="Event"
+          label={t("Event")}
           options={events.map((event) => ({ value: event, label: event }))}
-          placeholder="Choose an event"
+          placeholder={t("Choose an event")}
         />
         <TextField
           control={control}
           name="target_url"
-          label="Target URL"
+          label={t("Target URL")}
           type="url"
           placeholder="http://localhost:5678/webhook/new-lead"
-          description="Usually an n8n Webhook node's production URL."
+          description={t("Usually an n8n Webhook node's production URL.")}
         />
         <Controller
           name="is_active"
@@ -50,8 +52,10 @@ export function WebhookForm({ formId, defaultValues, onSubmit, events }: Webhook
           render={({ field }) => (
             <Field orientation="horizontal">
               <FieldContent>
-                <FieldLabel htmlFor="is_active">Active</FieldLabel>
-                <FieldDescription>Inactive subscriptions receive no events.</FieldDescription>
+                <FieldLabel htmlFor="is_active">{t("Active")}</FieldLabel>
+                <FieldDescription>
+                  {t("Inactive subscriptions receive no events.")}
+                </FieldDescription>
               </FieldContent>
               <Switch id="is_active" checked={field.value} onCheckedChange={field.onChange} />
             </Field>

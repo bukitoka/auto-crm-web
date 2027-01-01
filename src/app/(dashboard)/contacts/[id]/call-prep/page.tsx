@@ -16,11 +16,16 @@ import { TaskList } from "@/features/tasks/components/task-list"
 import { canWriteCrm } from "@/features/users/roles"
 import { ApiError } from "@/lib/api-client"
 import { formatDateTime, personName } from "@/lib/format"
+import { getT } from "@/lib/i18n/server"
 import { formatPhone } from "@/lib/phone"
 
-export const metadata: Metadata = { title: "Call prep" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Call prep") }
+}
 
 export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]/call-prep">) {
+  const t = await getT()
   const { id } = await params
   const contact = await getContact(id).catch((error: unknown) => {
     if (error instanceof ApiError && (error.status === 404 || error.status === 422)) notFound()
@@ -41,7 +46,7 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
     <>
       <PageHeader
         art="activity"
-        title={`Call prep · ${name}`}
+        title={t("Call prep · {name}", { name })}
         description={
           [contact.company?.name, contact.phone && formatPhone(contact.phone), contact.email]
             .filter(Boolean)
@@ -50,11 +55,11 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href={`/contacts/${id}`}>Open contact</Link>
+              <Link href={`/contacts/${id}`}>{t("Open contact")}</Link>
             </Button>
             {contact.phone ? (
               <Button asChild variant="outline">
-                <a href={`tel:${contact.phone}`}>Call</a>
+                <a href={`tel:${contact.phone}`}>{t("Call")}</a>
               </Button>
             ) : null}
             {canWriteCrm(user) && contact.email ? (
@@ -70,7 +75,7 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2>Last logged activity</h2>
+            <h2>{t("Last logged activity")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -82,13 +87,15 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
               >
                 {latest.subject || latest.type}
               </Link>
-              <p className="text-sm text-muted-foreground">{formatDateTime(latest.occurred_at)}</p>
+              <p className="text-sm text-muted-foreground">
+                {formatDateTime(latest.occurred_at, t.locale)}
+              </p>
               {latest.body ? (
                 <p className="wrap-break-word whitespace-pre-wrap">{latest.body}</p>
               ) : null}
             </>
           ) : (
-            <EmptyState compact kind="activity" title="No activity logged for this contact." />
+            <EmptyState compact kind="activity" title={t("No activity logged for this contact.")} />
           )}
         </CardContent>
       </Card>
@@ -96,7 +103,7 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
         <Card>
           <CardHeader>
             <CardTitle>
-              <h2>Open commitments</h2>
+              <h2>{t("Open commitments")}</h2>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -106,7 +113,7 @@ export default async function CallPrepPage({ params }: PageProps<"/contacts/[id]
         <Card>
           <CardHeader>
             <CardTitle>
-              <h2>Open deals</h2>
+              <h2>{t("Open deals")}</h2>
             </CardTitle>
           </CardHeader>
           <CardContent>

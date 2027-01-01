@@ -6,11 +6,16 @@ import { Schedule } from "@/features/calendar/schedule"
 import type { CalendarDeadline, CalendarEvent } from "@/features/calendar/types"
 import { getRecordOptions } from "@/features/workspace/record-options"
 import { ApiError, apiFetch } from "@/lib/api-client"
+import { getT } from "@/lib/i18n/server"
 import { getParam } from "@/lib/search-params"
 
-export const metadata: Metadata = { title: "Calendar" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Calendar") }
+}
 
 export default async function CalendarPage({ searchParams }: PageProps<"/calendar">) {
+  const t = await getT()
   const params = await searchParams
   const month = getParam(params, "month")
   const eventId = z.uuid().safeParse(getParam(params, "event"))
@@ -47,7 +52,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   return (
     <>
-      <PageHeader art="event" title="Calendar" description="Plan and manage your schedule." />
+      <PageHeader
+        art="event"
+        title={t("Calendar")}
+        description={t("Plan and manage your schedule.")}
+      />
       <Schedule
         month={format(start, "yyyy-MM")}
         today={format(now, "yyyy-MM-dd")}

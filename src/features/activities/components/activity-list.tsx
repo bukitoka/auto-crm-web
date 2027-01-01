@@ -1,7 +1,10 @@
+"use client"
+
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { formatRelative, personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { deleteActivity } from "../actions"
 import type { Activity } from "../types"
 import { ActivityIcon } from "./activity-icon"
@@ -20,8 +23,9 @@ export function ActivityList({
   canDelete = false,
   compact = false,
 }: ActivityListProps) {
+  const t = useT()
   if (activities.length === 0) {
-    return <EmptyState compact kind="activity" title="No activity yet." />
+    return <EmptyState compact kind="activity" title={t("No activity yet.")} />
   }
 
   return (
@@ -43,13 +47,13 @@ export function ActivityList({
                     href={`/contacts/${activity.contact.id}`}
                     className="ml-1 text-muted-foreground hover:underline"
                   >
-                    with {personName(activity.contact)}
+                    {t("with")} {personName(activity.contact)}
                   </Link>
                 ) : null}
               </div>
               {canDelete ? (
                 <ConfirmDeleteButton
-                  title="Delete activity?"
+                  title={t("Delete activity?")}
                   action={deleteActivity.bind(null, activity.id, {
                     contactId: activity.contact_id,
                     dealId: activity.deal_id,
@@ -61,7 +65,7 @@ export function ActivityList({
               compact ? (
                 <details className="text-sm text-muted-foreground">
                   <summary className="w-fit cursor-pointer rounded-sm text-xs outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-                    Read details
+                    {t("Read details")}
                   </summary>
                   <p className="mt-2 wrap-break-word whitespace-pre-line">{activity.body}</p>
                 </details>
@@ -70,7 +74,7 @@ export function ActivityList({
               )
             ) : null}
             <p className="text-xs text-muted-foreground">
-              {formatRelative(activity.occurred_at)}
+              {formatRelative(activity.occurred_at, t.locale)}
               {activity.created_by ? ` · ${activity.created_by.full_name}` : ""}
             </p>
           </div>

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import type { ActionResult } from "@/lib/action-result"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { type LeadRoutingValues, leadRoutingSchema } from "../schemas"
 
@@ -20,6 +21,7 @@ export function LeadRoutingForm({
   settings: LeadRoutingValues
   save: (values: LeadRoutingValues) => Promise<ActionResult<unknown>>
 }) {
+  const t = useT()
   const [pending, start] = useTransition()
   const form = useForm<LeadRoutingValues>({
     resolver: zodResolver(leadRoutingSchema),
@@ -30,9 +32,9 @@ export function LeadRoutingForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Lead routing</CardTitle>
+        <CardTitle>{t("Lead routing")}</CardTitle>
         <CardDescription>
-          Distribute new integration leads that arrive without an owner.
+          {t("Distribute new integration leads that arrive without an owner.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -57,10 +59,12 @@ export function LeadRoutingForm({
                 />
               )}
             />
-            <FieldLabel htmlFor="lead-routing-enabled">Round robin</FieldLabel>
+            <FieldLabel htmlFor="lead-routing-enabled">{t("Round robin")}</FieldLabel>
           </Field>
           <Field className="w-fit" data-invalid={!!hoursError}>
-            <FieldLabel htmlFor="lead-response-hours">First response target (hours)</FieldLabel>
+            <FieldLabel htmlFor="lead-response-hours">
+              {t("First response target (hours)")}
+            </FieldLabel>
             <Input
               id="lead-response-hours"
               type="number"
@@ -73,7 +77,7 @@ export function LeadRoutingForm({
             <FieldError errors={[hoursError]} />
           </Field>
           <Button type="submit" disabled={pending}>
-            {pending ? <Spinner /> : null} Save
+            {pending ? <Spinner /> : null} {t("Save")}
           </Button>
         </form>
       </CardContent>

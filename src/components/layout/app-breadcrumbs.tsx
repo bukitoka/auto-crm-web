@@ -11,10 +11,12 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import { useT } from "@/lib/i18n/client"
 import { segmentLabels } from "./nav-items"
 
 /** Breadcrumbs derived from the URL; unknown segments (ids) show as "Details". */
 export function AppBreadcrumbs() {
+  const t = useT()
   const segments = usePathname().split("/").filter(Boolean)
 
   return (
@@ -22,7 +24,7 @@ export function AppBreadcrumbs() {
       <BreadcrumbList>
         {segments.map((segment, index) => {
           const href = `/${segments.slice(0, index + 1).join("/")}`
-          const label = segmentLabels[segment] ?? "Details"
+          const label = t(segmentLabels[segment] ?? "Details")
           const isLast = index === segments.length - 1
           return (
             <Fragment key={href}>

@@ -4,6 +4,7 @@ import { FileText, ImageIcon, Mail, UploadCloud, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { CAPTURE_ACCEPT } from "@/lib/constants"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 
 type CaptureDropzoneProps = {
@@ -26,6 +27,7 @@ function FileIcon({ file }: { file: File }) {
 
 /** Pasting (⌘/Ctrl+V) is handled by the surrounding dialog, not here. */
 export function CaptureDropzone({ file, onFileChange, disabled }: CaptureDropzoneProps) {
+  const t = useT()
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
@@ -60,7 +62,7 @@ export function CaptureDropzone({ file, onFileChange, disabled }: CaptureDropzon
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Remove file"
+          aria-label={t("Remove file")}
           disabled={disabled}
           onClick={() => onFileChange(null)}
         >
@@ -72,7 +74,7 @@ export function CaptureDropzone({ file, onFileChange, disabled }: CaptureDropzon
 
   return (
     <section
-      aria-label="Drop a file here"
+      aria-label={t("Drop a file here")}
       onDragOver={(event) => {
         event.preventDefault()
         setIsDragging(true)
@@ -92,9 +94,9 @@ export function CaptureDropzone({ file, onFileChange, disabled }: CaptureDropzon
       <span className="flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
         <UploadCloud className="size-5" />
       </span>
-      <p className="text-sm font-medium">Drop a file, or paste a screenshot</p>
+      <p className="text-sm font-medium">{t("Drop a file, or paste a screenshot")}</p>
       <p className="text-xs text-muted-foreground">
-        Business card photo, screenshot, PDF, Word, email (.eml) or text file · up to 5 MB
+        {t("Business card photo, screenshot, PDF, Word, email (.eml) or text file · up to 5 MB")}
       </p>
       <Button
         type="button"
@@ -103,7 +105,7 @@ export function CaptureDropzone({ file, onFileChange, disabled }: CaptureDropzon
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
       >
-        Browse files
+        {t("Browse files")}
       </Button>
       <input
         ref={inputRef}
@@ -111,7 +113,7 @@ export function CaptureDropzone({ file, onFileChange, disabled }: CaptureDropzon
         accept={CAPTURE_ACCEPT}
         className="sr-only"
         tabIndex={-1}
-        aria-label="Upload a file to capture"
+        aria-label={t("Upload a file to capture")}
         onChange={(event) => {
           const chosen = event.target.files?.[0]
           event.target.value = ""
