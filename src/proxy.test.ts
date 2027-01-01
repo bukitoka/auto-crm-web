@@ -112,3 +112,29 @@ describe("proxy", () => {
     })
   })
 })
+
+describe("chat widget", () => {
+  const visit = (path: string) => proxy(new NextRequest(`http://localhost:3000${path}`))
+
+  it("is public and framed only by the websites listed in Settings", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ allowed_domains: ["shop.example.com", "localhost:5500"] })),
+    )
+
+    const response = await visit(`/widget?site=${"a".repeat(24)}`)
+
+    expect(response.headers.get("location")).toBeNull()
+    expect(response.headers.get("content-security-policy")).toContain(
+      "frame-ancestors 'self' https://shop.example.com http://localhost:5500",
+    )
+    vi.unstubAllGlobals()
+  })
+
+  it("allows no other website for an unknown key, and serves the snippet to anyone", async () => {
+    const response = await visit("/widget?site=nope")
+
+    expect(response.headers.get("content-security-policy")).toMatch(/frame-ancestors 'self'$/)
+    expect((await visit("/widget.js")).headers.get("location")).toBeNull()
+  })
+})

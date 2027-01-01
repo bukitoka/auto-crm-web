@@ -8,22 +8,31 @@ import { SIDEBAR_DEFAULT_WIDTH, SidebarInset, SidebarProvider } from "@/componen
 import { getChangelog } from "@/features/about/changelog"
 import { listConversations } from "@/features/assistant/api"
 import { getCurrentUser } from "@/features/auth/api"
+import type { ChatConversation } from "@/features/chat/types"
 import { canWriteCrm } from "@/features/users/roles"
 import { apiFetch } from "@/lib/api-client"
 import { getApiVersion, webVersion } from "@/lib/app-version"
 
 export default async function DashboardLayout({ children }: LayoutProps<"/">) {
-  const [user, cookieStore, recentChats, apiVersion, changelog, notices] = await Promise.all([
-    getCurrentUser(),
-    cookies(),
-    // The sidebar's "Recent chats" are optional: never break every page over them.
-    listConversations({ size: 8 })
-      .then((page) => page.items)
-      .catch(() => []),
-    getApiVersion(),
-    getChangelog(),
-    apiFetch<Notice[]>("/dashboard/follow-ups").catch(() => []),
-  ])
+  const [user, cookieStore, recentChats, apiVersion, changelog, followUps, unread] =
+    await Promise.all([
+      getCurrentUser(),
+      cookies(),
+      // The sidebar's "Recent chats" are optional: never break every page over them.
+      listConversations({ size: 8 })
+        .then((page) => page.items)
+        .catch(() => []),
+      getApiVersion(),
+      getChangelog(),
+      apiFetch<Notice[]>("/dashboard/follow-ups").catch(() => []),
+      apiFetch<ChatConversation[]>("/chat/conversations", { query: { unread: true } }).catch(
+        () => [],
+      ),
+    ])
+  const notices: Notice[] = [
+    ...unread.map((chat) => ({ kind: "chat" as const, id: chat.id, title: chat.visitor_name })),
+    ...followUps,
+  ]
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false"
   // Width chosen by dragging the sidebar edge (saved by SidebarRail); clamped by the provider.
   const defaultWidth = Number(cookieStore.get("sidebar_width")?.value) || SIDEBAR_DEFAULT_WIDTH

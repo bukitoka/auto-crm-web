@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useT } from "@/lib/i18n/client"
 
-export type Notice = { kind: "task" | "deal" | "lead"; id: string; title: string }
+export type Notice = { kind: "task" | "deal" | "lead" | "chat"; id: string; title: string }
 
 const KINDS = {
+  chat: { label: "Unread website chat", href: () => "/inbox" },
   task: { label: "Overdue task", href: () => "/follow-ups" },
   deal: { label: "Deal needs a next step", href: (id: string) => `/deals/${id}` },
   lead: { label: "Lead not contacted yet", href: (id: string) => `/contacts/${id}` },

@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/shared/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getCurrentUser } from "@/features/auth/api"
+import { ChatSettingsForm } from "@/features/chat/components/chat-settings"
+import type { ChatSettings } from "@/features/chat/types"
 import { CustomFieldSettings } from "@/features/custom-fields/components/custom-field-settings"
 import type { CustomField } from "@/features/custom-fields/types"
 import { listEmailTemplates } from "@/features/emails/actions"
@@ -65,6 +67,7 @@ function Section({
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const t = await getT()
   const [user, passkeys] = await Promise.all([getCurrentUser(), listPasskeys()])
+  const chat = isSuperAdmin(user) ? await apiFetch<ChatSettings>("/chat/settings") : null
   const templates = isSuperAdmin(user) ? null : await listEmailTemplates()
   const customFields = isSuperAdmin(user) ? await apiFetch<CustomField[]>("/custom-fields") : null
 
@@ -138,6 +141,20 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             </CardContent>
           </Card>
         </Section>
+
+        {chat ? (
+          <Section
+            id="settings-chat"
+            title={t("Live chat")}
+            description={t("A chat button for your website. Messages arrive in the Inbox.")}
+          >
+            <Card>
+              <CardContent>
+                <ChatSettingsForm settings={chat} />
+              </CardContent>
+            </Card>
+          </Section>
+        ) : null}
 
         {customFields ? (
           <Section

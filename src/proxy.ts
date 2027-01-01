@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { AUTH_ROUTES, HOME_PATH, SESSION_COOKIE, sessionCookieOptions } from "@/lib/constants"
+import { contentSecurityPolicy, widgetAncestors } from "@/lib/security-headers"
 
 const API_URL = process.env.API_URL ?? "http://localhost:8000/api/v1"
 
@@ -34,6 +35,27 @@ async function renewSession(response: NextResponse, token: string) {
   return response
 }
 
+/** The public chat widget: no sign-in, and framed only by the websites listed in Settings. */
+async function widgetResponse(request: NextRequest) {
+  const response = NextResponse.next()
+  if (request.method !== "GET") return response
+  const site = request.nextUrl.searchParams.get("site") ?? ""
+  let domains: string[] = []
+  if (/^[a-f0-9]{24}$/.test(site)) {
+    try {
+      const found = await fetch(`${API_URL}/chat/public/${site}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      })
+      if (found.ok) domains = (await found.json()).allowed_domains
+    } catch {
+      // Unreachable API: only we may frame it, and the page says chat is unavailable.
+    }
+  }
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy(widgetAncestors(domains)))
+  return response
+}
+
 /**
  * Optimistic auth check (cookie presence only). The API still validates the
  * JWT on every call; an expired token is handled by `apiFetch`, which redirects to `/logout`.
@@ -44,7 +66,8 @@ export async function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(SESSION_COOKIE)
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route))
 
-  if (pathname.startsWith("/logout")) return NextResponse.next()
+  if (pathname.startsWith("/logout") || pathname === "/widget.js") return NextResponse.next()
+  if (pathname === "/widget") return widgetResponse(request)
 
   if (!hasSession && !isAuthRoute) {
     const url = new URL("/login", request.url)

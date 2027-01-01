@@ -37,6 +37,7 @@ type ApiFetchOptions = {
   /** JSON-serialisable value, or `FormData` for file uploads (sent as multipart). */
   body?: unknown
   query?: Record<string, QueryValue>
+  headers?: Record<string, string>
   /** Send the session JWT (default true). Set false for login and setup. */
   auth?: boolean
 }
@@ -72,12 +73,13 @@ function messageFromDetail(detail: unknown, fallback: string): string {
  * user through `/logout` (which clears the cookie) back to the login page.
  */
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { method = "GET", body, query, auth = true } = options
+  const { method = "GET", body, query, auth = true, headers: extra } = options
 
   const isFormData = body instanceof FormData
   const headers: Record<string, string> = {
     Accept: "application/json",
     ...(await visitorHeaders()),
+    ...extra,
   }
   // For FormData, fetch sets the multipart Content-Type (with its boundary) itself.
   if (body !== undefined && !isFormData) headers["Content-Type"] = "application/json"
