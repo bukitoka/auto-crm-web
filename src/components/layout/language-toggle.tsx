@@ -21,7 +21,10 @@ const languages = [
 function Flag({ country }: { country: "GB" | "ID" }) {
   const Svg = flags[country]
   return (
-    <span aria-hidden className="flex h-3.5 w-5 shrink-0 overflow-hidden rounded-[3px] bg-muted">
+    <span
+      aria-hidden
+      className="flex h-3.5 w-5 shrink-0 overflow-hidden rounded-[3px] [&_svg]:size-full!"
+    >
       {Svg ? <Svg title="" /> : null}
     </span>
   )
@@ -35,7 +38,7 @@ export function LanguageToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={t("Change language")}>
+        <Button variant="ghost" size="icon" aria-label={t("Change language")}>
           <Flag country={current.country} />
         </Button>
       </DropdownMenuTrigger>
