@@ -18,7 +18,7 @@ import { ACTIVITY_TYPES } from "../types"
 
 const typeOptions = ACTIVITY_TYPES.map((type) => ({
   value: type,
-  label: type[0].toUpperCase() + type.slice(1),
+  label: type === "whatsapp" ? "WhatsApp" : type[0].toUpperCase() + type.slice(1),
 }))
 
 export function AddActivityForm({ contactId, dealId }: { contactId?: string; dealId?: string }) {

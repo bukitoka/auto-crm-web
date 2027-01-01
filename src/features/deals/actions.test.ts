@@ -34,6 +34,7 @@ describe("createDeal", () => {
         contact_id: null,
         company_id: null,
         expected_close_date: null,
+        lost_reason: null,
       },
     })
     expect(revalidatePath).toHaveBeenCalledWith("/deals")
@@ -83,7 +84,7 @@ describe("updateDeal", () => {
     expect(result).toEqual({ ok: true, data: moved })
     expect(apiFetchMock).toHaveBeenNthCalledWith(2, "/deals/deal-1/stage", {
       method: "PATCH",
-      body: { stage_id: "stage-2" },
+      body: { stage_id: "stage-2", lost_reason: null },
     })
   })
 

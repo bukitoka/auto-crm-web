@@ -35,6 +35,8 @@ const appVersion = isRelease ? new Date().toISOString().slice(0, 10).replaceAll(
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Dockerfile asks for a self-contained server; Vercel builds the usual way.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   env: {
     NEXT_PUBLIC_APP_VERSION: appVersion,
     NEXT_PUBLIC_GIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "",

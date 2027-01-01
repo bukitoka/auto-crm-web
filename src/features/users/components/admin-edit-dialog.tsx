@@ -13,7 +13,11 @@ import { type AdminEditValues, adminEditSchema } from "../schemas"
 import type { User } from "../types"
 
 function valuesOf(user: User): AdminEditValues {
-  return { full_name: user.full_name, email: user.email }
+  return {
+    full_name: user.full_name,
+    email: user.email,
+    monthly_target: user.monthly_target ? String(user.monthly_target) : "",
+  }
 }
 
 export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactNode }) {
@@ -64,6 +68,14 @@ export function AdminEditDialog({ user, trigger }: { user: User; trigger: ReactN
             label={t("Email")}
             type="email"
             autoComplete="off"
+          />
+          <TextField
+            control={control}
+            name="monthly_target"
+            label={t("Monthly sales target")}
+            description={t("Value to win each month. Leave empty for no target.")}
+            inputMode="decimal"
+            guard="amount"
           />
         </FieldGroup>
       </form>

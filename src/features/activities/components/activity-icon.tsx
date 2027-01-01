@@ -1,4 +1,11 @@
-import { CalendarClock, type LucideIcon, Mail, Phone, StickyNote } from "lucide-react"
+import {
+  CalendarClock,
+  type LucideIcon,
+  Mail,
+  MessageCircle,
+  Phone,
+  StickyNote,
+} from "lucide-react"
 import { activitySeries, series } from "@/lib/series"
 import { cn } from "@/lib/utils"
 import type { ActivityType } from "../types"
@@ -8,6 +15,7 @@ const icons: Record<ActivityType, LucideIcon> = {
   call: Phone,
   email: Mail,
   meeting: CalendarClock,
+  whatsapp: MessageCircle,
 }
 
 export function ActivityIcon({ type }: { type: ActivityType }) {

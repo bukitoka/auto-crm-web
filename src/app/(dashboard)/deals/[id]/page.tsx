@@ -19,13 +19,17 @@ import { ActivityList } from "@/features/activities/components/activity-list"
 import { AddActivityForm } from "@/features/activities/components/add-activity-form"
 import { TimelineSummary } from "@/features/ai/components/timeline-summary"
 import { getCurrentUser } from "@/features/auth/api"
+import { BillingCard } from "@/features/billing/components/billing-card"
 import { listCompanyOptions } from "@/features/companies/api"
 import { listContactOptions } from "@/features/contacts/api"
+import { CustomFieldsCard } from "@/features/custom-fields/components/custom-fields-card"
 import { deleteDeal } from "@/features/deals/actions"
 import { getDeal, listStages } from "@/features/deals/api"
 import { DealFormDialog } from "@/features/deals/components/deal-form-dialog"
 import { DealStageBadge } from "@/features/deals/components/deal-stage-badge"
 import { MoveStageSelect } from "@/features/deals/components/move-stage-select"
+import { lostReasonLabel } from "@/features/deals/lost-reasons"
+import { withPipelineNames } from "@/features/deals/pipelines"
 import { ComposeEmailDialog } from "@/features/emails/components/compose-email-dialog"
 import { listTasks } from "@/features/tasks/api"
 import { TaskFormDialog } from "@/features/tasks/components/task-form-dialog"
@@ -104,7 +108,7 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
                 />
                 <DealFormDialog
                   deal={deal}
-                  stages={stages}
+                  stages={withPipelineNames(stages)}
                   companies={companies}
                   contacts={contacts}
                   trigger={
@@ -137,7 +141,7 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
                 <MoveStageSelect
                   dealId={deal.id}
                   stageId={deal.stage_id}
-                  stages={stages}
+                  stages={withPipelineNames(stages)}
                   readOnly={readOnly}
                 />
               </div>
@@ -167,8 +171,14 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
               {deal.closed_at ? (
                 <Detail label={t("Closed")}>{formatDate(deal.closed_at, t.locale)}</Detail>
               ) : null}
+              {deal.stage.is_lost ? (
+                <Detail label={t("Lost reason")}>
+                  {t(lostReasonLabel(deal.lost_reason ?? null))}
+                </Detail>
+              ) : null}
             </CardContent>
           </Card>
+          <CustomFieldsCard entity="deal" recordId={deal.id} readOnly={readOnly} />
           <Card>
             <CardHeader>
               <CardTitle>{t("Tasks")}</CardTitle>
@@ -206,6 +216,12 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
             <ActivityList activities={activities.items} canDelete={!readOnly} />
           </CardContent>
         </Card>
+        <BillingCard
+          dealId={deal.id}
+          dealTitle={deal.title}
+          dealValue={Number(deal.value)}
+          readOnly={readOnly}
+        />
       </div>
     </>
   )

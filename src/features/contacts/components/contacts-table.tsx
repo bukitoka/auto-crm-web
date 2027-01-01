@@ -2,11 +2,13 @@
 
 import { Pencil } from "lucide-react"
 import Link from "next/link"
+import { BulkBar } from "@/components/shared/bulk-bar"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import { SortableHeader } from "@/components/shared/sortable-header"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Table,
   TableBody,
@@ -17,10 +19,12 @@ import {
 } from "@/components/ui/table"
 import { AiScoreBadge } from "@/features/ai/components/ai-score-badge"
 import type { CompanyRef } from "@/features/companies/types"
+import { useSelection } from "@/hooks/use-selection"
 import { formatDate, formatDateTime, personName } from "@/lib/format"
 import { useT } from "@/lib/i18n/client"
 import { deleteContact } from "../actions"
 import type { Contact } from "../types"
+import { ContactBulkActions } from "./contact-bulk-actions"
 import { ContactFormDialog } from "./contact-form-dialog"
 import { ContactStatusBadge } from "./contact-status-badge"
 
@@ -32,6 +36,7 @@ type ContactsTableProps = {
 
 export function ContactsTable({ contacts, companies, readOnly = false }: ContactsTableProps) {
   const t = useT()
+  const selection = useSelection(contacts.map((row) => row.id))
   if (contacts.length === 0) {
     return (
       <EmptyState
@@ -48,9 +53,21 @@ export function ContactsTable({ contacts, companies, readOnly = false }: Contact
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card">
+      <BulkBar count={selection.selected.length} onClear={selection.clear}>
+        <ContactBulkActions ids={selection.selected} onDone={selection.clear} />
+      </BulkBar>
       <Table>
         <TableHeader>
           <TableRow>
+            {readOnly ? null : (
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label={t("Select all contacts")}
+                  checked={selection.all === true ? true : selection.all ? "indeterminate" : false}
+                  onCheckedChange={selection.toggleAll}
+                />
+              </TableHead>
+            )}
             <SortableHeader field="name">{t("Name")}</SortableHeader>
             <SortableHeader field="company" className="hidden md:table-cell">
               {t("Company")}
@@ -72,7 +89,19 @@ export function ContactsTable({ contacts, companies, readOnly = false }: Contact
         </TableHeader>
         <TableBody>
           {contacts.map((contact) => (
-            <TableRow key={contact.id}>
+            <TableRow
+              key={contact.id}
+              data-state={selection.has(contact.id) ? "selected" : undefined}
+            >
+              {readOnly ? null : (
+                <TableCell>
+                  <Checkbox
+                    aria-label={t("Select {name}", { name: personName(contact) })}
+                    checked={selection.has(contact.id)}
+                    onCheckedChange={() => selection.toggle(contact.id)}
+                  />
+                </TableCell>
+              )}
               <TableCell>
                 <div className="flex items-center gap-3">
                   <EntityAvatar name={personName(contact)} src={contact.avatar_url} />

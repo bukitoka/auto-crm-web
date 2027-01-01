@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n/client"
 import { formatPhone } from "@/lib/phone"
 import { removeContactAvatar, uploadContactAvatar } from "../actions"
 import type { Contact } from "../types"
+import { WhatsAppButton } from "./whatsapp-button"
 
 function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
@@ -59,6 +60,9 @@ export function ContactProfileCard({
             <span className="text-muted-foreground">{t("No phone")}</span>
           )}
         </Row>
+        {!readOnly && contact.phone ? (
+          <WhatsAppButton contactId={contact.id} name={personName(contact)} phone={contact.phone} />
+        ) : null}
         <Row icon={<Building2 />}>
           {contact.company ? (
             <Link href={`/companies/${contact.company.id}`} className="hover:underline">

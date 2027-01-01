@@ -17,6 +17,8 @@ type Delivery = {
   delivered: boolean
   status_code: number | null
   error: string | null
+  /** When it is retried automatically. */
+  next_attempt_at: string | null
   updated_at: string
 }
 
@@ -55,6 +57,11 @@ export async function DeliveryHistory() {
                       count: item.attempts,
                     })}
                     {item.error ? ` · ${item.error}` : ""}
+                    {item.error && item.next_attempt_at
+                      ? ` · ${t("next retry {time}", {
+                          time: formatDateTime(item.next_attempt_at, t.locale),
+                        })}`
+                      : ""}
                   </p>
                 </div>
                 <Badge

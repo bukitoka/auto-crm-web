@@ -5,6 +5,7 @@ import { Send } from "lucide-react"
 import { useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { AiEye } from "@/components/shared/ai-eye"
+import { ComboboxSelect } from "@/components/shared/combobox-select"
 import { FormDialog } from "@/components/shared/form-dialog"
 import { SelectField, TextareaField, TextField } from "@/components/shared/form-fields"
 import { Button } from "@/components/ui/button"
@@ -16,8 +17,9 @@ import type { DealRef } from "@/features/deals/types"
 import { useT } from "@/lib/i18n/client"
 import { enumOptions, toOptions } from "@/lib/options"
 import { toastResult } from "@/lib/toast-result"
-import { sendEmail } from "../actions"
+import { listEmailTemplates, sendEmail } from "../actions"
 import { type ComposeEmailValues, composeEmailSchema } from "../schemas"
+import { type EmailTemplate, fillTemplate } from "../templates"
 
 /** Someone to write to. `email: null` = known to have no address; `undefined` = not loaded. */
 export type EmailRecipient = { id: string; name: string; email?: string | null }
@@ -43,6 +45,7 @@ export function ComposeEmailDialog({
   const [open, setOpen] = useState(false)
   const [showWriter, setShowWriter] = useState(false)
   const [hasDraft, setHasDraft] = useState(false)
+  const [templates, setTemplates] = useState<EmailTemplate[]>([])
   const [isSending, startSending] = useTransition()
   const [isWriting, startWriting] = useTransition()
   const { control, handleSubmit, reset, setValue, setError, getValues } =
@@ -56,6 +59,20 @@ export function ComposeEmailDialog({
   })
   const to = useWatch({ control, name: "contact_id" })
   const recipient = recipients.find((r) => r.id === to)
+
+  async function handleOpenChange(next: boolean) {
+    setOpen(next)
+    if (!next) return
+    const result = await listEmailTemplates()
+    if (result.ok) setTemplates(result.data)
+  }
+
+  function applyTemplate(id: string) {
+    const template = templates.find((item) => item.id === id)
+    if (!template) return
+    setValue("subject", fillTemplate(template.subject, recipient?.name), { shouldValidate: true })
+    setValue("body", fillTemplate(template.body, recipient?.name), { shouldValidate: true })
+  }
 
   function write(values: WriteValues) {
     if (!to) {
@@ -90,7 +107,7 @@ export function ComposeEmailDialog({
   return (
     <FormDialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       trigger={
         <Button variant="outline">
           <Send />
@@ -127,6 +144,16 @@ export function ComposeEmailDialog({
               />
             ) : null}
           </div>
+
+          {templates.length > 0 ? (
+            <ComboboxSelect
+              options={templates.map(({ id, name }) => ({ value: id, label: name }))}
+              value=""
+              onChange={applyTemplate}
+              placeholder="Start from a template…"
+              aria-label={t("Email template")}
+            />
+          ) : null}
 
           {showWriter ? (
             <div className="space-y-4 rounded-md border bg-muted/40 p-4">

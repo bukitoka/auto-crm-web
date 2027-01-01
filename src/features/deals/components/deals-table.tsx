@@ -1,9 +1,11 @@
 "use client"
 
 import Link from "next/link"
+import { BulkBar } from "@/components/shared/bulk-bar"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { SortableHeader } from "@/components/shared/sortable-header"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Table,
   TableBody,
@@ -12,14 +14,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useSelection } from "@/hooks/use-selection"
 import { formatCurrency, formatDate, formatDateTime, personName } from "@/lib/format"
 import { useT } from "@/lib/i18n/client"
 import { deleteDeal } from "../actions"
-import type { Deal } from "../types"
+import type { Deal, PipelineStage } from "../types"
+import { DealBulkActions } from "./deal-bulk-actions"
 import { DealStageBadge } from "./deal-stage-badge"
 
-export function DealsTable({ deals, readOnly = false }: { deals: Deal[]; readOnly?: boolean }) {
+export function DealsTable({
+  deals,
+  stages = [],
+  readOnly = false,
+}: {
+  deals: Deal[]
+  stages?: PipelineStage[]
+  readOnly?: boolean
+}) {
   const t = useT()
+  const selection = useSelection(deals.map((row) => row.id))
   if (deals.length === 0) {
     return (
       <EmptyState
@@ -36,9 +49,21 @@ export function DealsTable({ deals, readOnly = false }: { deals: Deal[]; readOnl
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card">
+      <BulkBar count={selection.selected.length} onClear={selection.clear}>
+        <DealBulkActions ids={selection.selected} stages={stages} onDone={selection.clear} />
+      </BulkBar>
       <Table>
         <TableHeader>
           <TableRow>
+            {readOnly ? null : (
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label={t("Select all deals")}
+                  checked={selection.all === true ? true : selection.all ? "indeterminate" : false}
+                  onCheckedChange={selection.toggleAll}
+                />
+              </TableHead>
+            )}
             <SortableHeader field="title">{t("Deal")}</SortableHeader>
             <SortableHeader field="value" className="text-right">
               {t("Value")}
@@ -61,7 +86,16 @@ export function DealsTable({ deals, readOnly = false }: { deals: Deal[]; readOnl
         </TableHeader>
         <TableBody>
           {deals.map((deal) => (
-            <TableRow key={deal.id}>
+            <TableRow key={deal.id} data-state={selection.has(deal.id) ? "selected" : undefined}>
+              {readOnly ? null : (
+                <TableCell>
+                  <Checkbox
+                    aria-label={t("Select {name}", { name: deal.title })}
+                    checked={selection.has(deal.id)}
+                    onCheckedChange={() => selection.toggle(deal.id)}
+                  />
+                </TableCell>
+              )}
               <TableCell>
                 <Link href={`/deals/${deal.id}`} className="font-medium hover:underline">
                   {deal.title}

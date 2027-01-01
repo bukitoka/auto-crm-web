@@ -9,15 +9,18 @@ import { Button } from "@/components/ui/button"
 import { getCurrentUser } from "@/features/auth/api"
 import { listCompanyOptions } from "@/features/companies/api"
 import { listContactOptions } from "@/features/contacts/api"
-import { dealsQueryFromParams, listDeals, listStages } from "@/features/deals/api"
+import { dealsQueryFromParams, listDeals, listPipelines, listStages } from "@/features/deals/api"
 import { DealFormDialog } from "@/features/deals/components/deal-form-dialog"
 import { DealsCanvas } from "@/features/deals/components/deals-canvas"
 import { DealsTable } from "@/features/deals/components/deals-table"
 import { DealsViewToggle } from "@/features/deals/components/deals-view-toggle"
 import { PipelineEditor } from "@/features/deals/components/pipeline-editor"
+import { PipelineSwitcher } from "@/features/deals/components/pipeline-switcher"
+import { withPipelineNames } from "@/features/deals/pipelines"
 import { canManageWorkspace, canWriteCrm } from "@/features/users/roles"
 import { getT } from "@/lib/i18n/server"
 import { toOptions } from "@/lib/options"
+import { getParam } from "@/lib/search-params"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT()
@@ -29,13 +32,17 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
   const params = await searchParams
   const { view, filters } = dealsQueryFromParams(params)
 
-  const [user, deals, stages, companies, contacts] = await Promise.all([
+  const pipelines = await listPipelines()
+  const pipeline =
+    pipelines.find((item) => item.id === getParam(params, "pipeline")) ?? pipelines[0]
+  const [user, deals, allStages, companies, contacts] = await Promise.all([
     getCurrentUser(),
-    listDeals(filters),
+    listDeals({ ...filters, pipeline_id: pipeline?.id }),
     listStages(),
     listCompanyOptions(),
     listContactOptions(),
   ])
+  const stages = allStages.filter((stage) => stage.pipeline_id === pipeline?.id)
   const readOnly = !canWriteCrm(user)
   const canEditPipeline = view === "board" && canManageWorkspace(user)
 
@@ -48,7 +55,8 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
         actions={
           readOnly ? null : (
             <DealFormDialog
-              stages={stages}
+              stages={withPipelineNames(allStages)}
+              initialValues={{ stage_id: stages[0]?.id }}
               companies={companies}
               contacts={contacts}
               trigger={
@@ -63,6 +71,11 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
       />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <SearchInput placeholder={t("Search deals…")} />
+        <PipelineSwitcher
+          pipelines={pipelines}
+          currentId={pipeline?.id ?? ""}
+          canManage={canManageWorkspace(user)}
+        />
         {view === "table" ? (
           <ParamSelect
             param="stage_id"
@@ -95,7 +108,7 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
         </>
       ) : (
         <>
-          <DealsTable deals={deals.items} readOnly={readOnly} />
+          <DealsTable deals={deals.items} stages={stages} readOnly={readOnly} />
           <PaginationBar
             pathname="/deals"
             searchParams={params}

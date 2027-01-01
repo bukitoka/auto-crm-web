@@ -110,7 +110,7 @@ export function PipelineEditor({ stages }: { stages: PipelineStage[] }) {
           </div>
         </ScrollArea>
         <SheetFooter className="border-t">
-          <AddStageForm />
+          <AddStageForm pipelineId={stages[0]?.pipeline_id} />
         </SheetFooter>
       </SheetContent>
     </Sheet>

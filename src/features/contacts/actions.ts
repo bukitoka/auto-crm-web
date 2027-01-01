@@ -43,6 +43,22 @@ export async function deleteContact(id: string): Promise<ActionResult> {
   return result
 }
 
+export type ContactBulkChange =
+  | { action: "delete" }
+  | { action: "set_status"; status: string }
+  | { action: "add_tag"; tag: string }
+
+export async function bulkContacts(
+  ids: string[],
+  change: ContactBulkChange,
+): Promise<ActionResult<{ count: number }>> {
+  const result = await runAction(() =>
+    apiFetch<{ count: number }>("/contacts/bulk", { method: "POST", body: { ids, ...change } }),
+  )
+  if (result.ok) revalidatePath("/contacts")
+  return result
+}
+
 function revalidateContact(id: string) {
   revalidatePath("/contacts")
   revalidatePath(`/contacts/${id}`)

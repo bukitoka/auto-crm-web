@@ -8,7 +8,14 @@ export const adminCreateSchema = z.object({
 })
 export type AdminCreateValues = z.infer<typeof adminCreateSchema>
 
-export const adminEditSchema = adminCreateSchema.pick({ full_name: true, email: true })
+export const adminEditSchema = adminCreateSchema.pick({ full_name: true, email: true }).extend({
+  /** Empty removes the target. */
+  monthly_target: z
+    .string()
+    .trim()
+    .regex(/^(\d{1,12}(\.\d{1,2})?)?$/, "Enter an amount")
+    .optional(),
+})
 export type AdminEditValues = z.infer<typeof adminEditSchema>
 
 export const adminPasswordSchema = adminCreateSchema.pick({ password: true })

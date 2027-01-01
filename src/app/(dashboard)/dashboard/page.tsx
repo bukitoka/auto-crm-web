@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   CalendarRange,
+  CircleX,
   Grid3x3,
   HandCoins,
   History,
@@ -11,6 +12,7 @@ import {
   type LucideIcon,
   MessagesSquare,
   Scale,
+  Target,
   TrendingUp,
   Trophy,
   UserPlus,
@@ -44,6 +46,7 @@ import { KpiCards } from "@/features/dashboard/components/kpi-cards"
 import { PeriodPicker } from "@/features/dashboard/components/period-picker"
 import { PipelineChart } from "@/features/dashboard/components/pipeline-chart"
 import { PrioritySplit } from "@/features/dashboard/components/priority-split"
+import { TargetProgress } from "@/features/dashboard/components/target-progress"
 import { TeamLeaderboard } from "@/features/dashboard/components/team-leaderboard"
 import {
   ForecastChart,
@@ -52,6 +55,7 @@ import {
   RevenueChart,
 } from "@/features/dashboard/components/trend-charts"
 import { parsePeriod, todayUtc } from "@/features/dashboard/period"
+import { lostReasonLabel } from "@/features/deals/lost-reasons"
 import { TaskList } from "@/features/tasks/components/task-list"
 import { canViewTeam } from "@/features/users/roles"
 import { formatCurrency, formatDateRange } from "@/lib/format"
@@ -148,6 +152,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     ...row,
     previous: earlierActivities.get(summary.activities_by_type[i].type) ?? 0,
   }))
+  const lostNow = new Map(summary.lost_reasons.map((row) => [row.reason, row.count]))
+  const lostBefore = new Map(previous.lost_reasons.map((row) => [row.reason, row.count]))
+  const lostRows = [...new Set([...lostNow.keys(), ...lostBefore.keys()])].map((reason) => ({
+    name: t(lostReasonLabel(reason)),
+    count: lostNow.get(reason) ?? 0,
+    previous: lostBefore.get(reason) ?? 0,
+  }))
   const sum = (rows: { count: number }[]) => rows.reduce((total, row) => total + row.count, 0)
 
   return (
@@ -186,6 +197,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           )}
         </p>
       </section>
+
+      {summary.targets.length > 0 ? (
+        <DashboardCard
+          icon={Target}
+          title={t("Monthly target")}
+          description={t("Won this month against the target")}
+        >
+          <TargetProgress targets={summary.targets} />
+        </DashboardCard>
+      ) : null}
 
       <div className="dashboard-enter grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <Card className="min-w-0">
@@ -309,6 +330,20 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               data={summary.trends}
               previous={previous.trends}
               unit={summary.trend_unit}
+            />
+          </DashboardCard>
+          <DashboardCard
+            icon={CircleX}
+            title={t("Why deals are lost")}
+            description={t("Reasons given for deals lost in this period")}
+            className="lg:col-span-2"
+          >
+            <CountBarChart
+              data={lostRows}
+              label={t("This period")}
+              previousLabel={t("Previous period")}
+              color="var(--chart-2)"
+              emptyText={t("No deals lost in this period or the one before.")}
             />
           </DashboardCard>
         </div>

@@ -4,7 +4,43 @@ import { revalidatePath } from "next/cache"
 import type { Activity } from "@/features/activities/types"
 import { type ActionResult, parseInput, runAction } from "@/lib/action-result"
 import { apiFetch } from "@/lib/api-client"
-import { type SendEmailValues, sendEmailSchema } from "./schemas"
+import {
+  type EmailTemplateValues,
+  emailTemplateSchema,
+  type SendEmailValues,
+  sendEmailSchema,
+} from "./schemas"
+import type { EmailTemplate } from "./templates"
+
+export async function listEmailTemplates(): Promise<ActionResult<EmailTemplate[]>> {
+  return runAction(() => apiFetch<EmailTemplate[]>("/emails/templates"))
+}
+
+/** Create a template, or replace the one with `id`. */
+export async function saveEmailTemplate(
+  id: string | null,
+  values: EmailTemplateValues,
+): Promise<ActionResult<EmailTemplate>> {
+  const parsed = parseInput(emailTemplateSchema, values)
+  if (!parsed.ok) return parsed
+
+  const result = await runAction(() =>
+    apiFetch<EmailTemplate>(id ? `/emails/templates/${id}` : "/emails/templates", {
+      method: id ? "PUT" : "POST",
+      body: parsed.data,
+    }),
+  )
+  if (result.ok) revalidatePath("/settings")
+  return result
+}
+
+export async function deleteEmailTemplate(id: string): Promise<ActionResult> {
+  const result = await runAction(() =>
+    apiFetch<void>(`/emails/templates/${id}`, { method: "DELETE" }),
+  )
+  if (result.ok) revalidatePath("/settings")
+  return result
+}
 
 /**
  * Email a contact through the API (sent through Brevo). Replies go to

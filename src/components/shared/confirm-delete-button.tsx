@@ -71,7 +71,7 @@ export function ConfirmDeleteButton({
         ) : (
           <Button variant="destructive">
             {triggerLabel === "Delete" ? <Trash2 /> : null}
-            {triggerLabel}
+            {t(triggerLabel)}
           </Button>
         )}
       </AlertDialogTrigger>
@@ -85,7 +85,7 @@ export function ConfirmDeleteButton({
           <AlertDialogCancel disabled={isPending}>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={handleConfirm} disabled={isPending}>
             {isPending ? <Spinner /> : null}
-            {confirmLabel}
+            {t(confirmLabel)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

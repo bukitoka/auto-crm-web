@@ -2,7 +2,7 @@ import type { ContactRef } from "@/features/contacts/types"
 import type { DealRef } from "@/features/deals/types"
 import type { UserRef } from "@/features/users/types"
 
-export const ACTIVITY_TYPES = ["note", "call", "email", "meeting"] as const
+export const ACTIVITY_TYPES = ["note", "call", "email", "meeting", "whatsapp"] as const
 export type ActivityType = (typeof ACTIVITY_TYPES)[number]
 
 export type Activity = {

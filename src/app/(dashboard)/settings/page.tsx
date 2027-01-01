@@ -5,6 +5,10 @@ import { PageHeader } from "@/components/shared/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getCurrentUser } from "@/features/auth/api"
+import { CustomFieldSettings } from "@/features/custom-fields/components/custom-field-settings"
+import type { CustomField } from "@/features/custom-fields/types"
+import { listEmailTemplates } from "@/features/emails/actions"
+import { EmailTemplates } from "@/features/emails/components/email-templates"
 import { listPasskeys } from "@/features/passkeys/api"
 import { PasskeySettings } from "@/features/passkeys/components/passkey-settings"
 import { PasswordForm, ProfileForm } from "@/features/settings/components/account-forms"
@@ -12,6 +16,7 @@ import { ThemeSettings } from "@/features/settings/components/theme-settings"
 import { WorkspaceSync } from "@/features/settings/components/workspace-sync"
 import { removeMyAvatar, uploadMyAvatar } from "@/features/users/actions"
 import { isSuperAdmin, roleLabel } from "@/features/users/roles"
+import { apiFetch } from "@/lib/api-client"
 import { formatDate } from "@/lib/format"
 import { getT } from "@/lib/i18n/server"
 
@@ -60,6 +65,8 @@ function Section({
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const t = await getT()
   const [user, passkeys] = await Promise.all([getCurrentUser(), listPasskeys()])
+  const templates = isSuperAdmin(user) ? null : await listEmailTemplates()
+  const customFields = isSuperAdmin(user) ? await apiFetch<CustomField[]>("/custom-fields") : null
 
   return (
     <>
@@ -131,6 +138,34 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             </CardContent>
           </Card>
         </Section>
+
+        {customFields ? (
+          <Section
+            id="settings-fields"
+            title={t("Custom fields")}
+            description={t("Extra details your team tracks on records.")}
+          >
+            <Card>
+              <CardContent>
+                <CustomFieldSettings fields={customFields} />
+              </CardContent>
+            </Card>
+          </Section>
+        ) : null}
+
+        {templates?.ok ? (
+          <Section
+            id="settings-templates"
+            title={t("Email templates")}
+            description={t("Emails you write often.")}
+          >
+            <Card>
+              <CardContent>
+                <EmailTemplates templates={templates.data} />
+              </CardContent>
+            </Card>
+          </Section>
+        ) : null}
 
         {!isSuperAdmin(user) ? (
           <Section

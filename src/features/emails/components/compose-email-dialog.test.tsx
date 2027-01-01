@@ -6,13 +6,30 @@ import { renderWithUser } from "@/test/render"
 import { sendEmail } from "../actions"
 import { ComposeEmailDialog } from "./compose-email-dialog"
 
-vi.mock("../actions", () => ({ sendEmail: vi.fn() }))
+vi.mock("../actions", () => ({
+  sendEmail: vi.fn(),
+  listEmailTemplates: vi.fn(async () => ({
+    ok: true,
+    data: [{ id: "t1", name: "Intro", subject: "Hi {first_name}", body: "Dear {name}" }],
+  })),
+}))
 vi.mock("@/features/ai/actions", () => ({ draftEmail: vi.fn() }))
 
 const jane = { id: "contact-1", name: "Jane Doe", email: "jane@acme.com" }
 const props = { recipients: [jane], contactId: jane.id, deals: [] }
 
 describe("ComposeEmailDialog", () => {
+  it("fills a template with the recipient's name", async () => {
+    const { user } = renderWithUser(<ComposeEmailDialog {...props} />)
+
+    await user.click(screen.getByRole("button", { name: "Send email" }))
+    await user.click(await screen.findByRole("combobox", { name: "Email template" }))
+    await user.click(screen.getByRole("option", { name: "Intro" }))
+
+    expect(screen.getByLabelText("Subject")).toHaveValue("Hi Jane")
+    expect(screen.getByLabelText("Message")).toHaveValue("Dear Jane Doe")
+  })
+
   it("validates, sends, confirms and closes", async () => {
     vi.mocked(sendEmail).mockResolvedValue({ ok: true, data: {} as never })
     const { user } = renderWithUser(<ComposeEmailDialog {...props} />)

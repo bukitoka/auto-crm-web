@@ -60,6 +60,8 @@ export function makeContact(overrides: Partial<Contact> = {}): Contact {
 export function makeStage(overrides: Partial<PipelineStage> = {}): PipelineStage {
   return {
     id: "stage-1",
+    pipeline_id: "pipeline-1",
+    pipeline_name: "Sales",
     name: "Lead",
     position: 1,
     probability: 10,
@@ -159,6 +161,8 @@ export function makeDashboardSummary(overrides: Partial<DashboardSummary> = {}):
     trends: [],
     forecast: [],
     activity_by_day: [],
+    targets: [],
+    lost_reasons: [],
     open_tasks_by_priority: [],
     previous: {
       won_value: 0,
@@ -169,6 +173,7 @@ export function makeDashboardSummary(overrides: Partial<DashboardSummary> = {}):
       average_deal_size: null,
       activities_by_type: [],
       trends: [],
+      lost_reasons: [],
     },
     ...overrides,
   }

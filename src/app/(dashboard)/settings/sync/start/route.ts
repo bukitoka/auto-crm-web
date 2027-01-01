@@ -7,10 +7,14 @@ export async function GET(request: Request) {
     .enum(["google", "microsoft"])
     .safeParse(new URL(request.url).searchParams.get("provider"))
   if (!provider.success) return new Response("Unknown sync provider", { status: 404 })
+  const keep = new URL(request.url).searchParams.get("keep") === "true"
   try {
-    const { url } = await apiFetch<{ url: string }>(`/workspace-sync/${provider.data}/start`, {
-      method: "POST",
-    })
+    const { url } = await apiFetch<{ url: string }>(
+      `/workspace-sync/${provider.data}/start${keep ? "?keep=true" : ""}`,
+      {
+        method: "POST",
+      },
+    )
     return NextResponse.redirect(url)
   } catch (error) {
     if (!(error instanceof ApiError)) throw error

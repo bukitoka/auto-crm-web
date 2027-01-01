@@ -1,5 +1,6 @@
 import type { Activity, ActivityType } from "@/features/activities/types"
 import type { ContactStatus } from "@/features/contacts/types"
+import type { LostReason } from "@/features/deals/lost-reasons"
 import type { Deal } from "@/features/deals/types"
 import type { Task, TaskPriority } from "@/features/tasks/types"
 import type { UserRef } from "@/features/users/types"
@@ -32,6 +33,10 @@ export type TrendBucket = {
   new_deals: number
 }
 
+export type LostReasonCount = { reason: LostReason | null; count: number; total_value: number }
+
+export type SalesTarget = { user: UserRef; target: number; won: number }
+
 export type TrendUnit = "day" | "week" | "month"
 
 export type MonthForecast = { month: string; deal_count: number; total_value: number }
@@ -56,6 +61,7 @@ export type PreviousPeriod = {
   activities_by_type: { type: ActivityType; count: number }[]
   /** Bucket for bucket beside the summary's `trends`. */
   trends: TrendBucket[]
+  lost_reasons: LostReasonCount[]
 }
 
 /** Period figures cover `period.current` (UTC days); the rest are as of now. */
@@ -89,5 +95,9 @@ export type DashboardSummary = {
   /** Every day of the period, oldest first. */
   activity_by_day: DayCount[]
   open_tasks_by_priority: PriorityCount[]
+  /** Deals lost in the period, most frequent first. */
+  lost_reasons: LostReasonCount[]
+  /** This calendar month, for admins who have a target. */
+  targets: SalesTarget[]
   previous: PreviousPeriod
 }

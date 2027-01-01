@@ -25,9 +25,11 @@ import { getContact } from "@/features/contacts/api"
 import { ContactFormDialog } from "@/features/contacts/components/contact-form-dialog"
 import { ContactProfileCard } from "@/features/contacts/components/contact-profile-card"
 import { ContactStatusBadge } from "@/features/contacts/components/contact-status-badge"
+import { CustomFieldsCard } from "@/features/custom-fields/components/custom-fields-card"
 import { listDeals, listStages } from "@/features/deals/api"
 import { DealFormDialog } from "@/features/deals/components/deal-form-dialog"
 import { DealList } from "@/features/deals/components/deal-list"
+import { withPipelineNames } from "@/features/deals/pipelines"
 import { ComposeEmailDialog } from "@/features/emails/components/compose-email-dialog"
 import { listTasks } from "@/features/tasks/api"
 import { TaskFormDialog } from "@/features/tasks/components/task-form-dialog"
@@ -125,6 +127,7 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6">
           <ContactProfileCard contact={contact} readOnly={readOnly} />
+          <CustomFieldsCard entity="contact" recordId={contact.id} readOnly={readOnly} />
           <AiScoreCard
             contactId={contact.id}
             score={contact.ai_score}
@@ -152,7 +155,7 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
                 {readOnly ? null : (
                   <CardAction>
                     <DealFormDialog
-                      stages={stages}
+                      stages={withPipelineNames(stages)}
                       companies={companies}
                       contacts={[
                         {

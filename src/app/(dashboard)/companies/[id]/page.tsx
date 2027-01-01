@@ -16,6 +16,7 @@ import { getCompany } from "@/features/companies/api"
 import { CompanyFormDialog } from "@/features/companies/components/company-form-dialog"
 import { listContacts } from "@/features/contacts/api"
 import { ContactStatusBadge } from "@/features/contacts/components/contact-status-badge"
+import { CustomFieldsCard } from "@/features/custom-fields/components/custom-fields-card"
 import { listDeals } from "@/features/deals/api"
 import { DealList } from "@/features/deals/components/deal-list"
 import { canWriteCrm } from "@/features/users/roles"
@@ -143,6 +144,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
             ) : null}
           </CardContent>
         </Card>
+        <CustomFieldsCard entity="company" recordId={company.id} readOnly={readOnly} />
         <Card>
           <CardHeader>
             <CardTitle>{t("Contacts ({total})", { total: contacts.total })}</CardTitle>
