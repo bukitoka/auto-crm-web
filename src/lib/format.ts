@@ -45,6 +45,19 @@ export function formatDate(value: string | null | undefined, locale: Locale = "e
   return format(parseISO(value), locale === "id" ? "d MMM yyyy" : "MMM d, yyyy", dateLocale(locale))
 }
 
+/** "Dec 17 – Dec 31, 2026"; the first year is written only when it differs. */
+export function formatDateRange(
+  { start, end }: { start: string; end: string },
+  locale: Locale = "en",
+) {
+  if (start === end) return formatDate(start, locale)
+  const first =
+    start.slice(0, 4) === end.slice(0, 4)
+      ? format(parseISO(start), locale === "id" ? "d MMM" : "MMM d", dateLocale(locale))
+      : formatDate(start, locale)
+  return `${first} – ${formatDate(end, locale)}`
+}
+
 export function formatDateTime(value: string | null | undefined, locale: Locale = "en") {
   if (!value) return translate(locale, "Not set")
   const pattern = locale === "id" ? "d MMM yyyy · HH.mm" : "MMM d, yyyy · HH:mm"

@@ -3,6 +3,7 @@
 import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 import type { DayCount } from "../types"
+import { Delta } from "./comparison"
 
 // One hue, light to strong.
 const levels = ["bg-muted", "bg-primary/30", "bg-primary/55", "bg-primary/75", "bg-primary"]
@@ -15,7 +16,13 @@ const dayLabel = (day: string, locale: string) =>
   })
 
 /** Activity per day, one column per week (Monday on top). */
-export function ActivityHeatmap({ data }: { data: DayCount[] }) {
+export function ActivityHeatmap({
+  data,
+  previousTotal,
+}: {
+  data: DayCount[]
+  previousTotal: number
+}) {
   const t = useT()
   const plural = (count: number) =>
     t(count === 1 ? "{count} activity" : "{count} activities", { count })
@@ -25,20 +32,25 @@ export function ActivityHeatmap({ data }: { data: DayCount[] }) {
     (best, d) => (d.count > (best?.count ?? 0) ? d : best),
     undefined,
   )
+  // More than half a year of weeks needs tighter columns.
+  const gap = data.length > 182 ? "gap-0.5" : "gap-1"
   // Blank cells so the first day lands on its weekday.
   const offset = data.length ? (new Date(`${data[0].day}T00:00:00Z`).getUTCDay() + 6) % 7 : 0
   const summary = busiest
-    ? t("{total} in the last 12 weeks. Busiest day: {day} with {count}.", {
+    ? t("{total} in this period. Busiest day: {day} with {count}.", {
         total: plural(total),
         day: dayLabel(busiest.day, t.locale),
         count: busiest.count,
       })
-    : t("No activity logged in the last 12 weeks.")
+    : t("No activity logged in this period.")
 
   return (
     <div className="space-y-3">
+      <div className="space-y-1">
+        <Delta label={plural(total)} current={total} previous={previousTotal} />
+      </div>
       <div role="img" aria-label={summary} className="flex gap-2">
-        <div aria-hidden className="grid grid-rows-7 gap-1 text-xs text-muted-foreground">
+        <div aria-hidden className={cn("grid grid-rows-7 text-xs text-muted-foreground", gap)}>
           {["Mon", "", "Wed", "", "Fri", "", "Sun"].map((name, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list with repeated blanks.
             <span key={i} className="flex items-center leading-none">
@@ -46,7 +58,7 @@ export function ActivityHeatmap({ data }: { data: DayCount[] }) {
             </span>
           ))}
         </div>
-        <div className="grid min-w-0 flex-1 grid-flow-col grid-rows-7 gap-1">
+        <div className={cn("grid min-w-0 flex-1 grid-flow-col grid-rows-7", gap)}>
           {Array.from({ length: offset }, (_, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: identical blank cells.
             <span key={i} />

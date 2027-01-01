@@ -14,6 +14,7 @@ import { useT } from "@/lib/i18n/client"
 import type { SeriesName } from "@/lib/series"
 import { cn } from "@/lib/utils"
 import type { DashboardSummary } from "../types"
+import { Delta, type ValueKind } from "./comparison"
 
 // Calm fills with white text: four cards side by side should neither glare nor look heavy.
 const fills = {
@@ -31,10 +32,13 @@ type Kpi = {
   icon: LucideIcon
   tone: keyof typeof fills
   href: string
+  /** Left out for figures that only exist as of now. */
+  change?: { current: number | null; previous: number | null; kind: ValueKind }
 }
 
 export function KpiCards({ summary }: { summary: DashboardSummary }) {
   const t = useT()
+  const { previous } = summary
   const kpis: Kpi[] = [
     {
       label: "Open pipeline",
@@ -46,32 +50,47 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
       href: "/deals",
     },
     {
-      label: "Won this month",
-      value: formatCompactCurrency(summary.won_this_month_value),
-      exactValue: formatCurrency(summary.won_this_month_value),
-      detail: t("{won} won · {lost} lost this month", {
-        won: summary.deals_won_this_month,
-        lost: summary.deals_lost_this_month,
+      label: "Won",
+      value: formatCompactCurrency(summary.won_value),
+      exactValue: formatCurrency(summary.won_value),
+      detail: t("{won} won · {lost} lost", {
+        won: summary.deals_won,
+        lost: summary.deals_lost,
       }),
       icon: Trophy,
       tone: "emerald",
       href: "/deals?view=table",
+      change: {
+        current: Number(summary.won_value),
+        previous: previous.won_value,
+        kind: "money",
+      },
     },
     {
       label: "Win rate",
       value: summary.win_rate === null ? "No data yet" : `${Math.round(summary.win_rate * 100)}%`,
-      detail: "Of closed deals, last 90 days",
+      detail: "Of closed deals",
       icon: Percent,
       tone: "violet",
       href: "/deals?view=table",
+      change: {
+        current: summary.win_rate,
+        previous: previous.win_rate,
+        kind: "rate",
+      },
     },
     {
       label: "New leads",
-      value: String(summary.new_leads_this_month),
-      detail: "Added this month",
+      value: String(summary.new_leads),
+      detail: "Added in this period",
       icon: UserRoundPlus,
       tone: "orange",
       href: "/contacts?status=lead",
+      change: {
+        current: summary.new_leads,
+        previous: previous.new_leads,
+        kind: "count",
+      },
     },
   ]
 
@@ -103,6 +122,7 @@ export function KpiCards({ summary }: { summary: DashboardSummary }) {
             {kpi.value}
           </p>
           <p className="mt-1.5 text-xs opacity-90">{t(kpi.detail)}</p>
+          {kpi.change ? <Delta {...kpi.change} onTile className="mt-2" /> : null}
         </Link>
       ))}
     </div>

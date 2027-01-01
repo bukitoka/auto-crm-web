@@ -4,6 +4,7 @@ import { AssistantHome, type TodaySnapshot } from "@/features/assistant/componen
 import { AssistantShell } from "@/features/assistant/components/assistant-shell"
 import { getCurrentUser } from "@/features/auth/api"
 import { getDashboardSummary } from "@/features/dashboard/api"
+import { thisMonth, todayUtc } from "@/features/dashboard/period"
 import { formatCompactCurrency } from "@/lib/format"
 import { getT } from "@/lib/i18n/server"
 import { getParam } from "@/lib/search-params"
@@ -26,13 +27,13 @@ export default async function AssistantPage({ searchParams }: PageProps<"/assist
   const [user, summary] = await Promise.all([
     getCurrentUser(),
     // The snapshot is a nice-to-have: the page still works if it fails.
-    getDashboardSummary().catch(() => null),
+    getDashboardSummary(thisMonth(todayUtc())).catch(() => null),
   ])
   const snapshot: TodaySnapshot | null = summary
     ? {
         overdueTasks: summary.overdue_tasks,
         openPipeline: formatCompactCurrency(summary.open_pipeline_value),
-        newLeads: summary.new_leads_this_month,
+        newLeads: summary.new_leads,
       }
     : null
 

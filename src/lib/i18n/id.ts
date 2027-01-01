@@ -43,7 +43,6 @@ export const id: Record<string, string> = {
   "Add stage": "Tambah tahap",
   Added: "Ditambahkan",
   "Added before Won and Lost.": "Ditaruh sebelum Menang dan Kalah.",
-  "Added this month": "Ditambah bulan ini",
   "Admin activated": "Admin udah diaktifkan",
   "Admin created": "Admin udah dibuat",
   "Admin deactivated": "Admin udah dinonaktifkan",
@@ -96,8 +95,6 @@ export const id: Record<string, string> = {
   "Call back about pricing": "Telepon balik soal harga",
   "Call prep": "Persiapan telepon",
   "Call prep · {name}": "Persiapan telepon · {name}",
-  "Calls, emails, notes, and meetings over the last 30 days":
-    "Telepon, email, catatan, dan meeting 30 hari terakhir",
   Cancel: "Batal",
   "Capture anything: a business card photo, a screenshot, a PDF or Word file, an email, or pasted text. AI pulls out the contact details for you to review.":
     "Masukin apa aja: foto kartu nama, screenshot, file PDF atau Word, email, atau teks tempelan. AI ambil detail kontaknya buat kamu cek.",
@@ -156,7 +153,6 @@ export const id: Record<string, string> = {
   Contacts: "Kontak",
   "Contacts ({total})": "Kontak ({total})",
   "Contacts and activity": "Kontak dan aktivitas",
-  "Contacts and deals added each month": "Kontak dan deal baru tiap bulan",
   "Contacts and deals stay, but lose the link to this company.":
     "Kontak dan deal tetap ada, cuma nggak terhubung lagi ke perusahaan ini.",
   "Contacts by status": "Kontak per status",
@@ -210,7 +206,6 @@ export const id: Record<string, string> = {
   "Deal updated": "Deal udah diperbarui",
   Deals: "Deal",
   "Deals ({total})": "Deal ({total})",
-  "Deals closed each month": "Deal yang tutup tiap bulan",
   "Deals closing soon without a scheduled next step":
     "Deal yang segera tutup tapi belum ada langkah lanjutan",
   "Deals expected to close in the next 30 days": "Deal yang diperkirakan tutup 30 hari ke depan",
@@ -415,8 +410,6 @@ export const id: Record<string, string> = {
   "Next month": "Bulan depan",
   "Next page": "Halaman berikutnya",
   "No activity logged for this contact.": "Belum ada aktivitas buat kontak ini.",
-  "No activity logged in the last 12 weeks.": "Belum ada aktivitas 12 minggu terakhir.",
-  "No activity logged in the last 30 days.": "Belum ada aktivitas 30 hari terakhir.",
   "No activity yet.": "Belum ada aktivitas.",
   "No admin has added deals yet.": "Belum ada admin yang nambah deal.",
   "No admin has added tasks yet.": "Belum ada admin yang nambah tugas.",
@@ -424,7 +417,6 @@ export const id: Record<string, string> = {
   "No archived chats": "Belum ada obrolan diarsipkan",
   "No chats match": "Nggak ada obrolan yang cocok",
   "No chats yet": "Belum ada obrolan",
-  "No closed deals in the last 6 months.": "Belum ada deal yang tutup 6 bulan terakhir.",
   "No commit stamp": "Tanpa cap commit",
   "No companies found": "Perusahaan nggak ketemu",
   "No company": "Tanpa perusahaan",
@@ -446,8 +438,6 @@ export const id: Record<string, string> = {
   "No matches.": "Nggak ada yang cocok.",
   "No matching documents.": "Nggak ada dokumen yang cocok.",
   "No matching records found.": "Nggak ada data yang cocok.",
-  "No new contacts or deals in the last 6 months.":
-    "Belum ada kontak atau deal baru 6 bulan terakhir.",
   "No open deals expected to close in the next 30 days.":
     "Nggak ada deal terbuka yang diperkirakan tutup 30 hari ke depan.",
   "No open deals have an expected close date in the next 6 months.":
@@ -464,8 +454,6 @@ export const id: Record<string, string> = {
   "No team results yet. Wins and open work will appear here.":
     "Belum ada hasil tim. Deal menang dan kerjaan terbuka bakal muncul di sini.",
   "No webhook deliveries yet.": "Belum ada pengiriman webhook.",
-  "No wins in the last 90 days": "Belum ada yang menang 90 hari terakhir",
-  "No won deals in the last 6 months.": "Belum ada deal menang 6 bulan terakhir.",
   "Not scored yet": "Belum dinilai",
   "Not set": "Belum diisi",
   Note: "Catatan",
@@ -475,7 +463,6 @@ export const id: Record<string, string> = {
     "Belum ada agenda. Yuk rencanain follow-up dari halaman tugas.",
   "Nothing to review here.": "Nggak ada yang perlu dicek di sini.",
   Now: "Sekarang",
-  "Of closed deals, last 90 days": "Dari deal yang tutup, 90 hari terakhir",
   "One of lead, prospect, customer, churned. Blank means lead.":
     "Salah satu dari lead, prospect, customer, churned. Kosong berarti lead.",
   "Only the record owner can merge duplicates.": "Cuma pemilik data yang bisa gabungin duplikat.",
@@ -711,7 +698,6 @@ export const id: Record<string, string> = {
     "Baris judul belum ada kolom wajib: {names}. Benerin filenya terus pilih lagi ya.",
   "The kept record takes priority when details conflict. Linked records and files move to it.":
     "Data yang dipertahankan jadi acuan kalau ada yang beda. Data dan file terhubung ikut pindah ke sana.",
-  "The last 12 weeks": "12 minggu terakhir",
   "The page you are looking for does not exist or was moved or removed.":
     "Halaman yang kamu cari nggak ada, udah dipindah, atau dihapus.",
   "They can log in and work on their records again.": "Mereka bisa login dan ngurus datanya lagi.",
@@ -775,7 +761,6 @@ export const id: Record<string, string> = {
   "Usually an n8n Webhook node's production URL.": "Biasanya URL produksi node Webhook n8n.",
   Value: "Nilai",
   "Value of deals still in play": "Nilai deal yang masih jalan",
-  "Value of deals won, last 6 months": "Nilai deal menang, 6 bulan terakhir",
   Versions: "Versi",
   "Very weak": "Lemah banget",
   "View all": "Lihat semua",
@@ -809,11 +794,8 @@ export const id: Record<string, string> = {
   "Who to call first": "Telepon siapa dulu",
   "Win probability (%)": "Peluang menang (%)",
   "Win rate": "Tingkat kemenangan",
-  "Wins this month, open pipeline, and outstanding tasks":
-    "Deal menang bulan ini, pipeline berjalan, dan tugas belum beres",
   Won: "Menang",
   "Won and lost": "Menang dan kalah",
-  "Won this month": "Menang bulan ini",
   "Work laptop": "Laptop kantor",
   "Working on it…": "Lagi dikerjain…",
   Workspace: "Ruang kerja",
@@ -887,12 +869,55 @@ export const id: Record<string, string> = {
   "{newLeads} new {value1} this month": "{newLeads} {value1} baru bulan ini",
   "{openPipeline} open pipeline": "{openPipeline} pipeline berjalan",
   "{overdueTasks} overdue {value1}": "{overdueTasks} {value1} telat",
-  "{total} in the last 12 weeks. Busiest day: {day} with {count}.":
-    "{total} dalam 12 minggu terakhir. Hari tersibuk: {day} dengan {count}.",
   "{value0} on {value1}": "{value0} pada {value1}",
-  "{won} won · {lost} lost this month": "{won} menang · {lost} kalah bulan ini",
-  "· Last 90 days": "· 90 hari terakhir",
   "· {message_count} messages": "· {message_count} pesan",
   "“{title}” and its messages will be removed. Records the assistant created stay in the CRM.":
     "“{title}” dan pesannya bakal dihapus. Data yang dibuat asisten tetap ada di CRM.",
+  "No earlier data": "Belum ada data sebelumnya",
+  "Nothing to compare": "Nggak ada yang bisa dibandingin",
+  "No change": "Nggak berubah",
+  "Up from zero": "Naik dari nol",
+  "{value} pts": "{value} poin",
+  "vs {value}": "dibanding {value}",
+  "{current} vs {previous}": "{current} dibanding {previous}",
+  "Last 30 days": "30 hari terakhir",
+  "Thin faded bars: {label}": "Batang tipis yang pudar: {label}",
+  "{won} won · {lost} lost": "{won} menang · {lost} kalah",
+  "Of closed deals": "Dari deal yang udah tutup",
+  "Added in this period": "Ditambah di periode ini",
+  "No wins in this period": "Belum ada yang menang di periode ini",
+  "Value of deals won in this period": "Nilai deal yang menang di periode ini",
+  "Deals closed in this period": "Deal yang tutup di periode ini",
+  "Contacts and deals added in this period": "Kontak dan deal yang ditambah di periode ini",
+  "Calls, emails, notes, and meetings in this period":
+    "Telepon, email, catatan, dan meeting di periode ini",
+  "Each day of this period": "Tiap hari di periode ini",
+  "Wins in this period, open pipeline, and outstanding tasks":
+    "Deal menang di periode ini, pipeline terbuka, dan tugas yang belum kelar",
+  "{total} in this period. Busiest day: {day} with {count}.":
+    "{total} di periode ini. Hari paling rame: {day}, {count}.",
+  "No activity logged in this period.": "Belum ada aktivitas di periode ini.",
+  "Dates are UTC. Open pipeline, stages, statuses, tasks and forecasts always show today and have no comparison.":
+    "Tanggal pakai UTC. Pipeline terbuka, tahap, status, tugas, dan perkiraan selalu nampilin kondisi hari ini dan nggak dibandingin.",
+  "No won deals in this period or the one before.":
+    "Belum ada deal menang di periode ini atau sebelumnya.",
+  "No closed deals in this period or the one before.":
+    "Belum ada deal yang tutup di periode ini atau sebelumnya.",
+  "No new contacts or deals in this period or the one before.":
+    "Belum ada kontak atau deal baru di periode ini atau sebelumnya.",
+  "No activity logged in this period or the one before.":
+    "Belum ada aktivitas di periode ini atau sebelumnya.",
+  "Won, previous period": "Menang, periode sebelumnya",
+  "Lost, previous period": "Kalah, periode sebelumnya",
+  "Contacts, previous period": "Kontak, periode sebelumnya",
+  "Deals, previous period": "Deal, periode sebelumnya",
+  "This period": "Periode ini",
+  "Previous period": "Periode sebelumnya",
+  "Choose period: {dates}": "Pilih periode: {dates}",
+  "Show this period": "Tampilkan periode ini",
+  "Last 7 days": "7 hari terakhir",
+  "Last 90 days": "90 hari terakhir",
+  "This month": "Bulan ini",
+  "Last 6 months": "6 bulan terakhir",
+  "Last 12 months": "12 bulan terakhir",
 }
