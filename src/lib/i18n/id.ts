@@ -199,6 +199,7 @@ export const id: Record<string, string> = {
   Created: "Dibuat",
   Currency: "Mata uang",
   "Current password": "Kata sandi sekarang",
+  "Daily AI limit reached. Try again later": "Jatah AI hari ini udah habis. Coba lagi nanti ya",
   Dark: "Gelap",
   Date: "Tanggal",
   Deactivate: "Nonaktifkan",
