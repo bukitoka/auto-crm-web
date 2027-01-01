@@ -138,3 +138,27 @@ describe("chat widget", () => {
     expect((await visit("/widget.js")).headers.get("location")).toBeNull()
   })
 })
+
+describe("chat widget without the API", () => {
+  const visit = (path: string, method = "GET") =>
+    proxy(new NextRequest(`http://localhost:3000${path}`, { method }))
+
+  it("stays framable by us only when the API is down or refuses", async () => {
+    for (const answer of [
+      () => Promise.reject(new Error("down")),
+      () => Promise.resolve(new Response(null, { status: 404 })),
+    ]) {
+      vi.stubGlobal("fetch", vi.fn(answer))
+      const response = await visit(`/widget?site=${"b".repeat(24)}`)
+      expect(response.headers.get("content-security-policy")).toMatch(/frame-ancestors 'self'$/)
+    }
+    vi.unstubAllGlobals()
+  })
+
+  it("leaves the widget's own form posts alone", async () => {
+    const response = await visit("/widget?site=x", "POST")
+
+    expect(response.headers.get("content-security-policy")).toBeNull()
+    expect((await visit("/widget")).headers.get("content-security-policy")).toContain("'self'")
+  })
+})
