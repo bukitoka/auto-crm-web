@@ -1,3 +1,5 @@
+"use client"
+
 import { Pencil } from "lucide-react"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -12,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { deleteWebhook } from "../actions"
 import type { WebhookSubscription } from "../types"
 import { WebhookActiveSwitch } from "./webhook-active-switch"
@@ -23,12 +26,13 @@ type WebhooksTableProps = {
 }
 
 export function WebhooksTable({ webhooks, events }: WebhooksTableProps) {
+  const t = useT()
   if (webhooks.length === 0) {
     return (
       <EmptyState
         kind="webhook"
-        title="No subscriptions yet"
-        description="Create one to send CRM events to an n8n workflow."
+        title={t("No subscriptions yet")}
+        description={t("Create one to send CRM events to an n8n workflow.")}
       />
     )
   }
@@ -38,12 +42,12 @@ export function WebhooksTable({ webhooks, events }: WebhooksTableProps) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Event</TableHead>
-            <TableHead>Target URL</TableHead>
-            <TableHead className="hidden md:table-cell">Created</TableHead>
-            <TableHead>Active</TableHead>
+            <TableHead>{t("Event")}</TableHead>
+            <TableHead>{t("Target URL")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("Created")}</TableHead>
+            <TableHead>{t("Active")}</TableHead>
             <TableHead className="w-24">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -59,7 +63,7 @@ export function WebhooksTable({ webhooks, events }: WebhooksTableProps) {
                 {webhook.target_url}
               </TableCell>
               <TableCell className="hidden text-muted-foreground md:table-cell">
-                {formatDate(webhook.created_at)}
+                {formatDate(webhook.created_at, t.locale)}
               </TableCell>
               <TableCell>
                 <WebhookActiveSwitch id={webhook.id} isActive={webhook.is_active} />
@@ -70,14 +74,14 @@ export function WebhooksTable({ webhooks, events }: WebhooksTableProps) {
                     webhook={webhook}
                     events={events}
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label="Edit subscription">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Edit subscription")}>
                         <Pencil />
                       </Button>
                     }
                   />
                   <ConfirmDeleteButton
-                    title="Delete subscription?"
-                    description="n8n will stop receiving this event."
+                    title={t("Delete subscription?")}
+                    description={t("n8n will stop receiving this event.")}
                     action={deleteWebhook.bind(null, webhook.id)}
                   />
                 </div>

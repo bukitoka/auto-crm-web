@@ -7,12 +7,14 @@ import { FormDialog } from "@/components/shared/form-dialog"
 import { TextField } from "@/components/shared/form-fields"
 import { PasswordStrength } from "@/components/shared/password-strength"
 import { FieldGroup } from "@/components/ui/field"
+import { useT } from "@/lib/i18n/client"
 import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 import { createAdmin } from "../actions"
 import { type AdminCreateValues, adminCreateSchema, emptyAdminForm } from "../schemas"
 
 export function AdminFormDialog({ trigger }: { trigger: ReactNode }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
   const { control, handleSubmit, reset, setError } = useForm<AdminCreateValues>({
@@ -41,10 +43,12 @@ export function AdminFormDialog({ trigger }: { trigger: ReactNode }) {
       open={open}
       onOpenChange={setOpen}
       trigger={trigger}
-      title="New admin"
-      description="Share the password with them directly. They can change it in Settings once they log in."
+      title={t("New admin")}
+      description={t(
+        "Share the password with them directly. They can change it in Settings once they log in.",
+      )}
       formId="admin-form"
-      submitLabel="Create admin"
+      submitLabel={t("Create admin")}
       isPending={isPending}
     >
       <form id="admin-form" onSubmit={handleSubmit(onSubmit)}>
@@ -53,18 +57,24 @@ export function AdminFormDialog({ trigger }: { trigger: ReactNode }) {
             control={control}
             name="full_name"
             guard="name"
-            label="Full name"
+            label={t("Full name")}
             autoComplete="off"
             autoFocus
           />
-          <TextField control={control} name="email" label="Email" type="email" autoComplete="off" />
+          <TextField
+            control={control}
+            name="email"
+            label={t("Email")}
+            type="email"
+            autoComplete="off"
+          />
           <TextField
             control={control}
             name="password"
-            label="Temporary password"
+            label={t("Temporary password")}
             type="password"
             autoComplete="new-password"
-            description="At least 8 characters."
+            description={t("At least 8 characters.")}
           />
           <PasswordStrength password={password} about={[email, fullName]} />
         </FieldGroup>

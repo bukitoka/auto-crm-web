@@ -12,6 +12,7 @@ import {
 import Link from "next/link"
 import { AiEye } from "@/components/shared/ai-eye"
 import { LivelyEye } from "@/components/shared/lively-eye"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 import { actionHref } from "../context"
 import type { AssistantAction, AssistantBlock, ChatMessage } from "../types"
@@ -117,10 +118,11 @@ export function AssistantMessage({
 }
 
 export function AssistantThinking() {
+  const t = useT()
   return (
     <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
       <AiEye face state="thinking" className="size-8" />
-      Working on it…
+      {t("Working on it…")}
     </div>
   )
 }

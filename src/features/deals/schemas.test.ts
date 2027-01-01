@@ -61,6 +61,7 @@ describe("toDealPayload", () => {
       contact_id: null,
       company_id: null,
       expected_close_date: null,
+      lost_reason: null,
     })
   })
 })
@@ -81,6 +82,7 @@ describe("dealToForm", () => {
       contact_id: "contact-1",
       company_id: "",
       expected_close_date: "2026-06-30",
+      lost_reason: "",
     })
   })
 })

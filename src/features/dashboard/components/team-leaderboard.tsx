@@ -1,3 +1,5 @@
+"use client"
+
 import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
 import {
@@ -9,16 +11,19 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatCurrency } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import type { TeamMemberStats } from "../types"
+import { Delta } from "./comparison"
 
-/** Active users ranked by value won this month (the API sorts). */
+/** Active users ranked by value won in the period (the API sorts). */
 export function TeamLeaderboard({ team }: { team: TeamMemberStats[] }) {
+  const t = useT()
   if (team.length === 0) {
     return (
       <EmptyState
         compact
         kind="team"
-        title="No team results yet. Wins and open work will appear here."
+        title={t("No team results yet. Wins and open work will appear here.")}
       />
     )
   }
@@ -27,10 +32,10 @@ export function TeamLeaderboard({ team }: { team: TeamMemberStats[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Owner</TableHead>
-          <TableHead className="text-right">Won this month</TableHead>
-          <TableHead className="text-right">Open deals</TableHead>
-          <TableHead className="text-right">Open tasks</TableHead>
+          <TableHead>{t("Owner")}</TableHead>
+          <TableHead className="text-right">{t("Won")}</TableHead>
+          <TableHead className="text-right">{t("Open deals")}</TableHead>
+          <TableHead className="text-right">{t("Open tasks")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -47,7 +52,13 @@ export function TeamLeaderboard({ team }: { team: TeamMemberStats[] }) {
               </div>
             </TableCell>
             <TableCell className="text-right tabular-nums">
-              {formatCurrency(member.won_this_month_value)}
+              {formatCurrency(member.won_value)}
+              <Delta
+                current={member.won_value}
+                previous={member.previous_won_value}
+                kind="money"
+                className="justify-end"
+              />
             </TableCell>
             <TableCell className="text-right tabular-nums">
               {formatCurrency(member.open_deals_value)}

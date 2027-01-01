@@ -16,12 +16,14 @@ import { getCompany } from "@/features/companies/api"
 import { CompanyFormDialog } from "@/features/companies/components/company-form-dialog"
 import { listContacts } from "@/features/contacts/api"
 import { ContactStatusBadge } from "@/features/contacts/components/contact-status-badge"
+import { CustomFieldsCard } from "@/features/custom-fields/components/custom-fields-card"
 import { listDeals } from "@/features/deals/api"
 import { DealList } from "@/features/deals/components/deal-list"
 import { canWriteCrm } from "@/features/users/roles"
 import { documentsHref } from "@/features/workspace/record-links"
 import { ApiError } from "@/lib/api-client"
 import { formatDate, personName } from "@/lib/format"
+import { getT } from "@/lib/i18n/server"
 
 async function loadCompany(id: string) {
   try {
@@ -50,6 +52,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default async function CompanyDetailPage({ params }: PageProps<"/companies/[id]">) {
+  const t = await getT()
   const { id } = await params
   const [company, user] = await Promise.all([loadCompany(id), getCurrentUser()])
   const readOnly = !canWriteCrm(user)
@@ -71,25 +74,27 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href={documentsHref("company", company.id)}>Documents</Link>
+              <Link href={documentsHref("company", company.id)}>{t("Documents")}</Link>
             </Button>
             {readOnly ? null : (
               <>
                 <Button variant="outline" asChild>
-                  <Link href={`/duplicates?kind=company&id=${company.id}`}>Review duplicates</Link>
+                  <Link href={`/duplicates?kind=company&id=${company.id}`}>
+                    {t("Review duplicates")}
+                  </Link>
                 </Button>
                 <CompanyFormDialog
                   company={company}
                   trigger={
                     <Button variant="outline">
                       <Pencil />
-                      Edit
+                      {t("Edit")}
                     </Button>
                   }
                 />
                 <ConfirmDeleteButton
                   variant="button"
-                  title={`Delete ${company.name}?`}
+                  title={t("Delete {name}?", { name: company.name })}
                   action={deleteCompany.bind(null, company.id)}
                   redirectTo="/companies"
                 />
@@ -101,7 +106,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>About</CardTitle>
+            <CardTitle>{t("About")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <ImageUpload
@@ -114,8 +119,8 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
               readOnly={readOnly}
               className="mb-5"
             />
-            <Detail label="Domain">{company.domain ?? "Not set"}</Detail>
-            <Detail label="Website">
+            <Detail label={t("Domain")}>{company.domain ?? t("Not set")}</Detail>
+            <Detail label={t("Website")}>
               {company.website ? (
                 <a
                   href={company.website}
@@ -124,14 +129,14 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
                   className="inline-flex items-center gap-1 hover:underline"
                 >
                   <Globe className="size-3.5" />
-                  Visit
+                  {t("Visit")}
                 </a>
               ) : (
-                "Not set"
+                t("Not set")
               )}
             </Detail>
-            <Detail label="Owner">{company.owner?.full_name ?? "Not set"}</Detail>
-            <Detail label="Added">{formatDate(company.created_at)}</Detail>
+            <Detail label={t("Owner")}>{company.owner?.full_name ?? t("Not set")}</Detail>
+            <Detail label={t("Added")}>{formatDate(company.created_at, t.locale)}</Detail>
             {company.notes ? (
               <p className="border-t pt-3 text-sm whitespace-pre-line text-muted-foreground">
                 {company.notes}
@@ -139,13 +144,14 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
             ) : null}
           </CardContent>
         </Card>
+        <CustomFieldsCard entity="company" recordId={company.id} readOnly={readOnly} />
         <Card>
           <CardHeader>
-            <CardTitle>Contacts ({contacts.total})</CardTitle>
+            <CardTitle>{t("Contacts ({total})", { total: contacts.total })}</CardTitle>
           </CardHeader>
           <CardContent>
             {contacts.items.length === 0 ? (
-              <EmptyState compact kind="contact" title="No contacts yet." />
+              <EmptyState compact kind="contact" title={t("No contacts yet.")} />
             ) : (
               <ul className="divide-y">
                 {contacts.items.map((contact) => (
@@ -159,7 +165,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
                         {personName(contact)}
                       </Link>
                       <span className="text-xs text-muted-foreground">
-                        {contact.job_title ?? contact.email ?? "Not set"}
+                        {contact.job_title ?? contact.email ?? t("Not set")}
                       </span>
                     </div>
                     <ContactStatusBadge status={contact.status} />
@@ -171,7 +177,7 @@ export default async function CompanyDetailPage({ params }: PageProps<"/companie
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Deals ({deals.total})</CardTitle>
+            <CardTitle>{t("Deals ({total})", { total: deals.total })}</CardTitle>
           </CardHeader>
           <CardContent>
             <DealList deals={deals.items} />

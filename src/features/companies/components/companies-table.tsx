@@ -1,3 +1,5 @@
+"use client"
+
 import { Pencil } from "lucide-react"
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
@@ -14,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate, formatDateTime } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { deleteCompany } from "../actions"
 import type { Company } from "../types"
 import { CompanyFormDialog } from "./company-form-dialog"
@@ -25,15 +28,16 @@ export function CompaniesTable({
   companies: Company[]
   readOnly?: boolean
 }) {
+  const t = useT()
   if (companies.length === 0) {
     return (
       <EmptyState
         kind="company"
-        title="No companies found"
+        title={t("No companies found")}
         description={
           readOnly
-            ? "Try a different search."
-            : "Try a different search, or add your first company."
+            ? t("Try a different search.")
+            : t("Try a different search, or add your first company.")
         }
       />
     )
@@ -44,18 +48,18 @@ export function CompaniesTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <SortableHeader field="name">Name</SortableHeader>
+            <SortableHeader field="name">{t("Name")}</SortableHeader>
             <SortableHeader field="industry" className="hidden md:table-cell">
-              Industry
+              {t("Industry")}
             </SortableHeader>
-            <TableHead className="hidden md:table-cell">Size</TableHead>
-            <TableHead className="hidden lg:table-cell">Owner</TableHead>
+            <TableHead className="hidden md:table-cell">{t("Size")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("Owner")}</TableHead>
             <SortableHeader field="created_at" firstOrder="desc" className="hidden xl:table-cell">
-              Added
+              {t("Added")}
             </SortableHeader>
             {readOnly ? null : (
               <TableHead className="w-24">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             )}
           </TableRow>
@@ -71,21 +75,24 @@ export function CompaniesTable({
                       {company.name}
                     </Link>
                     <div className="text-xs text-muted-foreground">
-                      {company.domain ?? "Not set"}
+                      {company.domain ?? t("Not set")}
                     </div>
                   </div>
                 </div>
               </TableCell>
               <TableCell className="hidden md:table-cell">
-                {company.industry ?? "Not set"}
+                {company.industry ?? t("Not set")}
               </TableCell>
-              <TableCell className="hidden md:table-cell">{company.size ?? "Not set"}</TableCell>
+              <TableCell className="hidden md:table-cell">{company.size ?? t("Not set")}</TableCell>
               <TableCell className="hidden text-muted-foreground lg:table-cell">
-                {company.owner?.full_name ?? "Not set"}
+                {company.owner?.full_name ?? t("Not set")}
               </TableCell>
               <TableCell className="hidden text-muted-foreground xl:table-cell">
-                <time dateTime={company.created_at} title={formatDateTime(company.created_at)}>
-                  {formatDate(company.created_at)}
+                <time
+                  dateTime={company.created_at}
+                  title={formatDateTime(company.created_at, t.locale)}
+                >
+                  {formatDate(company.created_at, t.locale)}
                 </time>
               </TableCell>
               {readOnly ? null : (
@@ -94,14 +101,14 @@ export function CompaniesTable({
                     <CompanyFormDialog
                       company={company}
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label="Edit company">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("Edit company")}>
                           <Pencil />
                         </Button>
                       }
                     />
                     <ConfirmDeleteButton
-                      title={`Delete ${company.name}?`}
-                      description="Contacts and deals stay, but lose the link to this company."
+                      title={t("Delete {name}?", { name: company.name })}
+                      description={t("Contacts and deals stay, but lose the link to this company.")}
                       action={deleteCompany.bind(null, company.id)}
                     />
                   </div>

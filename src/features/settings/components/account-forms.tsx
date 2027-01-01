@@ -16,10 +16,12 @@ import {
   passwordChangeSchema,
   profileSchema,
 } from "@/features/users/schemas"
+import { useT } from "@/lib/i18n/client"
 import { weakPasswordMessage } from "@/lib/password-strength"
 import { toastResult } from "@/lib/toast-result"
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
+  const t = useT()
   const [pending, startTransition] = useTransition()
   const { control, handleSubmit } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -39,20 +41,20 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
           control={control}
           name="full_name"
           guard="name"
-          label="Full name"
+          label={t("Full name")}
           autoComplete="name"
           maxLength={200}
         />
         <Field>
-          <FieldLabel htmlFor="account-email">Sign-in email</FieldLabel>
+          <FieldLabel htmlFor="account-email">{t("Sign-in email")}</FieldLabel>
           <Input id="account-email" type="email" value={email} readOnly />
           <FieldDescription>
-            Contact your workspace super admin to change your sign-in email.
+            {t("Contact your workspace super admin to change your sign-in email.")}
           </FieldDescription>
         </Field>
         <Button type="submit" disabled={pending} className="self-start">
           {pending && <Spinner />}
-          Save name
+          {t("Save name")}
         </Button>
       </FieldGroup>
     </form>
@@ -60,6 +62,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
 }
 
 export function PasswordForm() {
+  const t = useT()
   const [pending, startTransition] = useTransition()
   const { control, handleSubmit, reset, setError } = useForm<PasswordChangeValues>({
     resolver: zodResolver(passwordChangeSchema),
@@ -84,7 +87,7 @@ export function PasswordForm() {
         <TextField
           control={control}
           name="current_password"
-          label="Current password"
+          label={t("Current password")}
           type="password"
           autoComplete="current-password"
           maxLength={128}
@@ -92,8 +95,8 @@ export function PasswordForm() {
         <TextField
           control={control}
           name="password"
-          label="New password"
-          description="At least 8 characters. A few unrelated words work well."
+          label={t("New password")}
+          description={t("At least 8 characters. A few unrelated words work well.")}
           type="password"
           autoComplete="new-password"
           maxLength={128}
@@ -102,14 +105,14 @@ export function PasswordForm() {
         <TextField
           control={control}
           name="confirmation"
-          label="Confirm new password"
+          label={t("Confirm new password")}
           type="password"
           autoComplete="new-password"
           maxLength={128}
         />
         <Button type="submit" disabled={pending} className="self-start">
           {pending && <Spinner />}
-          Change password
+          {t("Change password")}
         </Button>
       </FieldGroup>
     </form>

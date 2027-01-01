@@ -1,6 +1,9 @@
+"use client"
+
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { useT } from "@/lib/i18n/client"
 import type { SearchParams } from "@/lib/types"
 
 type PaginationBarProps = {
@@ -22,22 +25,24 @@ function hrefForPage(pathname: string, searchParams: SearchParams, page: number)
 }
 
 export function PaginationBar({ pathname, searchParams, page, size, total }: PaginationBarProps) {
+  const t = useT()
   const pageCount = Math.max(1, Math.ceil(total / size))
   const from = total === 0 ? 0 : (page - 1) * size + 1
   const to = Math.min(page * size, total)
 
   return (
     <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
-      <span>
-        {from}–{to} of {total}
-      </span>
+      <span>{t("{from}–{to} of {total}", { from, to, total })}</span>
       <div className="flex items-center gap-2">
         <span className="hidden sm:inline">
-          Page {page} of {pageCount}
+          {t("Page {page} of {pageCount}", { page, pageCount })}
         </span>
         <Button variant="outline" size="icon-sm" asChild={page > 1} disabled={page <= 1}>
           {page > 1 ? (
-            <Link href={hrefForPage(pathname, searchParams, page - 1)} aria-label="Previous page">
+            <Link
+              href={hrefForPage(pathname, searchParams, page - 1)}
+              aria-label={t("Previous page")}
+            >
               <ChevronLeft />
             </Link>
           ) : (
@@ -51,7 +56,7 @@ export function PaginationBar({ pathname, searchParams, page, size, total }: Pag
           disabled={page >= pageCount}
         >
           {page < pageCount ? (
-            <Link href={hrefForPage(pathname, searchParams, page + 1)} aria-label="Next page">
+            <Link href={hrefForPage(pathname, searchParams, page + 1)} aria-label={t("Next page")}>
               <ChevronRight />
             </Link>
           ) : (

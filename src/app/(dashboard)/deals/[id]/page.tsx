@@ -19,13 +19,17 @@ import { ActivityList } from "@/features/activities/components/activity-list"
 import { AddActivityForm } from "@/features/activities/components/add-activity-form"
 import { TimelineSummary } from "@/features/ai/components/timeline-summary"
 import { getCurrentUser } from "@/features/auth/api"
+import { BillingCard } from "@/features/billing/components/billing-card"
 import { listCompanyOptions } from "@/features/companies/api"
 import { listContactOptions } from "@/features/contacts/api"
+import { CustomFieldsCard } from "@/features/custom-fields/components/custom-fields-card"
 import { deleteDeal } from "@/features/deals/actions"
 import { getDeal, listStages } from "@/features/deals/api"
 import { DealFormDialog } from "@/features/deals/components/deal-form-dialog"
 import { DealStageBadge } from "@/features/deals/components/deal-stage-badge"
 import { MoveStageSelect } from "@/features/deals/components/move-stage-select"
+import { lostReasonLabel } from "@/features/deals/lost-reasons"
+import { withPipelineNames } from "@/features/deals/pipelines"
 import { ComposeEmailDialog } from "@/features/emails/components/compose-email-dialog"
 import { listTasks } from "@/features/tasks/api"
 import { TaskFormDialog } from "@/features/tasks/components/task-form-dialog"
@@ -34,6 +38,7 @@ import { canWriteCrm } from "@/features/users/roles"
 import { documentsHref } from "@/features/workspace/record-links"
 import { ApiError } from "@/lib/api-client"
 import { formatCurrency, formatDate, personName } from "@/lib/format"
+import { getT } from "@/lib/i18n/server"
 
 async function loadDeal(id: string) {
   try {
@@ -60,6 +65,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default async function DealDetailPage({ params }: PageProps<"/deals/[id]">) {
+  const t = await getT()
   const { id } = await params
   const [deal, user] = await Promise.all([loadDeal(id), getCurrentUser()])
   const readOnly = !canWriteCrm(user)
@@ -85,11 +91,11 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href={documentsHref("deal", deal.id)}>Documents</Link>
+              <Link href={documentsHref("deal", deal.id)}>{t("Documents")}</Link>
             </Button>
             {deal.contact_id ? (
               <Button asChild variant="outline">
-                <Link href={`/contacts/${deal.contact_id}/call-prep`}>Call prep</Link>
+                <Link href={`/contacts/${deal.contact_id}/call-prep`}>{t("Call prep")}</Link>
               </Button>
             ) : null}
             {readOnly ? null : (
@@ -102,19 +108,19 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
                 />
                 <DealFormDialog
                   deal={deal}
-                  stages={stages}
+                  stages={withPipelineNames(stages)}
                   companies={companies}
                   contacts={contacts}
                   trigger={
                     <Button variant="outline">
                       <Pencil />
-                      Edit
+                      {t("Edit")}
                     </Button>
                   }
                 />
                 <ConfirmDeleteButton
                   variant="button"
-                  title={`Delete "${deal.title}"?`}
+                  title={t('Delete "{title}"?', { title: deal.title })}
                   action={deleteDeal.bind(null, deal.id)}
                   redirectTo="/deals"
                 />
@@ -127,45 +133,55 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Details</CardTitle>
+              <CardTitle>{t("Details")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1.5">
-                <span className="text-sm text-muted-foreground">Stage</span>
+                <span className="text-sm text-muted-foreground">{t("Stage")}</span>
                 <MoveStageSelect
                   dealId={deal.id}
                   stageId={deal.stage_id}
-                  stages={stages}
+                  stages={withPipelineNames(stages)}
                   readOnly={readOnly}
                 />
               </div>
-              <Detail label="Value">{formatCurrency(deal.value, deal.currency)}</Detail>
-              <Detail label="Contact">
+              <Detail label={t("Value")}>{formatCurrency(deal.value, deal.currency)}</Detail>
+              <Detail label={t("Contact")}>
                 {deal.contact ? (
                   <Link href={`/contacts/${deal.contact.id}`} className="hover:underline">
                     {personName(deal.contact)}
                   </Link>
                 ) : (
-                  "Not set"
+                  t("Not set")
                 )}
               </Detail>
-              <Detail label="Company">
+              <Detail label={t("Company")}>
                 {deal.company ? (
                   <Link href={`/companies/${deal.company.id}`} className="hover:underline">
                     {deal.company.name}
                   </Link>
                 ) : (
-                  "Not set"
+                  t("Not set")
                 )}
               </Detail>
-              <Detail label="Owner">{deal.owner?.full_name ?? "Not set"}</Detail>
-              <Detail label="Expected close">{formatDate(deal.expected_close_date)}</Detail>
-              {deal.closed_at ? <Detail label="Closed">{formatDate(deal.closed_at)}</Detail> : null}
+              <Detail label={t("Owner")}>{deal.owner?.full_name ?? t("Not set")}</Detail>
+              <Detail label={t("Expected close")}>
+                {formatDate(deal.expected_close_date, t.locale)}
+              </Detail>
+              {deal.closed_at ? (
+                <Detail label={t("Closed")}>{formatDate(deal.closed_at, t.locale)}</Detail>
+              ) : null}
+              {deal.stage.is_lost ? (
+                <Detail label={t("Lost reason")}>
+                  {t(lostReasonLabel(deal.lost_reason ?? null))}
+                </Detail>
+              ) : null}
             </CardContent>
           </Card>
+          <CustomFieldsCard entity="deal" recordId={deal.id} readOnly={readOnly} />
           <Card>
             <CardHeader>
-              <CardTitle>Tasks</CardTitle>
+              <CardTitle>{t("Tasks")}</CardTitle>
               {readOnly ? null : (
                 <CardAction>
                   <TaskFormDialog
@@ -175,7 +191,7 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
                     trigger={
                       <Button size="sm" variant="ghost">
                         <Plus />
-                        Add
+                        {t("Add")}
                       </Button>
                     }
                   />
@@ -189,8 +205,8 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
         </div>
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Timeline</CardTitle>
-            <CardDescription>Everything that happened on this deal</CardDescription>
+            <CardTitle>{t("Timeline")}</CardTitle>
+            <CardDescription>{t("Everything that happened on this deal")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {readOnly ? null : (
@@ -200,6 +216,12 @@ export default async function DealDetailPage({ params }: PageProps<"/deals/[id]"
             <ActivityList activities={activities.items} canDelete={!readOnly} />
           </CardContent>
         </Card>
+        <BillingCard
+          dealId={deal.id}
+          dealTitle={deal.title}
+          dealValue={Number(deal.value)}
+          readOnly={readOnly}
+        />
       </div>
     </>
   )

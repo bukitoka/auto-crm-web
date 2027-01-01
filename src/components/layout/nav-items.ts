@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   MessageCircle,
+  MessageSquareText,
   MessagesSquare,
   Settings,
   UserCog,
@@ -26,6 +27,7 @@ export type NavItem = {
 
 export const mainNav: NavItem[] = [
   { title: "Assistant", href: "/assistant", icon: MessageCircle },
+  { title: "Inbox", href: "/inbox", icon: MessageSquareText },
   { title: "Insights", href: "/dashboard", icon: LayoutDashboard },
   { title: "Contacts", href: "/contacts", icon: Users },
   { title: "Companies", href: "/companies", icon: Building2 },
@@ -50,6 +52,7 @@ export function visibleNav(items: NavItem[], user: Pick<User, "is_super_admin">)
 /** Labels used by the header breadcrumbs. */
 export const segmentLabels: Record<string, string> = {
   assistant: "Assistant",
+  inbox: "Inbox",
   dashboard: "Insights",
   "ai-chats": "AI chats",
   history: "History",

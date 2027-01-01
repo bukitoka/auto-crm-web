@@ -24,6 +24,7 @@ import { ContactFormDialog } from "@/features/contacts/components/contact-form-d
 import type { ContactFormValues } from "@/features/contacts/schemas"
 import type { ActionResult } from "@/lib/action-result"
 import { MAX_UPLOAD_BYTES } from "@/lib/constants"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { extractContact, extractContactFromFile } from "../actions"
 import { type ExtractContactValues, extractContactSchema } from "../schemas"
@@ -52,6 +53,7 @@ function toFormValues(data: ExtractedContact, companies: CompanyRef[]): Partial<
 
 /** Nothing is saved here: the extracted fields open the regular contact form for review. */
 export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [prefill, setPrefill] = useState<Partial<ContactFormValues> | null>(null)
   const [file, setFile] = useState<File | null>(null)
@@ -63,7 +65,7 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
 
   function chooseFile(next: File | null) {
     if (next && next.size > MAX_UPLOAD_BYTES) {
-      toast.error("Files can be at most 5 MB")
+      toast.error(t("Files can be at most 5 MB"))
       return
     }
     setFile(next)
@@ -101,9 +103,14 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
 
     const formValues = toFormValues(result.data, companies)
     if (result.data.company_name && !formValues.company_id) {
-      toast.info(`Company "${result.data.company_name}" isn't in the CRM yet`, {
-        description: "Create it on the Companies page and link it later.",
-      })
+      toast.info(
+        t('Company "{company_name}" isn\'t in the CRM yet', {
+          company_name: result.data.company_name,
+        }),
+        {
+          description: t("Create it on the Companies page and link it later."),
+        },
+      )
     }
     setOpen(false)
     reset()
@@ -117,15 +124,16 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
         <DialogTrigger asChild>
           <Button variant="outline">
             <ScanText />
-            Smart capture
+            {t("Smart capture")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg" onPaste={handlePaste}>
           <DialogHeader>
-            <DialogTitle>Smart capture</DialogTitle>
+            <DialogTitle>{t("Smart capture")}</DialogTitle>
             <DialogDescription>
-              Capture anything: a business card photo, a screenshot, a PDF or Word file, an email,
-              or pasted text. AI pulls out the contact details for you to review.
+              {t(
+                "Capture anything: a business card photo, a screenshot, a PDF or Word file, an email, or pasted text. AI pulls out the contact details for you to review.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogScrollArea>
@@ -135,17 +143,17 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
                 <>
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="h-px flex-1 bg-border" />
-                    or paste text
+                    {t("or paste text")}
                     <span className="h-px flex-1 bg-border" />
                   </div>
                   <TextareaField
                     control={control}
                     name="text"
-                    label="Text"
+                    label={t("Text")}
                     rows={6}
-                    placeholder={
-                      "Jane Doe\nHead of Operations, Acme Inc.\njane@acme.com · +1 555 0100"
-                    }
+                    placeholder={t(
+                      "Jane Doe\nHead of Operations, Acme Inc.\njane@acme.com · +1 555 0100",
+                    )}
                   />
                 </>
               )}
@@ -153,15 +161,15 @@ export function SmartCaptureDialog({ companies }: SmartCaptureDialogProps) {
             {isPending ? (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Spinner />
-                {file ? "Reading the file and extracting details…" : "Extracting details…"} this can
-                take a few seconds.
+                {file ? t("Reading the file and extracting details…") : t("Extracting details…")}{" "}
+                {t("this can take a few seconds.")}
               </p>
             ) : null}
           </DialogScrollArea>
           <DialogFooter>
             <Button type="submit" form="smart-capture-form" disabled={isPending}>
               {isPending ? <AiEye state="thinking" /> : <AiEye state="watch" />}
-              Extract contact
+              {t("Extract contact")}
             </Button>
           </DialogFooter>
         </DialogContent>

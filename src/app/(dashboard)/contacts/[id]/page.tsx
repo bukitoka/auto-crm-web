@@ -25,9 +25,11 @@ import { getContact } from "@/features/contacts/api"
 import { ContactFormDialog } from "@/features/contacts/components/contact-form-dialog"
 import { ContactProfileCard } from "@/features/contacts/components/contact-profile-card"
 import { ContactStatusBadge } from "@/features/contacts/components/contact-status-badge"
+import { CustomFieldsCard } from "@/features/custom-fields/components/custom-fields-card"
 import { listDeals, listStages } from "@/features/deals/api"
 import { DealFormDialog } from "@/features/deals/components/deal-form-dialog"
 import { DealList } from "@/features/deals/components/deal-list"
+import { withPipelineNames } from "@/features/deals/pipelines"
 import { ComposeEmailDialog } from "@/features/emails/components/compose-email-dialog"
 import { listTasks } from "@/features/tasks/api"
 import { TaskFormDialog } from "@/features/tasks/components/task-form-dialog"
@@ -36,6 +38,7 @@ import { canWriteCrm } from "@/features/users/roles"
 import { documentsHref } from "@/features/workspace/record-links"
 import { ApiError } from "@/lib/api-client"
 import { personName } from "@/lib/format"
+import { getT } from "@/lib/i18n/server"
 
 async function loadContact(id: string) {
   try {
@@ -53,6 +56,7 @@ export async function generateMetadata({ params }: PageProps<"/contacts/[id]">):
 }
 
 export default async function ContactDetailPage({ params }: PageProps<"/contacts/[id]">) {
+  const t = await getT()
   const { id } = await params
   const [contact, user] = await Promise.all([loadContact(id), getCurrentUser()])
   const readOnly = !canWriteCrm(user)
@@ -81,15 +85,17 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href={documentsHref("contact", id)}>Documents</Link>
+              <Link href={documentsHref("contact", id)}>{t("Documents")}</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href={`/contacts/${id}/call-prep`}>Call prep</Link>
+              <Link href={`/contacts/${id}/call-prep`}>{t("Call prep")}</Link>
             </Button>
             {readOnly ? null : (
               <>
                 <Button variant="outline" asChild>
-                  <Link href={`/duplicates?kind=contact&id=${contact.id}`}>Review duplicates</Link>
+                  <Link href={`/duplicates?kind=contact&id=${contact.id}`}>
+                    {t("Review duplicates")}
+                  </Link>
                 </Button>
                 <ComposeEmailDialog
                   recipients={[{ id: contact.id, name, email: contact.email }]}
@@ -102,14 +108,14 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
                   trigger={
                     <Button variant="outline">
                       <Pencil />
-                      Edit
+                      {t("Edit")}
                     </Button>
                   }
                 />
                 <ConfirmDeleteButton
                   variant="button"
-                  title={`Delete ${name}?`}
-                  description="The contact and its activities will be removed."
+                  title={t("Delete {name}?", { name })}
+                  description={t("The contact and its activities will be removed.")}
                   action={deleteContact.bind(null, contact.id)}
                   redirectTo="/contacts"
                 />
@@ -121,6 +127,7 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6">
           <ContactProfileCard contact={contact} readOnly={readOnly} />
+          <CustomFieldsCard entity="contact" recordId={contact.id} readOnly={readOnly} />
           <AiScoreCard
             contactId={contact.id}
             score={contact.ai_score}
@@ -132,8 +139,8 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Timeline</CardTitle>
-              <CardDescription>Notes, calls, emails and meetings</CardDescription>
+              <CardTitle>{t("Timeline")}</CardTitle>
+              <CardDescription>{t("Notes, calls, emails and meetings")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {readOnly ? null : <AddActivityForm contactId={contact.id} />}
@@ -144,11 +151,11 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
           <div className="grid gap-6 xl:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Deals</CardTitle>
+                <CardTitle>{t("Deals")}</CardTitle>
                 {readOnly ? null : (
                   <CardAction>
                     <DealFormDialog
-                      stages={stages}
+                      stages={withPipelineNames(stages)}
                       companies={companies}
                       contacts={[
                         {
@@ -164,7 +171,7 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
                       trigger={
                         <Button size="sm" variant="ghost">
                           <Plus />
-                          Add
+                          {t("Add")}
                         </Button>
                       }
                     />
@@ -177,7 +184,7 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Tasks</CardTitle>
+                <CardTitle>{t("Tasks")}</CardTitle>
                 {readOnly ? null : (
                   <CardAction>
                     <TaskFormDialog
@@ -193,7 +200,7 @@ export default async function ContactDetailPage({ params }: PageProps<"/contacts
                       trigger={
                         <Button size="sm" variant="ghost">
                           <Plus />
-                          Add
+                          {t("Add")}
                         </Button>
                       }
                     />

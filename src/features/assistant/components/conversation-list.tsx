@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatRelative } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { searchConversations } from "../actions"
 import { groupByDate } from "../context"
 import type { Conversation } from "../types"
@@ -18,6 +19,7 @@ type ConversationListProps = {
 }
 
 export function ConversationList({ conversations }: ConversationListProps) {
+  const t = useT()
   const [search, setSearch] = useState("")
   const [archived, setArchived] = useState(false)
   const [results, setResults] = useState<Conversation[] | null>(null)
@@ -50,8 +52,8 @@ export function ConversationList({ conversations }: ConversationListProps) {
           onValueChange={(value) => setArchived(value === "archived")}
         >
           <TabsList>
-            <TabsTrigger value="active">Chats</TabsTrigger>
-            <TabsTrigger value="archived">Archived</TabsTrigger>
+            <TabsTrigger value="active">{t("Chats")}</TabsTrigger>
+            <TabsTrigger value="archived">{t("Archived")}</TabsTrigger>
           </TabsList>
         </Tabs>
         <InputGroup className="sm:ml-auto sm:max-w-xs">
@@ -61,8 +63,8 @@ export function ConversationList({ conversations }: ConversationListProps) {
           <InputGroupInput
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search chats…"
-            aria-label="Search chats"
+            placeholder={t("Search chats…")}
+            aria-label={t("Search chats")}
           />
         </InputGroup>
       </div>
@@ -70,9 +72,13 @@ export function ConversationList({ conversations }: ConversationListProps) {
       {shown.length === 0 ? (
         <EmptyState
           kind={search && !archived ? "search" : "chat"}
-          title={archived ? "No archived chats" : search ? "No chats match" : "No chats yet"}
+          title={
+            archived ? t("No archived chats") : search ? t("No chats match") : t("No chats yet")
+          }
           description={
-            archived ? "Archived chats show up here." : "Ask the assistant something to start one."
+            archived
+              ? t("Archived chats show up here.")
+              : t("Ask the assistant something to start one.")
           }
         />
       ) : (
@@ -92,8 +98,10 @@ export function ConversationList({ conversations }: ConversationListProps) {
                     >
                       <span className="truncate text-sm font-medium">{conversation.title}</span>
                       <span className="text-xs text-muted-foreground">
-                        {formatRelative(conversation.last_message_at)} ·{" "}
-                        {conversation.message_count} messages
+                        {formatRelative(conversation.last_message_at, t.locale)}{" "}
+                        {t("· {message_count} messages", {
+                          message_count: conversation.message_count,
+                        })}
                       </span>
                     </Link>
                     <ConversationMenu

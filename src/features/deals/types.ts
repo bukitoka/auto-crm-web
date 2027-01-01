@@ -2,9 +2,14 @@ import type { CompanyRef } from "@/features/companies/types"
 import type { ContactRef } from "@/features/contacts/types"
 import type { UserRef } from "@/features/users/types"
 import type { SortParams } from "@/lib/types"
+import type { LostReason } from "./lost-reasons"
+
+export type Pipeline = { id: string; name: string; position: number }
 
 export type PipelineStage = {
   id: string
+  pipeline_id: string
+  pipeline_name: string
   name: string
   position: number
   probability: number
@@ -37,6 +42,7 @@ export type Deal = {
   owner: UserRef | null
   expected_close_date: string | null
   closed_at: string | null
+  lost_reason?: LostReason | null
   created_at: string
   updated_at: string
 }
@@ -49,6 +55,7 @@ export type DealPayload = {
   contact_id: string | null
   company_id: string | null
   expected_close_date: string | null
+  lost_reason: LostReason | null
 }
 
 /** `?view=` on the deals page. */
@@ -59,6 +66,7 @@ export type DealFilters = SortParams & {
   size: number
   search?: string
   stage_id?: string
+  pipeline_id?: string
   contact_id?: string
   company_id?: string
   owner_id?: string

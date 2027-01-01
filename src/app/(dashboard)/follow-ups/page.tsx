@@ -12,8 +12,12 @@ import { TaskFormDialog } from "@/features/tasks/components/task-form-dialog"
 import { canWriteCrm } from "@/features/users/roles"
 import { apiFetch } from "@/lib/api-client"
 import { formatDate, formatDateTime } from "@/lib/format"
+import { getT } from "@/lib/i18n/server"
 
-export const metadata: Metadata = { title: "Follow-ups" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Follow-ups") }
+}
 
 const groups = {
   task: "Overdue tasks",
@@ -32,6 +36,7 @@ type FollowUp = {
 }
 
 export default async function FollowUpsPage() {
+  const t = await getT()
   const [user, items] = await Promise.all([
     getCurrentUser(),
     apiFetch<FollowUp[]>("/dashboard/follow-ups"),
@@ -45,8 +50,8 @@ export default async function FollowUpsPage() {
     <>
       <PageHeader
         art="done"
-        title="Follow-up inbox"
-        description="Overdue work and records that need a next step."
+        title={t("Follow-up inbox")}
+        description={t("Overdue work and records that need a next step.")}
       />
       {Object.entries(groups).map(([kind, title]) => {
         const group = items.filter((item) => item.kind === kind)
@@ -59,7 +64,7 @@ export default async function FollowUpsPage() {
             </CardHeader>
             <CardContent>
               {group.length === 0 ? (
-                <EmptyState compact kind="done" title="Nothing to review here." />
+                <EmptyState compact kind="done" title={t("Nothing to review here.")} />
               ) : (
                 <ul className="divide-y">
                   {group.map((item) => (
@@ -82,7 +87,7 @@ export default async function FollowUpsPage() {
                         </Link>
                         {item.due_date ? (
                           <p className="text-xs text-muted-foreground">
-                            {formatDate(item.due_date)}
+                            {formatDate(item.due_date, t.locale)}
                           </p>
                         ) : null}
                         {item.response_due_at ? (
@@ -94,15 +99,17 @@ export default async function FollowUpsPage() {
                             }
                           >
                             {item.response_overdue
-                              ? "Response target missed"
-                              : "First response due"}{" "}
-                            · {formatDateTime(item.response_due_at)}
+                              ? t("Response target missed")
+                              : t("First response due")}{" "}
+                            · {formatDateTime(item.response_due_at, t.locale)}
                           </p>
                         ) : null}
                       </div>
                       {item.contact_id ? (
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/contacts/${item.contact_id}/call-prep`}>Call prep</Link>
+                          <Link href={`/contacts/${item.contact_id}/call-prep`}>
+                            {t("Call prep")}
+                          </Link>
                         </Button>
                       ) : null}
                       {canWrite && item.kind !== "task" ? (
@@ -116,7 +123,7 @@ export default async function FollowUpsPage() {
                           }}
                           trigger={
                             <Button variant="outline" size="sm">
-                              Schedule task
+                              {t("Schedule task")}
                             </Button>
                           }
                         />

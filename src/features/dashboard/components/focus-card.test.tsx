@@ -1,34 +1,15 @@
 import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import { makeTask } from "@/test/factories"
+import { makeDashboardSummary, makeTask } from "@/test/factories"
 import { renderWithUser } from "@/test/render"
-import type { DashboardSummary } from "../types"
 import { FocusCard } from "./focus-card"
 
-const summary: DashboardSummary = {
-  open_pipeline_value: 0,
-  won_this_month_value: 0,
-  deals_won_this_month: 0,
-  deals_lost_this_month: 0,
-  win_rate: null,
-  average_deal_size: null,
-  new_leads_this_month: 0,
+const summary = makeDashboardSummary({
   overdue_tasks: 4,
   tasks_due_today: 2,
   tasks_due_this_week: 6,
-  pipeline_by_stage: [],
-  contacts_by_status: [],
-  activities_last_30_days: [],
   overdue_task_list: [1, 2, 3, 4].map((i) => makeTask({ id: `t${i}`, title: `Follow-up ${i}` })),
-  deals_closing_soon: [],
-  team: [],
-  recent_activities: [],
-  my_tasks: [],
-  monthly_trends: [],
-  forecast: [],
-  activity_by_day: [],
-  open_tasks_by_priority: [],
-}
+})
 
 describe("FocusCard", () => {
   it("previews three overdue follow-ups and links to the full overdue list", () => {

@@ -8,6 +8,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { formatCompactCurrency, formatCurrency } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { seriesAt } from "@/lib/series"
 import type { PipelineStageSummary } from "../types"
 
@@ -16,6 +17,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function PipelineChart({ data }: { data: PipelineStageSummary[] }) {
+  const t = useT()
   const rows = data.map((stage, index) => ({
     stage: stage.stage_name,
     total_value: Number(stage.total_value),
@@ -48,7 +50,9 @@ export function PipelineChart({ data }: { data: PipelineStageSummary[] }) {
               formatter={(value, _name, item) => (
                 <div className="flex w-full justify-between gap-4">
                   <span className="text-muted-foreground">
-                    {item.payload.deal_count} deal{item.payload.deal_count === 1 ? "" : "s"}
+                    {t(item.payload.deal_count === 1 ? "{count} deal" : "{count} deals", {
+                      count: item.payload.deal_count,
+                    })}
                   </span>
                   <span className="font-mono font-medium tabular-nums">
                     {formatCurrency(Number(value))}

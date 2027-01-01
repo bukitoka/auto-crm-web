@@ -2,7 +2,7 @@ import { cn } from "cn"
 import { useId } from "react"
 
 /**
- * The assistant's eyes and the brand A, scattered as a faint backdrop. It fades out towards
+ * The assistant's eyes and the brand robot, scattered as a faint backdrop. It fades out towards
  * the left, where the text sits. Decorative only.
  */
 export function BrandPattern({
@@ -45,9 +45,11 @@ export function BrandPattern({
             strokeWidth="3.5"
             strokeLinecap="round"
           />
-          {/* The A */}
+          {/* The robot mark: head, eyes, feet */}
           <path
-            d="M50 54c2 0 3 1 4 3l8 17c1 2 0 4-2 4h-4l-2-4c-1-2-7-2-8 0l-2 4h-4c-2 0-3-2-2-4l8-17c1-2 2-3 4-3Z"
+            transform="translate(40 52) scale(.75)"
+            fillRule="evenodd"
+            d="M10 2h12a8 8 0 0 1 8 8v5a8 8 0 0 1-8 8h-12a8 8 0 0 1-8-8v-5a8 8 0 0 1 8-8ZM10 6h12a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5h-12a5 5 0 0 1-5-5v-3a5 5 0 0 1 5-5ZM8 14a3.5 4.5 0 0 1 7 0a1.25 1.25 0 0 1-2.5 0a1 2 0 0 0-2 0a1.25 1.25 0 0 1-2.5 0ZM17 14a3.5 4.5 0 0 1 7 0a1.25 1.25 0 0 1-2.5 0a1 2 0 0 0-2 0a1.25 1.25 0 0 1-2.5 0ZM9 25h3a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2ZM20 25h3a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2Z"
             fill={tone("emerald")}
           />
           {/* Eyes squinting */}

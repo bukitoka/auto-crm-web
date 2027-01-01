@@ -11,14 +11,19 @@ import { ConversationsAdminTable } from "@/features/assistant/components/convers
 import { getCurrentUser } from "@/features/auth/api"
 import { listUserOptions } from "@/features/users/api"
 import { canViewTeam } from "@/features/users/roles"
+import { getT } from "@/lib/i18n/server"
 import { getListParams, getParam } from "@/lib/search-params"
 
-export const metadata: Metadata = { title: "AI chats" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("AI chats") }
+}
 
 export default async function AiChatsPage({ searchParams }: PageProps<"/ai-chats">) {
+  const t = await getT()
   const user = await getCurrentUser()
   if (!canViewTeam(user)) {
-    return <ForbiddenState description="Only the super admin can read other admins' chats." />
+    return <ForbiddenState description={t("Only the super admin can read other admins' chats.")} />
   }
 
   const params = await searchParams
@@ -40,25 +45,25 @@ export default async function AiChatsPage({ searchParams }: PageProps<"/ai-chats
     <>
       <PageHeader
         art="chat"
-        title="AI chats"
-        description="Read what admins asked the assistant. Chats are view-only."
+        title={t("AI chats")}
+        description={t("Read what admins asked the assistant. Chats are view-only.")}
       />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Tabs value={archived ? "archived" : "active"}>
           <TabsList>
             <TabsTrigger value="active" asChild>
-              <Link href="/ai-chats">Active</Link>
+              <Link href="/ai-chats">{t("Active")}</Link>
             </TabsTrigger>
             <TabsTrigger value="archived" asChild>
-              <Link href="/ai-chats?status=archived">Archived</Link>
+              <Link href="/ai-chats?status=archived">{t("Archived")}</Link>
             </TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:justify-end">
-          <SearchInput placeholder="Search chat titles…" />
+          <SearchInput placeholder={t("Search chat titles…")} />
           <ParamSelect
             param="user"
-            allLabel="All users"
+            allLabel={t("All users")}
             options={users.map((u) => ({ value: u.id, label: u.full_name }))}
           />
         </div>

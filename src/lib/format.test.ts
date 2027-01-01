@@ -3,6 +3,7 @@ import {
   formatCompactCurrency,
   formatCurrency,
   formatDate,
+  formatDateRange,
   formatDateTime,
   formatRelative,
   initials,
@@ -96,5 +97,20 @@ describe("names", () => {
     expect(initials("Jane  Mary Doe")).toBe("JM")
     expect(initials("Jane")).toBe("J")
     expect(initials("")).toBe("")
+  })
+})
+
+describe("formatDateRange", () => {
+  it("writes the year once unless the range crosses into another", () => {
+    expect(formatDateRange({ start: "2026-12-17", end: "2026-12-31" })).toBe(
+      "Dec 17 – Dec 31, 2026",
+    )
+    expect(formatDateRange({ start: "2026-12-17", end: "2027-01-01" })).toBe(
+      "Dec 17, 2026 – Jan 1, 2027",
+    )
+    expect(formatDateRange({ start: "2026-12-31", end: "2026-12-31" })).toBe("Dec 31, 2026")
+    expect(formatDateRange({ start: "2026-05-01", end: "2026-05-02" }, "id")).toBe(
+      "1 Mei – 2 Mei 2026",
+    )
   })
 })

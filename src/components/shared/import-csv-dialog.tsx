@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table"
 import type { ActionResult } from "@/lib/action-result"
 import { checkHeaders, type HeaderCheck, parseHeaderLine } from "@/lib/csv-header"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import type { ImportResult } from "@/lib/types"
 import { FormDialog } from "./form-dialog"
@@ -46,6 +47,7 @@ type ImportCsvDialogProps = {
 const HEADER_PEEK_BYTES = 64 * 1024
 
 export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCsvDialogProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [acknowledged, setAcknowledged] = useState(false)
   const [file, setFile] = useState<File | null>(null)
@@ -90,7 +92,7 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
       const response = await action(formData)
       if (!toastResult(response)) return
       setResult(response.data)
-      toast.success(`Imported ${response.data.created} ${entity}`)
+      toast.success(t("Imported {created} {entity}", { created: response.data.created, entity }))
     })
   }
 
@@ -101,27 +103,28 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
       trigger={
         <Button variant="outline">
           <Upload />
-          Import
+          {t("Import")}
         </Button>
       }
-      title={`Import ${entity}`}
-      description="Check that your file matches this format before you upload it."
+      title={t("Import {entity}", { entity })}
+      description={t("Check that your file matches this format before you upload it.")}
       formId={formId}
-      submitLabel="Import"
+      submitLabel={t("Import")}
       isPending={isPending}
       submitDisabled={!ready}
     >
       <div className="space-y-3 text-sm">
         <p>
-          Use a UTF-8 CSV file (max 2 MB). The first row must be a header row with these column
-          names. Case does not matter and spaces count as underscores.
+          {t(
+            "Use a UTF-8 CSV file (max 2 MB). The first row must be a header row with these column names. Case does not matter and spaces count as underscores.",
+          )}
         </p>
         <div className="overflow-hidden rounded-md border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Column</TableHead>
-                <TableHead>What goes in it</TableHead>
+                <TableHead>{t("Column")}</TableHead>
+                <TableHead>{t("What goes in it")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -131,16 +134,16 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
                     <code className="font-mono text-[0.8125rem]">{field.name}</code>
                     {field.required ? (
                       <Badge variant="info" className="ml-2">
-                        Required
+                        {t("Required")}
                       </Badge>
                     ) : null}
                   </TableCell>
                   <TableCell className="whitespace-normal text-muted-foreground">
-                    {field.format}
+                    {t(field.format)}
                     {field.example ? (
                       <>
                         {" "}
-                        Example: <span className="text-foreground">{field.example}</span>
+                        {t("Example:")} <span className="text-foreground">{field.example}</span>
                       </>
                     ) : null}
                   </TableCell>
@@ -157,13 +160,13 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
           </ul>
         ) : null}
         <p>
-          Other columns are ignored, so an export can be imported again.{" "}
+          {t("Other columns are ignored, so an export can be imported again.")}{" "}
           <a
             href={template}
             download={`${entity}-template.csv`}
             className="font-medium text-primary hover:underline"
           >
-            Download template
+            {t("Download template")}
           </a>
         </p>
       </div>
@@ -175,13 +178,13 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
           onCheckedChange={(checked) => setAcknowledged(checked === true)}
         />
         <FieldLabel htmlFor={`${formId}-ack`} className="font-normal">
-          My file has a header row and follows this format
+          {t("My file has a header row and follows this format")}
         </FieldLabel>
       </Field>
 
       <form id={formId} onSubmit={handleSubmit}>
         <Field>
-          <FieldLabel htmlFor={`${formId}-file`}>CSV file</FieldLabel>
+          <FieldLabel htmlFor={`${formId}-file`}>{t("CSV file")}</FieldLabel>
           <Input
             id={`${formId}-file`}
             name="file"
@@ -193,7 +196,9 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
             onChange={handleFileChange}
           />
           <FieldDescription id={`${formId}-file-help`}>
-            {acknowledged ? "UTF-8 CSV, up to 2 MB." : "Confirm the format above to choose a file."}
+            {acknowledged
+              ? t("UTF-8 CSV, up to 2 MB.")
+              : t("Confirm the format above to choose a file.")}
           </FieldDescription>
         </Field>
       </form>
@@ -203,14 +208,17 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
       {result ? (
         <div className="rounded-lg border bg-muted/40 p-3 text-sm" role="status">
           <p className="font-medium">
-            {result.created} created, {result.skipped} skipped
+            {t("{created} created, {skipped} skipped", {
+              created: result.created,
+              skipped: result.skipped,
+            })}
           </p>
           {result.errors.length > 0 ? (
             <ScrollArea className="mt-2 max-h-40">
               <ul className="space-y-1 text-muted-foreground">
                 {result.errors.map((error) => (
                   <li key={error.row}>
-                    Row {error.row}: {error.message}
+                    {t("Row {row}: {message}", { row: error.row, message: error.message })}
                   </li>
                 ))}
               </ul>
@@ -223,6 +231,7 @@ export function ImportCsvDialog({ entity, fields, rules = [], action }: ImportCs
 }
 
 function HeaderReport({ check }: { check: HeaderCheck }) {
+  const t = useT()
   if (check.missing.length > 0) {
     return (
       <div
@@ -231,17 +240,28 @@ function HeaderReport({ check }: { check: HeaderCheck }) {
       >
         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
         <p>
-          The header row is missing the required column{check.missing.length > 1 ? "s" : ""}:{" "}
-          {check.missing.join(", ")}. Fix the file and choose it again.
+          {t(
+            check.missing.length > 1
+              ? "The header row is missing the required columns: {names}. Fix the file and choose it again."
+              : "The header row is missing the required column: {names}. Fix the file and choose it again.",
+            { names: check.missing.join(", ") },
+          )}
         </p>
       </div>
     )
   }
   return (
     <p className="text-sm text-muted-foreground">
-      Header row looks right: {check.recognized.length} column
-      {check.recognized.length === 1 ? "" : "s"} will be read
-      {check.ignored.length > 0 ? `, ${check.ignored.join(", ")} will be ignored` : ""}.
+      {t(
+        check.recognized.length === 1
+          ? "Header row looks right: {length} column will be read"
+          : "Header row looks right: {length} columns will be read",
+        { length: check.recognized.length },
+      )}
+      {check.ignored.length > 0
+        ? t(", {value0} will be ignored", { value0: check.ignored.join(", ") })
+        : ""}
+      .
     </p>
   )
 }

@@ -10,6 +10,7 @@ export type User = {
   /** Created on the setup page. Reads everything, writes no CRM data, and is not listed on the Team page. */
   is_super_admin: boolean
   avatar_url: string | null
+  monthly_target?: number | null
   created_at: string
   updated_at: string
 }

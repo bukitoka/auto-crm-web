@@ -6,6 +6,7 @@ import { SelectField, TextField } from "@/components/shared/form-fields"
 import { PhoneField } from "@/components/shared/phone-field"
 import { FieldGroup } from "@/components/ui/field"
 import type { CompanyRef } from "@/features/companies/types"
+import { useT } from "@/lib/i18n/client"
 import { enumOptions, toOptions } from "@/lib/options"
 import { type ContactFormValues, contactFormSchema } from "../schemas"
 import { CONTACT_SOURCES, CONTACT_STATUSES } from "../types"
@@ -18,6 +19,7 @@ type ContactFormProps = {
 }
 
 export function ContactForm({ formId, defaultValues, onSubmit, companies }: ContactFormProps) {
+  const t = useT()
   // Keep sources set elsewhere (e.g. by n8n integrations) selectable.
   const sourceOptions = enumOptions(
     !defaultValues.source ||
@@ -33,31 +35,37 @@ export function ContactForm({ formId, defaultValues, onSubmit, companies }: Cont
   return (
     <form id={formId} onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
-        <TextField control={control} name="first_name" guard="name" label="First name" autoFocus />
-        <TextField control={control} name="last_name" guard="name" label="Last name" />
-        <TextField control={control} name="email" label="Email" type="email" />
-        <PhoneField control={control} name="phone" label="Phone" />
-        <TextField control={control} name="job_title" label="Job title" />
+        <TextField
+          control={control}
+          name="first_name"
+          guard="name"
+          label={t("First name")}
+          autoFocus
+        />
+        <TextField control={control} name="last_name" guard="name" label={t("Last name")} />
+        <TextField control={control} name="email" label={t("Email")} type="email" />
+        <PhoneField control={control} name="phone" label={t("Phone")} />
+        <TextField control={control} name="job_title" label={t("Job title")} />
         <SelectField
           control={control}
           name="company_id"
-          label="Company"
+          label={t("Company")}
           options={toOptions(companies, (c) => c.name)}
           allowNone
         />
         <SelectField
           control={control}
           name="status"
-          label="Status"
+          label={t("Status")}
           options={enumOptions(CONTACT_STATUSES)}
         />
-        <SelectField control={control} name="source" label="Source" options={sourceOptions} />
+        <SelectField control={control} name="source" label={t("Source")} options={sourceOptions} />
         <TextField
           control={control}
           name="tags"
-          label="Tags"
-          placeholder="vip, newsletter"
-          description="Comma separated"
+          label={t("Tags")}
+          placeholder={t("vip, newsletter")}
+          description={t("Comma separated")}
         />
       </FieldGroup>
     </form>

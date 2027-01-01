@@ -18,9 +18,11 @@ import { useDragToPan } from "@/hooks/use-drag-to-pan"
 import { toastResult } from "@/lib/toast-result"
 import { moveDealToStage } from "../actions"
 import { groupDealsByStage, moveDeal, stageDotClasses } from "../board"
+import type { LostReason } from "../lost-reasons"
 import type { Deal, PipelineStage } from "../types"
 import { AddStageLane } from "./add-stage-form"
 import { DealCard, DraggableDealCard } from "./deal-card"
+import { LostReasonDialog } from "./lost-reason-dialog"
 import { StageLane } from "./stage-lane"
 
 type DealsCanvasProps = {
@@ -44,6 +46,7 @@ export function DealsCanvas({
   )
   const [, startTransition] = useTransition()
   const [activeDeal, setActiveDeal] = useState<Deal | null>(null)
+  const [losing, setLosing] = useState<{ deal: Deal; stage: PipelineStage } | null>(null)
 
   const canvasRef = useRef<HTMLDivElement>(null)
   useDragToPan(canvasRef)
@@ -81,9 +84,14 @@ export function DealsCanvas({
     const stage = stages.find((s) => s.id === over?.id)
     if (!deal || !stage || deal.stage_id === stage.id) return
 
+    if (stage.is_lost) setLosing({ deal, stage })
+    else save(deal, stage)
+  }
+
+  function save(deal: Deal, stage: PipelineStage, ...reason: [LostReason | null] | []) {
     startTransition(async () => {
       applyMove({ dealId: deal.id, stage })
-      const result = await moveDealToStage(deal.id, stage.id)
+      const result = await moveDealToStage(deal.id, stage.id, ...reason)
       toastResult(result, `Moved “${deal.title}” to ${stage.name}`)
     })
   }
@@ -121,11 +129,19 @@ export function DealsCanvas({
               )}
             </StageLane>
           ))}
-          {canEditPipeline ? <AddStageLane /> : null}
+          {canEditPipeline ? <AddStageLane pipelineId={stages[0]?.pipeline_id} /> : null}
         </div>
       </ScrollArea>
 
       <DragOverlay>{activeDeal ? <DealCard deal={activeDeal} isOverlay /> : null}</DragOverlay>
+      <LostReasonDialog
+        open={losing !== null}
+        onCancel={() => setLosing(null)}
+        onConfirm={(reason) => {
+          if (losing) save(losing.deal, losing.stage, reason)
+          setLosing(null)
+        }}
+      />
     </DndContext>
   )
 }

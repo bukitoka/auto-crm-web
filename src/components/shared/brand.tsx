@@ -1,9 +1,9 @@
 import { cn } from "cn"
 
 const BRAND_PATH =
-  "M16 2c1.800 0 3.200 1 4 2.800l10 21.700c1 2.300-.400 3.500-2.500 3.500h-4c-1.500 0-2.300-.600-2.900-2l-.8-2c-.4-1-1-1.500-2-1.500h-3.600c-1 0-1.600.5-2 1.500l-.8 2c-.6 1.400-1.400 2-2.9 2h-4c-2.100 0-3.500-1.200-2.500-3.500l10-21.700C12.800 3 14.200 2 16 2ZM12.8 14h.5c1.34 0 2 .66 2 2v2.5c0 1.34-.66 2-2 2h-.5c-1.34 0-2-.66-2-2V16c0-1.34.66-2 2-2ZM18.7 14h.5c1.34 0 2 .66 2 2v2.5c0 1.34-.66 2-2 2h-.5c-1.34 0-2-.66-2-2V16c0-1.34.66-2 2-2Z"
+  "M10 2h12a8 8 0 0 1 8 8v5a8 8 0 0 1-8 8h-12a8 8 0 0 1-8-8v-5a8 8 0 0 1 8-8ZM10 6h12a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5h-12a5 5 0 0 1-5-5v-3a5 5 0 0 1 5-5ZM8 14a3.5 4.5 0 0 1 7 0a1.25 1.25 0 0 1-2.5 0a1 2 0 0 0-2 0a1.25 1.25 0 0 1-2.5 0ZM17 14a3.5 4.5 0 0 1 7 0a1.25 1.25 0 0 1-2.5 0a1 2 0 0 0-2 0a1.25 1.25 0 0 1-2.5 0ZM9 25h3a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2ZM20 25h3a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2Z"
 
-/** The A of Auto CRM with the assistant's eyes cut out, so it works on any background. Matches `public/logo.svg`. */
+/** The Auto CRM robot: a screen face with the assistant's happy eyes, on two feet. Matches `public/logo.svg`. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg

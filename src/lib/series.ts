@@ -33,4 +33,5 @@ export const activitySeries: Record<ActivityType, SeriesName> = {
   call: "blue",
   email: "violet",
   meeting: "pink",
+  whatsapp: "emerald",
 }

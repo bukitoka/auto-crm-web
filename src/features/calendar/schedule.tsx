@@ -14,6 +14,7 @@ import {
   startOfDay,
   startOfMinute,
 } from "date-fns"
+import { id } from "date-fns/locale/id"
 import { CalendarDays, ChevronLeft, ChevronRight, Copy, List, Pencil, Plus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -47,6 +48,7 @@ import {
   recordLink,
 } from "@/features/workspace/record-links"
 import { RecordPicker } from "@/features/workspace/record-picker"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { cn } from "@/lib/utils"
 import { deleteCalendarEvent, saveCalendarEvent } from "./actions"
@@ -115,6 +117,7 @@ function EventDateTime({
   minimum: string
   error?: string
 }) {
+  const t = useT()
   const [date, time] = value.split("T")
   const [hour, minute] = time.split(":")
   const [minDate] = minimum.split("T")
@@ -141,7 +144,7 @@ function EventDateTime({
     <Field data-invalid={Boolean(error)}>
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6rem_6rem]">
         <div className="space-y-1.5">
-          <FieldLabel htmlFor={`${id}-date`}>{label} date</FieldLabel>
+          <FieldLabel htmlFor={`${id}-date`}>{t("{label} date", { label })}</FieldLabel>
           <DatePicker
             id={`${id}-date`}
             value={date}
@@ -152,20 +155,20 @@ function EventDateTime({
         </div>
         <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:grid-cols-subgrid">
           <div className="space-y-1.5">
-            <FieldLabel htmlFor={`${id}-hour`}>Hour</FieldLabel>
+            <FieldLabel htmlFor={`${id}-hour`}>{t("Hour")}</FieldLabel>
             <ComboboxSelect
               id={`${id}-hour`}
-              aria-label={`${label} hour`}
+              aria-label={t("{label} hour", { label })}
               value={hour}
               onChange={chooseHour}
               options={allowedHours}
             />
           </div>
           <div className="space-y-1.5">
-            <FieldLabel htmlFor={`${id}-minute`}>Minute</FieldLabel>
+            <FieldLabel htmlFor={`${id}-minute`}>{t("Minute")}</FieldLabel>
             <ComboboxSelect
               id={`${id}-minute`}
-              aria-label={`${label} minute`}
+              aria-label={t("{label} minute", { label })}
               value={minute}
               onChange={(next) => {
                 if (next) onChange(`${date}T${hour}:${next}`)
@@ -193,6 +196,7 @@ function EventEditor({
   today: string
   recordOptions?: RecordOptions
 }) {
+  const t = useT()
   const editing = event !== undefined && !duplicate
   const [open, setOpen] = useState(false)
   const [pending, startTransition] = useTransition()
@@ -288,24 +292,27 @@ function EventEditor({
     <FormDialog
       open={open}
       onOpenChange={handleOpenChange}
-      title={duplicate ? "Duplicate event" : editing ? "Edit event" : "New event"}
-      description="Times are shown in your local time zone."
+      title={duplicate ? t("Duplicate event") : editing ? t("Edit event") : t("New event")}
+      description={t("Times are shown in your local time zone.")}
       formId={id}
       isPending={pending}
-      submitLabel={editing ? "Save changes" : "Add event"}
+      submitLabel={editing ? t("Save changes") : t("Add event")}
       trigger={
         event ? (
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`${duplicate ? "Duplicate" : "Edit"} ${event.title}`}
-            title={duplicate ? "Duplicate event" : "Edit event"}
+            aria-label={t(duplicate ? "Duplicate {title}" : "Edit {title}", { title: event.title })}
+            title={duplicate ? t("Duplicate event") : t("Edit event")}
           >
             {duplicate ? <Copy /> : <Pencil />}
           </Button>
         ) : (
-          <Button disabled={blocked} title={blocked ? "Choose today or a future day" : undefined}>
-            <Plus /> New event
+          <Button
+            disabled={blocked}
+            title={blocked ? t("Choose today or a future day") : undefined}
+          >
+            <Plus /> {t("New event")}
           </Button>
         )
       }
@@ -313,7 +320,7 @@ function EventEditor({
       <form id={id} onSubmit={form.handleSubmit(save)}>
         <FieldGroup className="gap-4">
           <Field data-invalid={Boolean(errors.title)}>
-            <FieldLabel htmlFor={`${id}-title`}>Title</FieldLabel>
+            <FieldLabel htmlFor={`${id}-title`}>{t("Title")}</FieldLabel>
             <Input
               id={`${id}-title`}
               maxLength={200}
@@ -330,7 +337,7 @@ function EventEditor({
                 render={({ field }) => (
                   <EventDateTime
                     id={`${id}-start`}
-                    label="Start"
+                    label={t("Start")}
                     value={field.value}
                     onChange={(next) => {
                       field.onChange(next)
@@ -347,7 +354,7 @@ function EventEditor({
                 render={({ field }) => (
                   <EventDateTime
                     id={`${id}-end`}
-                    label="End"
+                    label={t("End")}
                     value={field.value}
                     onChange={field.onChange}
                     minimum={minimumEnd}
@@ -367,7 +374,7 @@ function EventEditor({
             />
           ) : null}
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Event color</legend>
+            <legend className="text-sm font-medium">{t("Event color")}</legend>
             <div className="flex flex-wrap gap-2">
               {Object.entries(eventColors).map(([value, tone]) => (
                 <label key={value} className="relative cursor-pointer">
@@ -379,17 +386,17 @@ function EventEditor({
                   />
                   <span
                     className="flex size-10 items-center justify-center rounded-full border border-input peer-checked:border-primary peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
-                    title={tone.label}
+                    title={t(tone.label)}
                   >
                     <span aria-hidden className={cn("size-4 rounded-full", tone.dot)} />
-                    <span className="sr-only">{tone.label}</span>
+                    <span className="sr-only">{t(tone.label)}</span>
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
           <Field>
-            <FieldLabel htmlFor={`${id}-notes`}>Notes</FieldLabel>
+            <FieldLabel htmlFor={`${id}-notes`}>{t("Notes")}</FieldLabel>
             <Textarea id={`${id}-notes`} maxLength={4000} {...form.register("notes")} />
           </Field>
         </FieldGroup>
@@ -491,6 +498,8 @@ function EventList({
   today: string
   recordOptions?: RecordOptions
 }) {
+  const t = useT()
+  const dateLocale = t.locale === "id" ? { locale: id } : undefined
   return (
     <ul className="grid gap-2 py-2">
       {events.map((event) => {
@@ -498,13 +507,14 @@ function EventList({
         const linkLabel =
           linked &&
           (recordOptions?.[linked.kind].find((option) => option.value === linked.id)?.label ??
-            recordLabels[linked.kind])
+            t(recordLabels[linked.kind]))
         const starts = parseISO(event.starts_at)
         const ends = parseISO(event.ends_at)
         const formatTime = (time: Date) =>
           format(
             time,
             format(time, "yyyy-MM-dd") === format(day, "yyyy-MM-dd") ? "HH:mm" : "MMM d, HH:mm",
+            dateLocale,
           )
         return (
           <li key={event.id} className="relative min-w-0 rounded-md border bg-card">
@@ -532,11 +542,11 @@ function EventList({
                   </Link>
                   {linked.kind === "contact" ? (
                     <Link href={`${linked.href}/call-prep`} className="hover:underline">
-                      Call prep
+                      {t("Call prep")}
                     </Link>
                   ) : null}
                   <Link href={documentsHref(linked.kind, linked.id)} className="hover:underline">
-                    Documents
+                    {t("Documents")}
                   </Link>
                 </div>
               ) : null}
@@ -545,7 +555,7 @@ function EventList({
                   href={`/assistant?meeting=${event.id}${event.contact_id ? `&contact=${event.contact_id}` : ""}`}
                   className="inline-block text-xs font-medium text-primary hover:underline"
                 >
-                  Draft meeting follow-up
+                  {t("Draft meeting follow-up")}
                 </Link>
               ) : null}
               {event.notes ? (
@@ -564,7 +574,7 @@ function EventList({
                 duplicate
               />
               <ConfirmDeleteButton
-                title={`Delete ${event.title}?`}
+                title={t("Delete {title}?", { title: event.title })}
                 action={deleteCalendarEvent.bind(null, event.id)}
               />
             </div>
@@ -576,6 +586,7 @@ function EventList({
 }
 
 function DeadlineList({ items }: { items: CalendarDeadline[] }) {
+  const t = useT()
   if (!items.length) return null
   return (
     <ul className="grid gap-2 py-2">
@@ -590,7 +601,7 @@ function DeadlineList({ items }: { items: CalendarDeadline[] }) {
             className="block rounded-md border px-3 py-2 hover:bg-accent"
           >
             <span className="block text-xs font-medium text-muted-foreground">
-              {item.kind === "task" ? "Task due" : "Deal close date"}
+              {item.kind === "task" ? t("Task due") : t("Deal close date")}
             </span>
             <span className="text-sm font-medium wrap-anywhere">{item.title}</span>
           </Link>
@@ -615,6 +626,8 @@ export function Schedule({
   recordOptions?: RecordOptions
   initialSelection?: string
 }) {
+  const t = useT()
+  const dateLocale = t.locale === "id" ? { locale: id } : undefined
   const router = useRouter()
   const [selected, setSelected] = useState(initialSelection)
   const [visible, setVisible] = useState({ event: true, task: true, deal: true })
@@ -676,7 +689,7 @@ export function Schedule({
   return (
     <div className="@container/calendar min-w-0">
       <section
-        aria-label="Personal schedule"
+        aria-label={t("Personal schedule")}
         aria-busy={navigating}
         className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card @min-[58rem]/calendar:h-[clamp(31rem,calc(100dvh-13rem),46rem)]"
       >
@@ -685,7 +698,7 @@ export function Schedule({
             <Button
               variant="outline"
               size="icon"
-              aria-label="Previous month"
+              aria-label={t("Previous month")}
               onClick={() => changeMonth(addMonths(first, -1))}
             >
               <ChevronLeft />
@@ -694,23 +707,23 @@ export function Schedule({
               aria-live="polite"
               className="min-w-28 text-center font-heading text-base font-semibold tabular-nums sm:min-w-36"
             >
-              {format(first, "MMMM yyyy")}
+              {format(first, "MMMM yyyy", dateLocale)}
             </h2>
             <Button
               variant="outline"
               size="icon"
-              aria-label="Next month"
+              aria-label={t("Next month")}
               onClick={() => changeMonth(addMonths(first, 1))}
             >
               <ChevronRight />
             </Button>
             <Button variant="outline" onClick={goToday}>
-              Today
+              {t("Today")}
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <fieldset
-              aria-label="Calendar view"
+              aria-label={t("Calendar view")}
               className="inline-flex h-10 min-w-0 items-center rounded-full border bg-card p-0.75"
             >
               <Button
@@ -720,7 +733,7 @@ export function Schedule({
                 aria-pressed={view === "month"}
                 onClick={() => setView("month")}
               >
-                <CalendarDays aria-hidden /> Month
+                <CalendarDays aria-hidden /> {t("Month")}
               </Button>
               <Button
                 variant="ghost"
@@ -729,12 +742,12 @@ export function Schedule({
                 aria-pressed={view === "agenda"}
                 onClick={() => setView("agenda")}
               >
-                <List aria-hidden /> Agenda
+                <List aria-hidden /> {t("Agenda")}
               </Button>
             </fieldset>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline">Filters</Button>
+                <Button variant="outline">{t("Filters")}</Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-52">
                 {Object.entries({
@@ -752,7 +765,7 @@ export function Schedule({
                           setVisible((current) => ({ ...current, [kind]: value === true }))
                         }
                       />
-                      <FieldLabel htmlFor={`calendar-filter-${kind}`}>{label}</FieldLabel>
+                      <FieldLabel htmlFor={`calendar-filter-${kind}`}>{t(label)}</FieldLabel>
                     </Field>
                   )
                 })}
@@ -766,6 +779,7 @@ export function Schedule({
             <DayDeadlines.Provider value={deadlinesByDay}>
               <DayEvents.Provider value={byDay}>
                 <DayPicker
+                  locale={dateLocale?.locale}
                   className="min-w-0 @min-[58rem]/calendar:min-h-0"
                   classNames={{
                     months: "@min-[58rem]/calendar:h-full",
@@ -799,18 +813,25 @@ export function Schedule({
                       const key = format(date, "yyyy-MM-dd")
                       const count = byDay.get(key)?.length ?? 0
                       const due = deadlinesByDay.get(key)?.length ?? 0
-                      return `${format(date, "EEEE, MMMM d, yyyy")}${count ? `, ${count} ${count === 1 ? "event" : "events"}` : ""}${due ? `, ${due} ${due === 1 ? "deadline" : "deadlines"}` : ""}`
+                      const events = t(count === 1 ? "{count} event" : "{count} events", { count })
+                      const deadlineCount = t(
+                        due === 1 ? "{count} deadline" : "{count} deadlines",
+                        {
+                          count: due,
+                        },
+                      )
+                      return `${format(date, "EEEE, MMMM d, yyyy", dateLocale)}${count ? `, ${events}` : ""}${due ? `, ${deadlineCount}` : ""}`
                     },
                   }}
                 />
               </DayEvents.Provider>
             </DayDeadlines.Provider>
             <section
-              aria-label="Selected day schedule"
+              aria-label={t("Selected day schedule")}
               className="flex min-w-0 flex-col border-t @min-[58rem]/calendar:min-h-0 @min-[58rem]/calendar:border-t-0 @min-[58rem]/calendar:border-l"
             >
               <h3 aria-live="polite" className="shrink-0 px-4 pt-4 pb-2 font-heading font-semibold">
-                {format(day, "EEEE, MMM d")}
+                {format(day, "EEEE, MMM d", dateLocale)}
               </h3>
               <ScrollArea
                 className="@min-[58rem]/calendar:min-h-0 @min-[58rem]/calendar:flex-1"
@@ -831,7 +852,7 @@ export function Schedule({
                         <DeadlineList items={dailyDeadlines} />
                       </>
                     ) : (
-                      <EmptyState compact kind="event" title="No events scheduled." />
+                      <EmptyState compact kind="event" title={t("No events scheduled.")} />
                     ))}
                 </div>
               </ScrollArea>
@@ -853,7 +874,7 @@ export function Schedule({
                         className="grid gap-x-5 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)]"
                       >
                         <h3 className="pt-3 font-heading text-sm font-semibold">
-                          {format(dateValue, "EEEE, MMM d")}
+                          {format(dateValue, "EEEE, MMM d", dateLocale)}
                         </h3>
                         <div>
                           {agenda.has(date) ? (
@@ -870,7 +891,7 @@ export function Schedule({
                     )
                   })
                 ) : (
-                  <EmptyState compact kind="event" title="No events this month." />
+                  <EmptyState compact kind="event" title={t("No events this month.")} />
                 ))}
             </div>
           </ScrollArea>

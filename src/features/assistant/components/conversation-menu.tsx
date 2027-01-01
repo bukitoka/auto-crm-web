@@ -35,6 +35,7 @@ import {
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { deleteConversation, renameConversation, setConversationArchived } from "../actions"
 import { renameSchema } from "../schemas"
@@ -58,6 +59,7 @@ export function ConversationMenu({
   align = "end",
   side = "bottom",
 }: ConversationMenuProps) {
+  const t = useT()
   const router = useRouter()
   const pathname = usePathname()
   const [renaming, setRenaming] = useState(false)
@@ -109,7 +111,11 @@ export function ConversationMenu({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger ?? (
-            <Button variant="ghost" size="icon-xs" aria-label={`Options for ${conversation.title}`}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t("Options for {title}", { title: conversation.title })}
+            >
               <MoreHorizontal />
             </Button>
           )}
@@ -122,16 +128,16 @@ export function ConversationMenu({
             }}
           >
             <Pencil />
-            Rename
+            {t("Rename")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleArchived}>
             {conversation.is_archived ? <ArchiveRestore /> : <Archive />}
-            {conversation.is_archived ? "Restore" : "Archive"}
+            {conversation.is_archived ? t("Restore") : t("Archive")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
             <Trash2 />
-            Delete
+            {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -139,14 +145,14 @@ export function ConversationMenu({
       <Dialog open={renaming} onOpenChange={setRenaming}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rename chat</DialogTitle>
-            <DialogDescription>Give it a name you'll recognise later.</DialogDescription>
+            <DialogTitle>{t("Rename chat")}</DialogTitle>
+            <DialogDescription>{t("Give it a name you'll recognise later.")}</DialogDescription>
           </DialogHeader>
           <form id={`rename-${conversation.id}`} onSubmit={rename}>
             <Input
               {...form.register("title")}
               aria-invalid={!!titleError}
-              aria-label="Chat name"
+              aria-label={t("Chat name")}
               maxLength={200}
               autoFocus
             />
@@ -154,7 +160,7 @@ export function ConversationMenu({
           </form>
           <DialogFooter>
             <Button variant="outline" type="button" onClick={() => setRenaming(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               type="submit"
@@ -162,7 +168,7 @@ export function ConversationMenu({
               disabled={isPending || !title.trim()}
             >
               {isPending ? <Spinner /> : null}
-              Save
+              {t("Save")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -172,14 +178,16 @@ export function ConversationMenu({
         <AlertDialogContent>
           <AlertDialogHeader>
             <StatusMedia tone="destructive" />
-            <AlertDialogTitle>Delete this chat?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete this chat?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              “{conversation.title}” and its messages will be removed. Records the assistant created
-              stay in the CRM.
+              {t(
+                "“{title}” and its messages will be removed. Records the assistant created stay in the CRM.",
+                { title: conversation.title },
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={isPending}
@@ -188,7 +196,7 @@ export function ConversationMenu({
                 remove()
               }}
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

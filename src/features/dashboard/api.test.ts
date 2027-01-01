@@ -11,4 +11,10 @@ describe("getDashboardSummary", () => {
     expect(await getDashboardSummary()).toEqual({ overdue_tasks: 2 })
     expect(apiFetch).toHaveBeenCalledWith("/dashboard/summary")
   })
+
+  it("asks for the chosen period", async () => {
+    await getDashboardSummary({ start: "2026-12-01", end: "2026-12-31" })
+
+    expect(apiFetch).toHaveBeenCalledWith("/dashboard/summary?start=2026-12-01&end=2026-12-31")
+  })
 })

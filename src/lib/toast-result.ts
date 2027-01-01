@@ -2,6 +2,7 @@
 
 import { toast } from "sonner"
 import type { ActionResult } from "./action-result"
+import { tNow } from "./i18n"
 
 /**
  * Show a toast for a Server Action result. Returns true on success.
@@ -15,13 +16,13 @@ export function toastResult<T>(
   data: T
 } {
   if (result.ok) {
-    if (successMessage) toast.success(successMessage)
+    if (successMessage) toast.success(tNow(successMessage))
     return true
   }
   if (result.status === 503) {
-    toast.warning("AI is unavailable", { description: result.error })
+    toast.warning(tNow("AI is unavailable"), { description: tNow(result.error) })
   } else {
-    toast.error(result.error)
+    toast.error(tNow(result.error))
   }
   return false
 }

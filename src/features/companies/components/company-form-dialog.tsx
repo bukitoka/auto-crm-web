@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState, useTransition } from "react"
 import { FormDialog } from "@/components/shared/form-dialog"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { createCompany, updateCompany } from "../actions"
 import { type CompanyFormValues, companyToForm, emptyCompanyForm } from "../schemas"
@@ -14,6 +15,7 @@ type CompanyFormDialogProps = {
 }
 
 export function CompanyFormDialog({ company, trigger }: CompanyFormDialogProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
@@ -31,9 +33,9 @@ export function CompanyFormDialog({ company, trigger }: CompanyFormDialogProps) 
       open={open}
       onOpenChange={setOpen}
       trigger={trigger}
-      title={company ? "Edit company" : "New company"}
+      title={company ? t("Edit company") : t("New company")}
       formId="company-form"
-      submitLabel={company ? "Save changes" : "Create company"}
+      submitLabel={company ? t("Save changes") : t("Create company")}
       isPending={isPending}
     >
       <CompanyForm formId="company-form" defaultValues={defaultValues} onSubmit={handleSubmit} />

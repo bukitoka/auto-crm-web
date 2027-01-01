@@ -21,11 +21,16 @@ import {
 import { getRecordOptions } from "@/features/workspace/record-options"
 import { apiFetch } from "@/lib/api-client"
 import { formatDate } from "@/lib/format"
+import { getT } from "@/lib/i18n/server"
 import { getParam } from "@/lib/search-params"
 
-export const metadata: Metadata = { title: "Documents" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Documents") }
+}
 
 export default async function DocumentsPage({ searchParams }: PageProps<"/documents">) {
+  const t = await getT()
   const params = await searchParams
   const search = getParam(params, "search")?.slice(0, 200) ?? ""
   const requested = Number(getParam(params, "page") ?? 1)
@@ -58,8 +63,8 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
     <>
       <PageHeader
         art="document"
-        title="Documents"
-        description="Your private files and pictures."
+        title={t("Documents")}
+        description={t("Your private files and pictures.")}
         actions={<DocumentDialog options={options} initial={links} />}
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -67,19 +72,19 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
           {linked ? <input type="hidden" name={`${linked.kind}_id`} value={linked.id} /> : null}
           <Input
             name="search"
-            aria-label="Search documents"
-            placeholder="Search documents"
+            aria-label={t("Search documents")}
+            placeholder={t("Search documents")}
             defaultValue={search}
             maxLength={200}
             className="w-64 max-w-full"
           />
           <Button variant="outline" type="submit">
-            Search
+            {t("Search")}
           </Button>
         </form>
         {linked ? (
           <Button asChild variant="outline">
-            <Link href="/documents">Show all files</Link>
+            <Link href="/documents">{t("Show all files")}</Link>
           </Button>
         ) : null}
       </div>
@@ -106,8 +111,8 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                       {document.filename}
                     </a>
                     <p className="text-xs text-muted-foreground">
-                      {Math.max(1, Math.round(document.size / 1024))} KB ·{" "}
-                      {formatDate(document.created_at)}
+                      {Math.max(1, Math.round(document.size / 1024))} {t("KB ·")}{" "}
+                      {formatDate(document.created_at, t.locale)}
                       {link ? (
                         <>
                           {" "}
@@ -128,13 +133,13 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                     {canScan(document) ? <ScanDialog document={document} /> : null}
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/assistant?document=${document.id}`}>
-                        <AiEye state="watch" /> Ask AI
+                        <AiEye state="watch" /> {t("Ask AI")}
                       </Link>
                     </Button>
                     <Button variant="ghost" size="icon-sm" asChild>
                       <a
                         href={`/documents/${document.id}/download`}
-                        aria-label={`Download ${document.filename}`}
+                        aria-label={t("Download {filename}", { filename: document.filename })}
                       >
                         <Download />
                       </a>
@@ -142,7 +147,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                     <DocumentDialog document={document} options={options} />
                     <ConfirmDeleteButton
                       action={deleteDocument.bind(null, document.id)}
-                      title={`Delete ${document.filename}?`}
+                      title={t("Delete {filename}?", { filename: document.filename })}
                     />
                   </div>
                 </li>
@@ -153,7 +158,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
           <EmptyState
             compact
             kind={search ? "search" : "document"}
-            title={search ? "No matching documents." : "No documents uploaded yet."}
+            title={search ? t("No matching documents.") : t("No documents uploaded yet.")}
           />
         )}
       </div>
@@ -161,12 +166,12 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
         <div className="flex justify-end gap-2">
           {page > 1 ? (
             <Button variant="outline" asChild>
-              <Link href={pageHref(page - 1)}>Previous</Link>
+              <Link href={pageHref(page - 1)}>{t("Previous")}</Link>
             </Button>
           ) : null}
           {documents.length === 25 ? (
             <Button variant="outline" asChild>
-              <Link href={pageHref(page + 1)}>Next</Link>
+              <Link href={pageHref(page + 1)}>{t("Next")}</Link>
             </Button>
           ) : null}
         </div>

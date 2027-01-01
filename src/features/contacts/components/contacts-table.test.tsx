@@ -34,3 +34,14 @@ describe("ContactsTable", () => {
     expect(screen.queryByRole("columnheader", { name: "Actions" })).not.toBeInTheDocument()
   })
 })
+
+describe("ContactsTable bulk actions", () => {
+  it("shows them once rows are ticked", async () => {
+    const { user } = renderWithUser(<ContactsTable contacts={[makeContact()]} companies={[]} />)
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("checkbox", { name: "Select all contacts" }))
+
+    expect(screen.getByRole("toolbar", { name: "Bulk actions" })).toHaveTextContent("1 selected")
+  })
+})

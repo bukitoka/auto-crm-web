@@ -1,6 +1,9 @@
+"use client"
+
 import Link from "next/link"
 import { EmptyState } from "@/components/shared/empty-state"
 import { formatDate, isOverdue, personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 import type { Task } from "../types"
 import { CompleteTaskButton } from "./complete-task-button"
@@ -19,6 +22,7 @@ export function TaskList({
   /** No complete button (the super admin cannot change tasks). */
   readOnly?: boolean
 }) {
+  const t = useT()
   if (tasks.length === 0) {
     return <EmptyState compact kind="task" title={emptyText} />
   }
@@ -41,7 +45,9 @@ export function TaskList({
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 <span className={cn(overdue && "font-medium text-destructive")}>
-                  {task.due_date ? `Due ${formatDate(task.due_date)}` : "No due date"}
+                  {task.due_date
+                    ? t("Due {value0}", { value0: formatDate(task.due_date, t.locale) })
+                    : t("No due date")}
                 </span>
                 {showAssignee ? ` · ${task.assignee?.full_name ?? "Unassigned"}` : null}
                 {task.contact ? (

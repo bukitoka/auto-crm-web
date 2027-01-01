@@ -6,6 +6,7 @@ import { useMemo } from "react"
 
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
+import { useT } from "@/lib/i18n/client"
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
@@ -173,6 +174,7 @@ function FieldError({
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>
 }) {
+  const t = useT()
   const content = useMemo(() => {
     if (children) {
       return children
@@ -185,17 +187,17 @@ function FieldError({
     const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()]
 
     if (uniqueErrors?.length === 1) {
-      return uniqueErrors[0]?.message
+      return uniqueErrors[0]?.message && t(uniqueErrors[0].message)
     }
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map(
-          (error) => error?.message && <li key={error.message}>{error.message}</li>,
+          (error) => error?.message && <li key={error.message}>{t(error.message)}</li>,
         )}
       </ul>
     )
-  }, [children, errors])
+  }, [children, errors, t])
 
   if (!content) {
     return null

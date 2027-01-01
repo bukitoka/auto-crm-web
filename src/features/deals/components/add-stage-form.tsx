@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { type StageFormValues, stageFormSchema } from "../schemas"
 import { createStage } from "../stage-actions"
@@ -15,10 +16,13 @@ import { createStage } from "../stage-actions"
 type AddStageFormProps = {
   autoFocus?: boolean
   onAdded?: () => void
+  /** Which pipeline gets the stage; the first one by default. */
+  pipelineId?: string
 }
 
 /** Name-only quick add; the stage is open, 0% and placed before Won/Lost. */
-export function AddStageForm({ autoFocus, onAdded }: AddStageFormProps) {
+export function AddStageForm({ autoFocus, onAdded, pipelineId }: AddStageFormProps) {
+  const t = useT()
   const [isPending, startTransition] = useTransition()
   const form = useForm<StageFormValues>({
     resolver: zodResolver(stageFormSchema),
@@ -29,7 +33,7 @@ export function AddStageForm({ autoFocus, onAdded }: AddStageFormProps) {
 
   const add = form.handleSubmit((values) =>
     startTransition(async () => {
-      const result = await createStage(values)
+      const result = await createStage(values, ...(pipelineId ? [pipelineId] : []))
       if (!toastResult(result, `Added “${result.ok ? result.data.name : values.name}”`)) return
       form.reset()
       onAdded?.()
@@ -42,44 +46,45 @@ export function AddStageForm({ autoFocus, onAdded }: AddStageFormProps) {
         {...form.register("name")}
         className="flex-1"
         aria-invalid={!!error}
-        placeholder="New stage name"
-        aria-label="New stage name"
+        placeholder={t("New stage name")}
+        aria-label={t("New stage name")}
         maxLength={100}
         autoFocus={autoFocus}
         disabled={isPending}
       />
       <Button type="submit" disabled={isPending || !name.trim()}>
         {isPending ? <Spinner /> : <Plus />}
-        Add
+        {t("Add")}
       </Button>
       <FieldError className="w-full" errors={[error]} />
     </form>
   )
 }
 
-export function AddStageLane() {
+export function AddStageLane({ pipelineId }: { pipelineId?: string }) {
+  const t = useT()
   const [isAdding, setIsAdding] = useState(false)
 
   return (
     <section
-      aria-label="Add stage"
+      aria-label={t("Add stage")}
       data-no-pan
       className="flex w-80 shrink-0 cursor-default flex-col gap-3 rounded-lg border border-dashed bg-card/40 p-3 transition-colors hover:border-primary"
     >
       {isAdding ? (
         <>
-          <AddStageForm autoFocus onAdded={() => setIsAdding(false)} />
+          <AddStageForm autoFocus pipelineId={pipelineId} onAdded={() => setIsAdding(false)} />
           <div className="flex items-center justify-between gap-2 px-1">
-            <p className="text-xs text-muted-foreground">Added before Won and Lost.</p>
+            <p className="text-xs text-muted-foreground">{t("Added before Won and Lost.")}</p>
             <Button variant="ghost" size="sm" onClick={() => setIsAdding(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </>
       ) : (
         <Button variant="ghost" className="text-muted-foreground" onClick={() => setIsAdding(true)}>
           <Plus />
-          Add stage
+          {t("Add stage")}
         </Button>
       )}
     </section>

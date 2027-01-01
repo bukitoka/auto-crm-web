@@ -1,5 +1,12 @@
 /** Name of the httpOnly cookie that stores the FastAPI JWT. */
 export const SESSION_COOKIE = "acrm_session"
+export const sessionCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * 24,
+})
 
 /** Where signed-in users land. */
 export const HOME_PATH = "/assistant"

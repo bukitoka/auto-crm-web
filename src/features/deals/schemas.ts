@@ -19,6 +19,7 @@ export const dealFormSchema = z.object({
   contact_id: z.string(),
   company_id: z.string(),
   expected_close_date: z.string(),
+  lost_reason: z.string(),
 })
 export type DealFormValues = z.infer<typeof dealFormSchema>
 
@@ -31,6 +32,7 @@ export function emptyDealForm(stageId = ""): DealFormValues {
     contact_id: "",
     company_id: "",
     expected_close_date: "",
+    lost_reason: "",
   }
 }
 
@@ -43,6 +45,7 @@ export function dealToForm(deal: Deal): DealFormValues {
     contact_id: deal.contact_id ?? "",
     company_id: deal.company_id ?? "",
     expected_close_date: toDateInput(deal.expected_close_date),
+    lost_reason: deal.lost_reason ?? "",
   }
 }
 

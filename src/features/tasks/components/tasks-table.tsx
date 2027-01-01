@@ -1,3 +1,5 @@
+"use client"
+
 import { Pencil } from "lucide-react"
 import Link from "next/link"
 import { ConfirmDeleteButton } from "@/components/shared/confirm-delete-button"
@@ -13,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate, formatDateTime, isOverdue, personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 import { deleteTask } from "../actions"
 import type { Task } from "../types"
@@ -30,12 +33,13 @@ export function TasksTable({
   options: TaskFormOptions
   readOnly?: boolean
 }) {
+  const t = useT()
   if (tasks.length === 0) {
     return (
       <EmptyState
         kind="task"
-        title="No tasks found"
-        description={readOnly ? "No admin has added tasks yet." : "You're all caught up."}
+        title={t("No tasks found")}
+        description={readOnly ? t("No admin has added tasks yet.") : t("You're all caught up.")}
       />
     )
   }
@@ -47,24 +51,24 @@ export function TasksTable({
           <TableRow>
             {readOnly ? null : (
               <TableHead className="w-12">
-                <span className="sr-only">Complete</span>
+                <span className="sr-only">{t("Complete")}</span>
               </TableHead>
             )}
-            <SortableHeader field="title">Task</SortableHeader>
-            <SortableHeader field="due_date">Due</SortableHeader>
+            <SortableHeader field="title">{t("Task")}</SortableHeader>
+            <SortableHeader field="due_date">{t("Due")}</SortableHeader>
             <SortableHeader field="priority" className="hidden sm:table-cell">
-              Priority
+              {t("Priority")}
             </SortableHeader>
             <SortableHeader field="status" className="hidden md:table-cell">
-              Status
+              {t("Status")}
             </SortableHeader>
-            <TableHead className="hidden lg:table-cell">Assignee</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("Assignee")}</TableHead>
             <SortableHeader field="created_at" firstOrder="desc" className="hidden xl:table-cell">
-              Added
+              {t("Added")}
             </SortableHeader>
             {readOnly ? null : (
               <TableHead className="w-24">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("Actions")}</span>
               </TableHead>
             )}
           </TableRow>
@@ -103,7 +107,7 @@ export function TasksTable({
                   </p>
                 </TableCell>
                 <TableCell className={cn(overdue && "font-medium text-destructive")}>
-                  {formatDate(task.due_date)}
+                  {formatDate(task.due_date, t.locale)}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <TaskPriorityBadge priority={task.priority} />
@@ -112,11 +116,14 @@ export function TasksTable({
                   <TaskStatusBadge status={task.status} />
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground lg:table-cell">
-                  {task.assignee?.full_name ?? "Not set"}
+                  {task.assignee?.full_name ?? t("Not set")}
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground xl:table-cell">
-                  <time dateTime={task.created_at} title={formatDateTime(task.created_at)}>
-                    {formatDate(task.created_at)}
+                  <time
+                    dateTime={task.created_at}
+                    title={formatDateTime(task.created_at, t.locale)}
+                  >
+                    {formatDate(task.created_at, t.locale)}
                   </time>
                 </TableCell>
                 {readOnly ? null : (
@@ -126,13 +133,13 @@ export function TasksTable({
                         task={task}
                         {...options}
                         trigger={
-                          <Button variant="ghost" size="icon-sm" aria-label="Edit task">
+                          <Button variant="ghost" size="icon-sm" aria-label={t("Edit task")}>
                             <Pencil />
                           </Button>
                         }
                       />
                       <ConfirmDeleteButton
-                        title={`Delete "${task.title}"?`}
+                        title={t('Delete "{title}"?', { title: task.title })}
                         action={deleteTask.bind(null, task.id)}
                       />
                     </div>

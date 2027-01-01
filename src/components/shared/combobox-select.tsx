@@ -9,6 +9,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox"
+import { useT } from "@/lib/i18n/client"
 import { cn } from "@/lib/utils"
 
 export type Option = { value: string; label: string }
@@ -43,11 +44,13 @@ export function ComboboxSelect({
   disabled,
   className,
 }: ComboboxSelectProps) {
+  const t = useT()
   const selected = options.find((option) => option.value === value) ?? null
 
   return (
     <Combobox
       items={options}
+      itemToStringLabel={(option: Option) => t(option.label)}
       value={selected}
       onValueChange={(option: Option | null) => onChange(option?.value ?? "")}
       isItemEqualToValue={(a: Option, b: Option) => a.value === b.value}
@@ -55,7 +58,7 @@ export function ComboboxSelect({
     >
       <ComboboxInput
         id={id}
-        placeholder={placeholder}
+        placeholder={placeholder && t(placeholder)}
         aria-label={ariaLabel}
         aria-invalid={invalid}
         disabled={disabled}
@@ -65,12 +68,12 @@ export function ComboboxSelect({
       <ComboboxContent>
         <ComboboxEmpty>
           <SearchX aria-hidden className="mr-2 size-4" />
-          {emptyText}
+          {t(emptyText)}
         </ComboboxEmpty>
         <ComboboxList>
           {(option: Option) => (
             <ComboboxItem key={option.value} value={option}>
-              {option.label}
+              {t(option.label)}
             </ComboboxItem>
           )}
         </ComboboxList>

@@ -1,3 +1,5 @@
+"use client"
+
 import { Eye } from "lucide-react"
 import Link from "next/link"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -13,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDateTime, formatRelative } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import type { Conversation } from "../types"
 
 /** Read-only list of every admin's chats; the API blocks the super admin from changing them. */
@@ -23,12 +26,13 @@ export function ConversationsAdminTable({
   conversations: Conversation[]
   archived: boolean
 }) {
+  const t = useT()
   if (conversations.length === 0) {
     return (
       <EmptyState
         kind="chat"
-        title={archived ? "No archived chats" : "No chats yet"}
-        description="Conversations admins have with the assistant show up here."
+        title={archived ? t("No archived chats") : t("No chats yet")}
+        description={t("Conversations admins have with the assistant show up here.")}
       />
     )
   }
@@ -38,10 +42,10 @@ export function ConversationsAdminTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Chat</TableHead>
-            <TableHead className="hidden md:table-cell">Admin</TableHead>
-            <TableHead className="hidden sm:table-cell">Messages</TableHead>
-            <TableHead className="hidden lg:table-cell">Last activity</TableHead>
+            <TableHead>{t("Chat")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("Admin")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("Messages")}</TableHead>
+            <TableHead className="hidden lg:table-cell">{t("Last activity")}</TableHead>
             <TableHead className="w-0" />
           </TableRow>
         </TableHeader>
@@ -52,7 +56,7 @@ export function ConversationsAdminTable({
                 <span className="block truncate font-medium">{conversation.title}</span>
                 {conversation.is_archived ? (
                   <Badge variant="secondary" className="mt-1">
-                    Archived
+                    {t("Archived")}
                   </Badge>
                 ) : null}
               </TableCell>
@@ -72,16 +76,16 @@ export function ConversationsAdminTable({
               </TableCell>
               <TableCell
                 className="hidden text-muted-foreground lg:table-cell"
-                title={formatDateTime(conversation.last_message_at)}
+                title={formatDateTime(conversation.last_message_at, t.locale)}
               >
-                {formatRelative(conversation.last_message_at)}
+                {formatRelative(conversation.last_message_at, t.locale)}
               </TableCell>
               <TableCell>
                 <div className="flex justify-end">
                   <Button variant="ghost" size="icon-sm" asChild>
                     <Link
                       href={`/assistant/${conversation.id}`}
-                      aria-label={`View ${conversation.title}`}
+                      aria-label={t("View {title}", { title: conversation.title })}
                     >
                       <Eye />
                     </Link>

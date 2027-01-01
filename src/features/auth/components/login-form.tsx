@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
 import { PasskeyLoginButton } from "@/features/passkeys/components/passkey-login"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { login } from "../actions"
 import { type LoginValues, loginSchema } from "../schemas"
@@ -21,6 +22,7 @@ type LoginFormProps = {
 }
 
 export function LoginForm({ from, expired }: LoginFormProps) {
+  const t = useT()
   const [isPending, startTransition] = useTransition()
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -38,11 +40,11 @@ export function LoginForm({ from, expired }: LoginFormProps) {
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
       <div className="space-y-2 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight">Log in</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">{t("Log in")}</h1>
       </div>
       {expired ? (
         <Alert>
-          <AlertDescription>Your session expired. Please log in again.</AlertDescription>
+          <AlertDescription>{t("Your session expired. Please log in again.")}</AlertDescription>
         </Alert>
       ) : null}
       <FieldGroup>
@@ -51,7 +53,7 @@ export function LoginForm({ from, expired }: LoginFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <FieldLabel htmlFor="email">{t("Email")}</FieldLabel>
               <Input
                 {...field}
                 id="email"
@@ -68,7 +70,7 @@ export function LoginForm({ from, expired }: LoginFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <FieldLabel htmlFor="password">{t("Password")}</FieldLabel>
               <PasswordInput
                 {...field}
                 id="password"
@@ -76,18 +78,20 @@ export function LoginForm({ from, expired }: LoginFormProps) {
                 aria-invalid={fieldState.invalid}
               />
               {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
-              <FieldDescription>Forgot it? Ask your super admin to reset it.</FieldDescription>
+              <FieldDescription>
+                {t("Forgot it? Ask your super admin to reset it.")}
+              </FieldDescription>
             </Field>
           )}
         />
         <Field>
           <Button type="submit" size="lg" disabled={isPending}>
             {isPending ? <Spinner /> : null}
-            Log in
+            {t("Log in")}
           </Button>
           <PasskeyLoginButton from={from} />
           <FieldDescription className="text-center">
-            Need an account? Contact your workspace super admin.
+            {t("Need an account? Contact your workspace super admin.")}
           </FieldDescription>
         </Field>
       </FieldGroup>

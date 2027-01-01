@@ -1,11 +1,13 @@
 "use client"
 
 import { format, parseISO } from "date-fns"
+import { id as indonesian } from "date-fns/locale/id"
 import { CalendarIcon, X } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { useT } from "@/lib/i18n/client"
 
 type DatePickerProps = {
   id?: string
@@ -25,6 +27,7 @@ export function DatePicker({
   required = false,
   minDate,
 }: DatePickerProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const selected = value ? parseISO(value) : undefined
 
@@ -40,7 +43,9 @@ export function DatePicker({
             data-empty={!selected}
           >
             <CalendarIcon />
-            {selected ? format(selected, "PPP") : placeholder}
+            {selected
+              ? format(selected, "PPP", t.locale === "id" ? { locale: indonesian } : undefined)
+              : t(placeholder)}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
@@ -63,7 +68,7 @@ export function DatePicker({
           variant="ghost"
           size="icon"
           onClick={() => onChange("")}
-          aria-label="Clear date"
+          aria-label={t("Clear date")}
         >
           <X />
         </Button>

@@ -19,6 +19,7 @@ import type { Changelog } from "@/features/about/data"
 import { logout } from "@/features/auth/actions"
 import type { User } from "@/features/users/types"
 import type { VersionInfo } from "@/lib/app-version"
+import { useT } from "@/lib/i18n/client"
 
 function UserSummary({ user }: { user: User }) {
   return (
@@ -46,6 +47,7 @@ export function NavUser({
   versions: { web: VersionInfo; api: VersionInfo | null }
   changelog: Changelog
 }) {
+  const t = useT()
   const [aboutOpen, setAboutOpen] = useState(false)
 
   return (
@@ -77,18 +79,18 @@ export function NavUser({
               <DropdownMenuItem asChild>
                 <Link href="/settings">
                   <Settings />
-                  Settings
+                  {t("Settings")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setAboutOpen(true)}>
                 <Info />
-                About Auto CRM
+                {t("About Auto CRM")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => logout()}>
               <LogOut />
-              Log out
+              {t("Log out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

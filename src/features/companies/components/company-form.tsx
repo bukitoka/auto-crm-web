@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { SelectField, TextareaField, TextField } from "@/components/shared/form-fields"
 import { FieldGroup } from "@/components/ui/field"
+import { useT } from "@/lib/i18n/client"
 import { COMPANY_SIZES, type CompanyFormValues, companyFormSchema } from "../schemas"
 
 type CompanyFormProps = {
@@ -15,6 +16,7 @@ type CompanyFormProps = {
 const sizeOptions = COMPANY_SIZES.map((size) => ({ value: size, label: `${size} employees` }))
 
 export function CompanyForm({ formId, defaultValues, onSubmit }: CompanyFormProps) {
+  const t = useT()
   const { control, handleSubmit } = useForm<CompanyFormValues>({
     resolver: zodResolver(companyFormSchema),
     defaultValues,
@@ -23,27 +25,38 @@ export function CompanyForm({ formId, defaultValues, onSubmit }: CompanyFormProp
   return (
     <form id={formId} onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
-        <TextField control={control} name="name" label="Name" autoFocus />
-        <TextField control={control} name="industry" label="Industry" placeholder="Software" />
+        <TextField control={control} name="name" label={t("Name")} autoFocus />
+        <TextField
+          control={control}
+          name="industry"
+          label={t("Industry")}
+          placeholder={t("Software")}
+        />
         <TextField
           control={control}
           name="domain"
           guard="domain"
-          label="Domain"
+          label={t("Domain")}
           placeholder="acme.com"
         />
         <TextField
           control={control}
           name="website"
-          label="Website"
+          label={t("Website")}
           type="url"
           placeholder="https://acme.com"
         />
-        <SelectField control={control} name="size" label="Size" options={sizeOptions} allowNone />
+        <SelectField
+          control={control}
+          name="size"
+          label={t("Size")}
+          options={sizeOptions}
+          allowNone
+        />
         <TextareaField
           control={control}
           name="notes"
-          label="Notes"
+          label={t("Notes")}
           rows={3}
           className="sm:col-span-2"
         />

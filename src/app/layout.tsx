@@ -3,6 +3,8 @@ import { Bricolage_Grotesque, Geist_Mono } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { LocaleProvider } from "@/lib/i18n/client"
+import { getLocale } from "@/lib/i18n/server"
 import "./globals.css"
 
 export const dynamic = "force-dynamic"
@@ -22,10 +24,12 @@ export const metadata: Metadata = {
   description: "AI-assisted CRM for small and medium teams",
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale()
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${bricolage.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -36,8 +40,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>{children}</TooltipProvider>
-          <Toaster />
+          <LocaleProvider locale={locale}>
+            <TooltipProvider>{children}</TooltipProvider>
+            <Toaster />
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

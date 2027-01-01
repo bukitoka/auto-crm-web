@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   CalendarRange,
+  CircleX,
   Grid3x3,
   HandCoins,
   History,
@@ -11,6 +12,7 @@ import {
   type LucideIcon,
   MessagesSquare,
   Scale,
+  Target,
   TrendingUp,
   Trophy,
   UserPlus,
@@ -36,12 +38,15 @@ import { getCurrentUser } from "@/features/auth/api"
 import { getDashboardSummary } from "@/features/dashboard/api"
 import { ActivityHeatmap } from "@/features/dashboard/components/activity-heatmap"
 import { ClosingSoonList } from "@/features/dashboard/components/closing-soon-list"
+import { Delta } from "@/features/dashboard/components/comparison"
 import { CountBarChart } from "@/features/dashboard/components/count-bar-chart"
 import { DonutChart } from "@/features/dashboard/components/donut-chart"
 import { FocusCard } from "@/features/dashboard/components/focus-card"
 import { KpiCards } from "@/features/dashboard/components/kpi-cards"
+import { PeriodPicker } from "@/features/dashboard/components/period-picker"
 import { PipelineChart } from "@/features/dashboard/components/pipeline-chart"
 import { PrioritySplit } from "@/features/dashboard/components/priority-split"
+import { TargetProgress } from "@/features/dashboard/components/target-progress"
 import { TeamLeaderboard } from "@/features/dashboard/components/team-leaderboard"
 import {
   ForecastChart,
@@ -49,14 +54,22 @@ import {
   OutcomesChart,
   RevenueChart,
 } from "@/features/dashboard/components/trend-charts"
+import { parsePeriod, todayUtc } from "@/features/dashboard/period"
+import { lostReasonLabel } from "@/features/deals/lost-reasons"
 import { TaskList } from "@/features/tasks/components/task-list"
 import { canViewTeam } from "@/features/users/roles"
-import { formatCurrency } from "@/lib/format"
+import { formatCurrency, formatDateRange } from "@/lib/format"
+import { T } from "@/lib/i18n/client"
+import { getT } from "@/lib/i18n/server"
 import { enumOptions } from "@/lib/options"
+import { getParam } from "@/lib/search-params"
 import { activitySeries, contactStatusSeries, type SeriesName, series } from "@/lib/series"
 import { cn } from "@/lib/utils"
 
-export const metadata: Metadata = { title: "Insights" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Insights") }
+}
 
 function CardHeading({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
@@ -93,7 +106,7 @@ function DashboardCard({
           <CardAction>
             <Button variant="ghost" size="sm" asChild>
               <Link href={href}>
-                {linkText}
+                <T>{linkText}</T>
                 <ArrowUpRight aria-hidden className="size-3.5" />
               </Link>
             </Button>
@@ -117,50 +130,93 @@ function chartRows<Key extends string>(
   }))
 }
 
-export default async function DashboardPage() {
-  const [user, summary] = await Promise.all([getCurrentUser(), getDashboardSummary()])
+export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+  const t = await getT()
+  const params = await searchParams
+  const today = todayUtc()
+  const period = parsePeriod(getParam(params, "from"), getParam(params, "to"), today)
+  const [user, summary] = await Promise.all([getCurrentUser(), getDashboardSummary(period)])
   const oversight = canViewTeam(user)
   const statusRows = chartRows(
     summary.contacts_by_status.map(({ status, count }) => ({ key: status, count })),
     contactStatusSeries,
   )
-  const activityRows = chartRows(
-    summary.activities_last_30_days.map(({ type, count }) => ({ key: type, count })),
-    activitySeries,
+  const { previous } = summary
+  const earlierActivities = new Map(
+    previous.activities_by_type.map(({ type, count }) => [type, count]),
   )
+  const activityRows = chartRows(
+    summary.activities_by_type.map(({ type, count }) => ({ key: type, count })),
+    activitySeries,
+  ).map((row, i) => ({
+    ...row,
+    previous: earlierActivities.get(summary.activities_by_type[i].type) ?? 0,
+  }))
+  const lostNow = new Map(summary.lost_reasons.map((row) => [row.reason, row.count]))
+  const lostBefore = new Map(previous.lost_reasons.map((row) => [row.reason, row.count]))
+  const lostRows = [...new Set([...lostNow.keys(), ...lostBefore.keys()])].map((reason) => ({
+    name: t(lostReasonLabel(reason)),
+    count: lostNow.get(reason) ?? 0,
+    previous: lostBefore.get(reason) ?? 0,
+  }))
+  const sum = (rows: { count: number }[]) => rows.reduce((total, row) => total + row.count, 0)
 
   return (
     <div className="insights flex min-w-0 flex-col gap-6">
       <PageHeader
         art="workspace"
         colorful
-        title={oversight ? "Team overview" : "Your workspace"}
+        title={oversight ? t("Team overview") : t("Your workspace")}
         actions={
           <>
             <Button variant="outline" asChild>
-              <Link href="/deals">View deals</Link>
+              <Link href="/deals">{t("View deals")}</Link>
             </Button>
             <Button asChild>
               <Link href="/assistant">
-                <AiEye state="watch" /> Help me prioritize
+                <AiEye state="watch" /> {t("Help me prioritize")}
               </Link>
             </Button>
           </>
         }
       />
-      <section aria-label="Business overview">
+      <section aria-label={t("Business overview")} className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <PeriodPicker value={summary.period.current} today={today} />
+          <p className="text-sm text-muted-foreground">
+            {t("{current} vs {previous}", {
+              current: formatDateRange(summary.period.current, t.locale),
+              previous: formatDateRange(summary.period.previous, t.locale),
+            })}
+          </p>
+        </div>
         <KpiCards summary={summary} />
+        <p className="text-xs text-muted-foreground">
+          {t(
+            "Dates are UTC. Open pipeline, stages, statuses, tasks and forecasts always show today and have no comparison.",
+          )}
+        </p>
       </section>
+
+      {summary.targets.length > 0 ? (
+        <DashboardCard
+          icon={Target}
+          title={t("Monthly target")}
+          description={t("Won this month against the target")}
+        >
+          <TargetProgress targets={summary.targets} />
+        </DashboardCard>
+      ) : null}
 
       <div className="dashboard-enter grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <Card className="min-w-0">
           <CardHeader>
-            <CardHeading icon={KanbanSquare}>Your pipeline</CardHeading>
-            <CardDescription>Where deal value sits across your stages</CardDescription>
+            <CardHeading icon={KanbanSquare}>{t("Your pipeline")}</CardHeading>
+            <CardDescription>{t("Where deal value sits across your stages")}</CardDescription>
             <CardAction>
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/deals">
-                  Open board
+                  {t("Open board")}
                   <ArrowUpRight aria-hidden className="size-3.5" />
                 </Link>
               </Button>
@@ -172,24 +228,28 @@ export default async function DashboardPage() {
             ) : (
               <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 rounded-md border border-dashed px-6 text-center">
                 <HandCoins aria-hidden className="size-8 text-muted-foreground" />
-                <p className="font-medium">Your next deal starts here.</p>
+                <p className="font-medium">{t("Your next deal starts here.")}</p>
                 <p className="max-w-xs text-sm text-muted-foreground">
-                  Add a deal to see your pipeline take shape, stage by stage.
+                  {t("Add a deal to see your pipeline take shape, stage by stage.")}
                 </p>
                 <Button variant="outline" size="sm" asChild>
-                  <Link href="/deals">Open the deals board</Link>
+                  <Link href="/deals">{t("Open the deals board")}</Link>
                 </Button>
               </div>
             )}
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
-              <p className="text-muted-foreground">
-                Average won deal <span className="text-xs">· Last 90 days</span>
-              </p>
+              <p className="text-muted-foreground">{t("Average won deal")}</p>
               <p className="font-semibold tabular-nums">
                 {summary.average_deal_size === null
-                  ? "No wins in the last 90 days"
+                  ? t("No wins in this period")
                   : formatCurrency(summary.average_deal_size)}
               </p>
+              <Delta
+                current={summary.average_deal_size}
+                previous={previous.average_deal_size}
+                kind="money"
+                className="w-full justify-end"
+              />
             </div>
           </CardContent>
         </Card>
@@ -199,17 +259,17 @@ export default async function DashboardPage() {
       <div className="dashboard-enter grid items-start gap-5 lg:grid-cols-2">
         <DashboardCard
           icon={CalendarClock}
-          title="Closing soon"
-          description="Deals expected to close in the next 30 days"
+          title={t("Closing soon")}
+          description={t("Deals expected to close in the next 30 days")}
           href="/deals?view=table"
-          linkText="View deals"
+          linkText={t("View deals")}
         >
           <ClosingSoonList deals={summary.deals_closing_soon} />
         </DashboardCard>
         <DashboardCard
           icon={History}
-          title="Recent activity"
-          description="The 5 most recent conversations and updates"
+          title={t("Recent activity")}
+          description={t("The 5 most recent conversations and updates")}
         >
           <ScrollArea
             className="max-h-72"
@@ -229,32 +289,62 @@ export default async function DashboardPage() {
 
       <section aria-labelledby="insights-trends" className="space-y-4">
         <h2 id="insights-trends" className="font-heading text-lg font-semibold">
-          Trends and forecast
+          {t("Trends and forecast")}
         </h2>
         <div className="grid gap-5 lg:grid-cols-2">
           <DashboardCard
             icon={TrendingUp}
-            title="Revenue won"
-            description="Value of deals won, last 6 months"
+            title={t("Revenue won")}
+            description={t("Value of deals won in this period")}
           >
-            <RevenueChart data={summary.monthly_trends} />
+            <RevenueChart
+              data={summary.trends}
+              previous={previous.trends}
+              unit={summary.trend_unit}
+            />
           </DashboardCard>
           <DashboardCard
             icon={CalendarRange}
-            title="Expected to close"
-            description="Open deal value by expected close month"
+            title={t("Expected to close")}
+            description={t("Open deal value by expected close month")}
           >
             <ForecastChart data={summary.forecast} />
           </DashboardCard>
-          <DashboardCard icon={Scale} title="Won and lost" description="Deals closed each month">
-            <OutcomesChart data={summary.monthly_trends} />
+          <DashboardCard
+            icon={Scale}
+            title={t("Won and lost")}
+            description={t("Deals closed in this period")}
+          >
+            <OutcomesChart
+              data={summary.trends}
+              previous={previous.trends}
+              unit={summary.trend_unit}
+            />
           </DashboardCard>
           <DashboardCard
             icon={UserPlus}
-            title="New business"
-            description="Contacts and deals added each month"
+            title={t("New business")}
+            description={t("Contacts and deals added in this period")}
           >
-            <GrowthChart data={summary.monthly_trends} />
+            <GrowthChart
+              data={summary.trends}
+              previous={previous.trends}
+              unit={summary.trend_unit}
+            />
+          </DashboardCard>
+          <DashboardCard
+            icon={CircleX}
+            title={t("Why deals are lost")}
+            description={t("Reasons given for deals lost in this period")}
+            className="lg:col-span-2"
+          >
+            <CountBarChart
+              data={lostRows}
+              label={t("This period")}
+              previousLabel={t("Previous period")}
+              color="var(--chart-2)"
+              emptyText={t("No deals lost in this period or the one before.")}
+            />
           </DashboardCard>
         </div>
       </section>
@@ -262,47 +352,62 @@ export default async function DashboardPage() {
       <section aria-labelledby="insights-details" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="insights-details" className="font-heading text-lg font-semibold">
-            Contacts and activity
+            {t("Contacts and activity")}
           </h2>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
           <DashboardCard
             icon={Users}
-            title="Contacts by status"
-            description="How your relationships are progressing"
+            title={t("Contacts by status")}
+            description={t("How your relationships are progressing")}
           >
             <DonutChart
               data={statusRows}
-              label="Contacts"
-              emptyText="No contacts yet. Add a contact to start seeing your funnel."
+              label={t("Contacts")}
+              emptyText={t("No contacts yet. Add a contact to start seeing your funnel.")}
             />
           </DashboardCard>
           <DashboardCard
             icon={MessagesSquare}
-            title="Activity mix"
-            description="Calls, emails, notes, and meetings over the last 30 days"
+            title={t("Activity mix")}
+            description={t("Calls, emails, notes, and meetings in this period")}
           >
+            <div className="mb-3">
+              <Delta
+                label={`${t("Activities")}: ${sum(activityRows)}`}
+                current={sum(activityRows)}
+                previous={sum(previous.activities_by_type)}
+              />
+            </div>
             <CountBarChart
               data={activityRows}
-              label="Activities"
-              emptyText="No activity logged in the last 30 days."
+              label={t("This period")}
+              previousLabel={t("Previous period")}
+              emptyText={t("No activity logged in this period or the one before.")}
             />
           </DashboardCard>
           <DashboardCard
             icon={ListTodo}
-            title="Open tasks by priority"
-            description="What is still on the list"
+            title={t("Open tasks by priority")}
+            description={t("What is still on the list")}
           >
             <PrioritySplit data={summary.open_tasks_by_priority} />
           </DashboardCard>
-          <DashboardCard icon={Grid3x3} title="Activity by day" description="The last 12 weeks">
-            <ActivityHeatmap data={summary.activity_by_day} />
+          <DashboardCard
+            icon={Grid3x3}
+            title={t("Activity by day")}
+            description={t("Each day of this period")}
+          >
+            <ActivityHeatmap
+              data={summary.activity_by_day}
+              previousTotal={sum(previous.activities_by_type)}
+            />
           </DashboardCard>
           {oversight ? (
             <DashboardCard
               icon={Trophy}
-              title="Team performance"
-              description="Wins this month, open pipeline, and outstanding tasks"
+              title={t("Team performance")}
+              description={t("Wins in this period, open pipeline, and outstanding tasks")}
               className="lg:col-span-2"
             >
               <TeamLeaderboard team={summary.team} />
@@ -310,15 +415,15 @@ export default async function DashboardPage() {
           ) : (
             <DashboardCard
               icon={ListChecks}
-              title="Your upcoming tasks"
-              description="Keep your next follow-ups on track"
+              title={t("Your upcoming tasks")}
+              description={t("Keep your next follow-ups on track")}
               href="/tasks"
-              linkText="View tasks"
+              linkText={t("View tasks")}
               className="lg:col-span-2"
             >
               <TaskList
                 tasks={summary.my_tasks}
-                emptyText="Nothing lined up yet. Plan a follow-up from your tasks page."
+                emptyText={t("Nothing lined up yet. Plan a follow-up from your tasks page.")}
               />
             </DashboardCard>
           )}

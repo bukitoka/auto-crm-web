@@ -14,10 +14,15 @@ import { taskStatusOptions } from "@/features/tasks/components/task-badges"
 import { TaskFormDialog } from "@/features/tasks/components/task-form-dialog"
 import { TasksTable } from "@/features/tasks/components/tasks-table"
 import { canWriteCrm } from "@/features/users/roles"
+import { getT } from "@/lib/i18n/server"
 
-export const metadata: Metadata = { title: "Tasks" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return { title: t("Tasks") }
+}
 
 export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
+  const t = await getT()
   const params = await searchParams
 
   const [user, tasks, contacts, deals] = await Promise.all([
@@ -33,8 +38,8 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
     <>
       <PageHeader
         art="task"
-        title="Tasks"
-        description="Follow-ups and to-dos across your contacts and deals."
+        title={t("Tasks")}
+        description={t("Follow-ups and to-dos across your contacts and deals.")}
         actions={
           <>
             <ExportButton entity="tasks" />
@@ -44,7 +49,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
                 trigger={
                   <Button>
                     <Plus />
-                    New task
+                    {t("New task")}
                   </Button>
                 }
               />
@@ -53,12 +58,12 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
         }
       />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <SearchInput placeholder="Search tasks…" />
-        <ParamSelect param="status" allLabel="All statuses" options={taskStatusOptions} />
+        <SearchInput placeholder={t("Search tasks…")} />
+        <ParamSelect param="status" allLabel={t("All statuses")} options={taskStatusOptions} />
         <ParamSelect
           param="overdue"
-          allLabel="Any due date"
-          options={[{ value: "true", label: "Overdue only" }]}
+          allLabel={t("Any due date")}
+          options={[{ value: "true", label: t("Overdue only") }]}
         />
       </div>
       <TasksTable tasks={tasks.items} options={options} readOnly={readOnly} />

@@ -1,6 +1,6 @@
 # Auto CRM logo
 
-A solid A with the assistant's two eyes cut out. SVG sources are in `svg/`, PNG exports in `png/`
+The assistant robot: a rounded head with a screen face and two happy eyes, on two rounded feet. SVG sources are in `svg/`, PNG exports in `png/`
 (the number is the width in pixels).
 
 | Files                                     | Use                                                         |

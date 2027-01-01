@@ -1,3 +1,5 @@
+"use client"
+
 import { Building2, Mail, Phone, Tag, UserRound } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -5,9 +7,11 @@ import { ImageUpload } from "@/components/shared/image-upload"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDate, personName } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import { formatPhone } from "@/lib/phone"
 import { removeContactAvatar, uploadContactAvatar } from "../actions"
 import type { Contact } from "../types"
+import { WhatsAppButton } from "./whatsapp-button"
 
 function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
@@ -25,10 +29,11 @@ export function ContactProfileCard({
   contact: Contact
   readOnly?: boolean
 }) {
+  const t = useT()
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profile</CardTitle>
+        <CardTitle>{t("Profile")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <ImageUpload
@@ -45,26 +50,31 @@ export function ContactProfileCard({
               {contact.email}
             </a>
           ) : (
-            <span className="text-muted-foreground">No email</span>
+            <span className="text-muted-foreground">{t("No email")}</span>
           )}
         </Row>
         <Row icon={<Phone />}>
           {contact.phone ? (
             formatPhone(contact.phone)
           ) : (
-            <span className="text-muted-foreground">No phone</span>
+            <span className="text-muted-foreground">{t("No phone")}</span>
           )}
         </Row>
+        {!readOnly && contact.phone ? (
+          <WhatsAppButton contactId={contact.id} name={personName(contact)} phone={contact.phone} />
+        ) : null}
         <Row icon={<Building2 />}>
           {contact.company ? (
             <Link href={`/companies/${contact.company.id}`} className="hover:underline">
               {contact.company.name}
             </Link>
           ) : (
-            <span className="text-muted-foreground">No company</span>
+            <span className="text-muted-foreground">{t("No company")}</span>
           )}
         </Row>
-        <Row icon={<UserRound />}>Owner: {contact.owner?.full_name ?? "Not set"}</Row>
+        <Row icon={<UserRound />}>
+          {t("Owner:")} {contact.owner?.full_name ?? t("Not set")}
+        </Row>
         <Row icon={<Tag />}>
           {contact.tags.length > 0 ? (
             <span className="flex flex-wrap gap-1">
@@ -75,11 +85,12 @@ export function ContactProfileCard({
               ))}
             </span>
           ) : (
-            <span className="text-muted-foreground">No tags</span>
+            <span className="text-muted-foreground">{t("No tags")}</span>
           )}
         </Row>
         <p className="pt-2 text-xs text-muted-foreground">
-          Source: {contact.source} · Added {formatDate(contact.created_at)}
+          {t("Source: {source} · Added", { source: contact.source })}{" "}
+          {formatDate(contact.created_at, t.locale)}
         </p>
       </CardContent>
     </Card>

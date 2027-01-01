@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 import { DOCUMENT_ACCEPT, IMAGE_ACCEPT, MAX_ATTACHMENTS, MAX_UPLOAD_BYTES } from "@/lib/constants"
+import { useT } from "@/lib/i18n/client"
 import { guarded } from "@/lib/input-guard"
 import { cn } from "@/lib/utils"
 import { AttachmentChip } from "./attachment-chip"
@@ -48,6 +49,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
   },
   ref,
 ) {
+  const t = useT()
   const hero = variant === "hero"
   const imageInputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -124,8 +126,8 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
               addFiles(event.clipboardData.files)
             },
           })}
-          placeholder={placeholder}
-          aria-label="Message the assistant"
+          placeholder={t(placeholder)}
+          aria-label={t("Message the assistant")}
           maxLength={4000}
           rows={hero ? 3 : 1}
           // biome-ignore lint/a11y/noAutofocus: the composer is the point of the page
@@ -143,7 +145,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
                   type="button"
                   size="icon"
                   variant="ghost"
-                  aria-label="Attach files"
+                  aria-label={t("Attach files")}
                   disabled={isPending || files.length >= MAX_ATTACHMENTS}
                 >
                   <Paperclip />
@@ -170,7 +172,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
                 accept={accept}
                 className="sr-only"
                 tabIndex={-1}
-                aria-label={label}
+                aria-label={t(label)}
                 onChange={(event) => {
                   if (event.target.files) addFiles(event.target.files)
                   event.target.value = ""
@@ -182,7 +184,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
         <Button
           type="submit"
           size="icon"
-          aria-label="Send"
+          aria-label={t("Send")}
           disabled={!canSend}
           className="ml-1 shrink-0"
         >

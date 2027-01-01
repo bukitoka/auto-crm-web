@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState, useTransition } from "react"
 import { FormDialog } from "@/components/shared/form-dialog"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { createTask, updateTask } from "../actions"
 import { emptyTaskForm, type TaskFormValues, taskToForm } from "../schemas"
@@ -15,6 +16,7 @@ type TaskFormDialogProps = TaskFormOptions & {
 }
 
 export function TaskFormDialog({ task, initialValues, trigger, ...options }: TaskFormDialogProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
@@ -32,9 +34,9 @@ export function TaskFormDialog({ task, initialValues, trigger, ...options }: Tas
       open={open}
       onOpenChange={setOpen}
       trigger={trigger}
-      title={task ? "Edit task" : "New task"}
+      title={task ? t("Edit task") : t("New task")}
       formId="task-form"
-      submitLabel={task ? "Save changes" : "Create task"}
+      submitLabel={task ? t("Save changes") : t("Create task")}
       isPending={isPending}
     >
       <TaskForm

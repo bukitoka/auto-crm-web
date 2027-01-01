@@ -4,7 +4,7 @@ import { apiFetch } from "@/lib/api-client"
 import { PICKER_PAGE_SIZE } from "@/lib/constants"
 import { getListParams, getParam, getSortParams } from "@/lib/search-params"
 import type { Paginated, SearchParams } from "@/lib/types"
-import type { Deal, DealFilters, DealRef, DealsView, PipelineStage } from "./types"
+import type { Deal, DealFilters, DealRef, DealsView, Pipeline, PipelineStage } from "./types"
 
 /** The board shows every open deal at once (up to the API's max page size). */
 export const BOARD_SIZE = 200
@@ -44,8 +44,16 @@ export function getDeal(id: string) {
 export const listStages = cache(async (): Promise<PipelineStage[]> => {
   const data = await apiFetch<PipelineStage[] | Paginated<PipelineStage>>("/pipeline/stages")
   const stages = Array.isArray(data) ? data : data.items
-  return [...stages].sort((a, b) => a.position - b.position)
+  // The API lists pipeline by pipeline; keep that and order the stages inside each.
+  const pipelines = [...new Set(stages.map((stage) => stage.pipeline_id))]
+  return [...stages].sort(
+    (a, b) =>
+      pipelines.indexOf(a.pipeline_id) - pipelines.indexOf(b.pipeline_id) ||
+      a.position - b.position,
+  )
 })
+
+export const listPipelines = cache(() => apiFetch<Pipeline[]>("/pipeline/pipelines"))
 
 export const listDealOptions = cache(async (): Promise<DealRef[]> => {
   const data = await listDeals({ page: 1, size: PICKER_PAGE_SIZE })

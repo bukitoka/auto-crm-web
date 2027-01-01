@@ -65,3 +65,23 @@ describe("MoveStageSelect", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Deal not found"))
   })
 })
+
+describe("MoveStageSelect to a lost stage", () => {
+  it("asks why before moving", async () => {
+    vi.mocked(moveDealToStage).mockResolvedValue({ ok: true, data: makeDeal() })
+    const { user } = renderWithUser(
+      <MoveStageSelect
+        dealId="deal-1"
+        stageId="lead"
+        stages={[...stages, makeStage({ id: "lost", name: "Lost", position: 4, is_lost: true })]}
+      />,
+    )
+
+    await user.click(screen.getByRole("combobox", { name: "Move to stage" }))
+    await user.click(screen.getByRole("option", { name: "Lost" }))
+    expect(moveDealToStage).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole("button", { name: "Mark as lost" }))
+    expect(moveDealToStage).toHaveBeenCalledWith("deal-1", "lost", null)
+  })
+})

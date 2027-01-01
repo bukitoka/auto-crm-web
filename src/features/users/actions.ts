@@ -81,7 +81,13 @@ export async function createAdmin(values: AdminCreateValues): Promise<ActionResu
 /** Super admin: change an admin's name, email, password or on/off switch. */
 export async function updateUser(
   id: string,
-  changes: { full_name?: string; email?: string; password?: string; is_active?: boolean },
+  changes: {
+    full_name?: string
+    email?: string
+    password?: string
+    is_active?: boolean
+    monthly_target?: number
+  },
 ): Promise<ActionResult<User>> {
   const result = await runAction(() =>
     apiFetch<User>(`/users/${id}`, { method: "PATCH", body: changes }),
@@ -98,7 +104,9 @@ export async function updateAdmin(
   const parsed = parseInput(adminEditSchema, values)
   if (!parsed.ok) return parsed
 
-  return updateUser(id, parsed.data)
+  const { monthly_target, ...rest } = parsed.data
+  if (monthly_target === undefined) return updateUser(id, rest)
+  return updateUser(id, { ...rest, monthly_target: Number(monthly_target) })
 }
 
 /** Super admin: set a new password for an admin. It signs them out and removes their passkeys. */

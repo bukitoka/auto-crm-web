@@ -1,6 +1,7 @@
 import type { WebhookSubscription } from "@/features/automations/types"
 import type { Company } from "@/features/companies/types"
 import type { Contact } from "@/features/contacts/types"
+import type { DashboardSummary, PeriodComparison } from "@/features/dashboard/types"
 import type { Deal, PipelineStage } from "@/features/deals/types"
 import type { Task } from "@/features/tasks/types"
 import type { Paginated } from "@/lib/types"
@@ -59,6 +60,8 @@ export function makeContact(overrides: Partial<Contact> = {}): Contact {
 export function makeStage(overrides: Partial<PipelineStage> = {}): PipelineStage {
   return {
     id: "stage-1",
+    pipeline_id: "pipeline-1",
+    pipeline_name: "Sales",
     name: "Lead",
     position: 1,
     probability: 10,
@@ -121,6 +124,57 @@ export function makeWebhook(overrides: Partial<WebhookSubscription> = {}): Webho
     secret: null,
     created_at: TIMESTAMP,
     updated_at: TIMESTAMP,
+    ...overrides,
+  }
+}
+
+export function makePeriod(overrides: Partial<PeriodComparison> = {}): PeriodComparison {
+  return {
+    current: { start: "2027-01-01", end: "2027-01-15" },
+    previous: { start: "2026-12-17", end: "2026-12-31" },
+    ...overrides,
+  }
+}
+
+export function makeDashboardSummary(overrides: Partial<DashboardSummary> = {}): DashboardSummary {
+  return {
+    period: makePeriod(),
+    open_pipeline_value: 0,
+    won_value: 0,
+    deals_won: 0,
+    deals_lost: 0,
+    win_rate: null,
+    average_deal_size: null,
+    new_leads: 0,
+    overdue_tasks: 0,
+    tasks_due_today: 0,
+    tasks_due_this_week: 0,
+    pipeline_by_stage: [],
+    contacts_by_status: [],
+    activities_by_type: [],
+    overdue_task_list: [],
+    deals_closing_soon: [],
+    team: [],
+    recent_activities: [],
+    my_tasks: [],
+    trend_unit: "day",
+    trends: [],
+    forecast: [],
+    activity_by_day: [],
+    targets: [],
+    lost_reasons: [],
+    open_tasks_by_priority: [],
+    previous: {
+      won_value: 0,
+      deals_won: 0,
+      deals_lost: 0,
+      new_leads: 0,
+      win_rate: null,
+      average_deal_size: null,
+      activities_by_type: [],
+      trends: [],
+      lost_reasons: [],
+    },
     ...overrides,
   }
 }

@@ -4,6 +4,7 @@ import { type ReactNode, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import type { ActionResult } from "@/lib/action-result"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 
 export function RetryDeliveryButton({
@@ -13,6 +14,7 @@ export function RetryDeliveryButton({
   action: () => Promise<ActionResult<unknown>>
   children: ReactNode
 }) {
+  const t = useT()
   const [pending, start] = useTransition()
   return (
     <Button
@@ -27,7 +29,7 @@ export function RetryDeliveryButton({
     >
       {pending ? (
         <>
-          <Spinner /> Retrying
+          <Spinner /> {t("Retrying")}
         </>
       ) : (
         children

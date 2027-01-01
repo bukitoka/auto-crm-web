@@ -1,3 +1,5 @@
+"use client"
+
 import { KeyRound, Pencil, Plus } from "lucide-react"
 import { EmptyState } from "@/components/shared/empty-state"
 import { EntityAvatar } from "@/components/shared/entity-avatar"
@@ -12,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate } from "@/lib/format"
+import { useT } from "@/lib/i18n/client"
 import type { User } from "../types"
 import { AdminActiveSwitch } from "./admin-active-switch"
 import { AdminEditDialog } from "./admin-edit-dialog"
@@ -19,18 +22,21 @@ import { AdminFormDialog } from "./admin-form-dialog"
 import { AdminPasswordDialog } from "./admin-password-dialog"
 
 export function TeamTable({ users }: { users: User[] }) {
+  const t = useT()
   if (users.length === 0) {
     return (
       <EmptyState
         kind="team"
-        title="No admins yet"
-        description="Only you can create admin accounts. Add the first one so someone can start working on contacts and deals."
+        title={t("No admins yet")}
+        description={t(
+          "Only you can create admin accounts. Add the first one so someone can start working on contacts and deals.",
+        )}
         action={
           <AdminFormDialog
             trigger={
               <Button>
                 <Plus />
-                New admin
+                {t("New admin")}
               </Button>
             }
           />
@@ -44,12 +50,12 @@ export function TeamTable({ users }: { users: User[] }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead className="hidden md:table-cell">Joined</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="w-20">Active</TableHead>
+            <TableHead>{t("Name")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("Joined")}</TableHead>
+            <TableHead>{t("Status")}</TableHead>
+            <TableHead className="w-20">{t("Active")}</TableHead>
             <TableHead className="w-24">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -66,11 +72,11 @@ export function TeamTable({ users }: { users: User[] }) {
                 </div>
               </TableCell>
               <TableCell className="hidden text-muted-foreground md:table-cell">
-                {formatDate(user.created_at)}
+                {formatDate(user.created_at, t.locale)}
               </TableCell>
               <TableCell>
                 <Badge variant={user.is_active ? "secondary" : "outline"}>
-                  {user.is_active ? "Active" : "Inactive"}
+                  {user.is_active ? t("Active") : t("Inactive")}
                 </Badge>
               </TableCell>
               <TableCell>
@@ -81,7 +87,11 @@ export function TeamTable({ users }: { users: User[] }) {
                   <AdminEditDialog
                     user={user}
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${user.full_name}`}>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t("Edit {full_name}", { full_name: user.full_name })}
+                      >
                         <Pencil />
                       </Button>
                     }
@@ -92,8 +102,10 @@ export function TeamTable({ users }: { users: User[] }) {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Reset password for ${user.full_name}`}
-                        title="Reset password"
+                        aria-label={t("Reset password for {full_name}", {
+                          full_name: user.full_name,
+                        })}
+                        title={t("Reset password")}
                       >
                         <KeyRound />
                       </Button>

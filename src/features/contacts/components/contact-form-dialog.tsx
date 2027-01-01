@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { type ReactNode, useState, useTransition } from "react"
 import { FormDialog } from "@/components/shared/form-dialog"
 import type { CompanyRef } from "@/features/companies/types"
+import { useT } from "@/lib/i18n/client"
 import { toastResult } from "@/lib/toast-result"
 import { createContact, updateContact } from "../actions"
 import { type ContactFormValues, contactToForm, emptyContactForm } from "../schemas"
@@ -28,6 +29,7 @@ export function ContactFormDialog({
   open: controlledOpen,
   onOpenChange,
 }: ContactFormDialogProps) {
+  const t = useT()
   const router = useRouter()
   const [internalOpen, setInternalOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -50,10 +52,10 @@ export function ContactFormDialog({
       open={open}
       onOpenChange={setOpen}
       trigger={trigger}
-      title={contact ? "Edit contact" : "New contact"}
-      description={contact ? undefined : "Add a person to your CRM."}
+      title={contact ? t("Edit contact") : t("New contact")}
+      description={contact ? undefined : t("Add a person to your CRM.")}
       formId="contact-form"
-      submitLabel={contact ? "Save changes" : "Create contact"}
+      submitLabel={contact ? t("Save changes") : t("Create contact")}
       isPending={isPending}
     >
       <ContactForm
